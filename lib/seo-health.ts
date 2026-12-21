@@ -64,7 +64,7 @@ export function weeklySeoSummary(
   };
 }
 
-const SITEMAP_PARTS = ['projects', 'pages', 'cities', 'blog'] as const;
+const SITEMAP_PARTS = ['projects', 'cities', 'landings', 'developers', 'guides', 'blog', 'tools', 'pages'] as const;
 const INDEXABLE_ROUTES = [
   '/', '/cities', '/developers', '/guides',
   '/finance/monthly-payment', '/finance/investment-snapshot',
@@ -138,8 +138,16 @@ export async function runSeoHealth(
       const count = r.status === 200 ? countSitemapUrls(r.text) : null;
       sitemapCounts[part] = count;
       add(`sitemap/${part} has URLs`, count !== null && count > 0, `${count ?? 'no'} URLs, HTTP ${r.status}`);
+      if (part === 'tools') {
+        for (const path of ['/specials', '/findle-score', '/finance/investment-snapshot', '/ask']) {
+          add(`tools sitemap lists ${path}`, r.text.includes(`<loc>https://www.findle.global${path}</loc>`), path);
+        }
+      }
+      if (part === 'developers') {
+        add('developers sitemap lists /developers', r.text.includes('<loc>https://www.findle.global/developers</loc>'), '/developers');
+      }
       if (part === 'pages') {
-        for (const path of ['/specials', '/findle-score', '/finance/investment-snapshot', '/developers', '/cities']) {
+        for (const path of ['/cities', '/list-rental', '/book']) {
           add(
             `pages sitemap lists ${path}`,
             r.text.includes(`<loc>https://www.findle.global${path}</loc>`),

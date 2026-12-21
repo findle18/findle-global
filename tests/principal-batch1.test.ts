@@ -43,7 +43,9 @@ describe('principal batch1', () => {
     const sm = read('app/sitemap.ts');
     expect(sm).toContain('"/specials"');
     expect(sm).not.toContain('"/foreclosures"');
-    expect(sm).toContain('cards.length >= 3');
+    // Index-everything (Dec 21, 2026): answer pages listed ungated.
+    expect(sm).toContain('ANSWER_PAGES.map');
+    expect(sm).not.toContain('cards.length >= 3');
     const llms = read('public/llms.txt');
     expect(llms).toContain('1,994 projects');
     expect(llms).toContain('202 city');

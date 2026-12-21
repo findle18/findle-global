@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   description:
     'Sam Sharma, REALTOR® with Century 21 Property Zone Realty Inc. — active MLS® listings, pre-construction and resale help across the GTA on Findle.',
   alternates: { canonical: 'https://www.findle.global/agents/sam-sharma' },
-  robots: { index: false, follow: true },
 };
 
 export default async function SamSharmaProfile() {

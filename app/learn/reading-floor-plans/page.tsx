@@ -13,19 +13,19 @@ import {
 } from '../../../lib/guides';
 
 // Draft guide — legal content pending qualified review.
-// Unindexed by design: robots noindex, no canonical, not in the sitemap.
+// Index,follow (Sam, Dec 21, 2026 — index everything) with self-canonical.
 export const metadata: Metadata = {
   title: 'Reading Floor Plans: What the Plan Tells You (and What It Does Not) | Findle',
   description:
     'How to read a pre-construction floor plan: dimensions and what "approx." means, ceiling heights, what is included vs an upgrade, and what the rendering does not show.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn/reading-floor-plans' },
 };
 
 export default function ReadingFloorPlansGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <DraftNotice note="This guide explains how to read floor plans. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only and is not indexed by search engines. Do not rely on it for a purchase decision — the agreement governs, and measurement methods must be confirmed with the builder and your lawyer." />
+        <DraftNotice note="This guide explains how to read floor plans. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only. Do not rely on it for a purchase decision — the agreement governs, and measurement methods must be confirmed with the builder and your lawyer." />
 
         <header className="mb-12 border-b border-[#263C6D] pb-8">
           <p className="text-[10px] tracking-[0.3em] uppercase text-[#FFFFFF] mb-4">Findle Learn · Reading floor plans</p>

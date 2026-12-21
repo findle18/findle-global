@@ -6,7 +6,7 @@ import ComparisonTool from './ComparisonTool';
 import { COOLING_OFF_FREEHOLD_FROM_2028 } from '../../../lib/cooling-off';
 
 // The bare tool page is indexable. A parameterised view (?projects=...)
-// is one of infinitely many combinations, so it is kept out of search.
+// canonicalises to the bare tool (Dec 21, 2026 — no noindex).
 export async function generateMetadata({
   searchParams,
 }: {
@@ -16,7 +16,9 @@ export async function generateMetadata({
   if (sp?.projects || sp?.ids) {
     return {
       title: 'Compare pre-construction projects | Findle',
-      robots: { index: false, follow: true },
+      alternates: {
+        canonical: 'https://www.findle.global/tools/pre-construction-comparison',
+      },
     };
   }
   return {

@@ -18,12 +18,12 @@ import {
 } from '../../../lib/cooling-off';
 
 // Draft guide — legal/financial content pending qualified review.
-// Unindexed by design: robots noindex, no canonical, not in the sitemap.
+// Index,follow (Sam, Dec 21, 2026 — index everything) with self-canonical.
 export const metadata: Metadata = {
   title: 'Freehold vs. Condo Townhouse in Ontario | Findle',
   description:
     'What freehold and condo ownership actually mean in Ontario: who owns what, monthly fees, who maintains what, and why the cooling-off rule is condo-only.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn/freehold-vs-condo-townhouse' },
 };
 
 export default function FreeholdVsCondoGuidePage() {

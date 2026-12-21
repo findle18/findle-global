@@ -1,8 +1,9 @@
 // app/developers/[builder]/page.tsx — programmatic builder profile
 // (Principal SEO Batch 2, Dec 21, 2026). A builder without a curated
-// static profile earns this page ONLY with >=3 projects on Findle
-// (lib/builder-pages.ts); below the gate, joint-venture credits and
-// unknown slugs 404 — no thin programmatic pages. Copy states only
+// static profile earns this page with >=1 project on Findle
+// (lib/builder-pages.ts; >=3 gate removed Dec 21, 2026, index
+// everything); joint-venture credits and unknown slugs 404. Copy
+// states only
 // what the live rows show: project count, cities, published prices
 // where released. No founding dates, ratings or history are invented.
 import type { Metadata } from 'next';

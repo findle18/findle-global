@@ -48,9 +48,9 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function DevelopersIndexPage() {
-  // Batch 2: builders without a curated profile join this index only
-  // when they clear the >=3-project gate (lib/builder-pages.ts) — the
-  // same gate their /developers/[builder] page and sitemap entry use.
+  // Batch 2: builders without a curated profile join this index with
+  // >=1 project (lib/builder-pages.ts; >=3 gate removed Dec 21, 2026)
+  // — the same rule their /developers/[builder] page and sitemap use.
   let dynamicBuilders: { slug: string; name: string; count: number }[] = [];
   try {
     const rows: { developer: string | null }[] = [];

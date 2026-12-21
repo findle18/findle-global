@@ -13,19 +13,19 @@ import {
 } from '../../../lib/guides';
 
 // Draft guide — legal content pending qualified review.
-// Unindexed by design: robots noindex, no canonical, not in the sitemap.
+// Index,follow (Sam, Dec 21, 2026 — index everything) with self-canonical.
 export const metadata: Metadata = {
   title: 'Pre-Construction Delays: What to Do When Closing Slips | Findle',
   description:
     'A checklist for delayed pre-construction closings: the Tarion delayed-closing framework, what to do at each milestone, interim occupancy, and the documents to keep.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn/pre-construction-delays-checklist' },
 };
 
 export default function DelaysChecklistGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <DraftNotice note="This guide explains delayed closings. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only and is not indexed by search engines. Do not rely on it for a purchase decision — compensation amounts and notice rules change, and must be confirmed with Tarion and your lawyer for your agreement." />
+        <DraftNotice note="This guide explains delayed closings. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only. Do not rely on it for a purchase decision — compensation amounts and notice rules change, and must be confirmed with Tarion and your lawyer for your agreement." />
 
         <header className="mb-12 border-b border-[#263C6D] pb-8">
           <p className="text-[10px] tracking-[0.3em] uppercase text-[#FFFFFF] mb-4">Findle Learn · Delays checklist</p>

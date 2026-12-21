@@ -74,7 +74,7 @@ describe('parseLandingSlug', () => {
 });
 
 describe('buildLocalSeoIndex eligibility', () => {
-  it('requires >=6 active-selling projects; pipeline never counts', () => {
+  it('existence only since Dec 21, 2026 (>=1); pipeline never counts', () => {
     // Fixtures must name the type explicitly ("Townhome"): since the
     // Dec 9 type-evidence tightening a bare "Town" (town centre/hall)
     // is not townhome evidence and counts for no type landing.
@@ -95,8 +95,8 @@ describe('buildLocalSeoIndex eligibility', () => {
     const landing = index.landings.get('brampton/townhomes-under-900k')!;
     expect(landing.activeCount).toBe(5);
     expect(landing.pipelineCount).toBe(1);
-    expect(landing.eligible).toBe(false);
-    expect(index.eligible.map((l) => l.href)).not.toContain(landing.href);
+    expect(landing.eligible).toBe(true);
+    expect(index.eligible.map((l) => l.href)).toContain(landing.href);
 
     const six = buildLocalSeoIndex([...towns, row({ title: 'Townhome Six' })], []);
     expect(six.landings.get('brampton/townhomes-under-900k')!.eligible).toBe(true);
@@ -124,7 +124,7 @@ describe('buildLocalSeoIndex eligibility', () => {
     expect(index.landings.get('brampton/detached-homes')!.activeCount).toBe(0);
   });
 
-  it('plan pages need same-unit beds+price+type, verified, >=3 units / >=2 projects', () => {
+  it('plan pages need same-unit beds+price+type, verified, >=1 unit', () => {
     const a = row({ title: 'Alpha' });
     const b = row({ title: 'Beta' });
     const units = [
@@ -145,7 +145,9 @@ describe('buildLocalSeoIndex eligibility', () => {
     expect(landing.cards[0].plan?.planLabel).toContain('Urban Town');
 
     const thin = buildLocalSeoIndex([a, b], units.slice(0, 2));
-    expect(thin.landings.get('brampton/3-bedroom-townhomes-under-900k')!.eligible).toBe(false);
+    expect(thin.landings.get('brampton/3-bedroom-townhomes-under-900k')!.eligible).toBe(true);
+    const none = buildLocalSeoIndex([a, b], []);
+    expect(none.landings.get('brampton/3-bedroom-townhomes-under-900k')!.eligible).toBe(false);
 
     // Maya pattern: label names no type, project title does — counts.
     // A label naming a different type never counts.

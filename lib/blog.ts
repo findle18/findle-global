@@ -59,13 +59,45 @@ export const TOPIC_LABELS: Record<BlogTopic, string> = {
   'market-note': 'Market Note',
 };
 
-/** Full <title> for a post: headline + the site suffix. */
-export function seoTitle(headline: string): string {
-  return `${headline}${BLOG_TITLE_SUFFIX}`;
-}
-
 /** Longest headline that still keeps the full <title> within the cap. */
 export const HEADLINE_MAX = SEO_TITLE_MAX - BLOG_TITLE_SUFFIX.length;
+
+const MONTHS =
+  'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec';
+
+/**
+ * Fit a headline inside `max` characters without ever cutting mid-word.
+ * A trailing date suffix ("(December 2026)", "· Dec 2026") is dropped
+ * first — it is the least informative part — and only then is the
+ * headline shortened, at a word boundary, with any dangling
+ * punctuation or unclosed parenthesis removed.
+ */
+function stripDateSuffix(headline: string): string {
+  return headline
+    .replace(new RegExp(`\\s*\\((?:${MONTHS})\\.?\\s+\\d{4}\\)$`, 'i'), '')
+    .replace(new RegExp(`\\s*[\u00b7\u2014\u2013-]\\s*(?:${MONTHS})\\.?\\s+\\d{4}$`, 'i'), '')
+    .trim();
+}
+
+export function fitHeadline(headline: string, max: number = HEADLINE_MAX): string {
+  const clean = headline.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const withoutDate = stripDateSuffix(clean);
+  if (withoutDate.length <= max) return withoutDate;
+  const cut = withoutDate.slice(0, max);
+  const lastSpace = cut.lastIndexOf(' ');
+  let fitted = (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).trim();
+  // Never leave an unclosed "(December" fragment behind.
+  if (fitted.lastIndexOf('(') > fitted.lastIndexOf(')')) {
+    fitted = fitted.slice(0, fitted.lastIndexOf('(')).trim();
+  }
+  return fitted.replace(/[\s,;:·\u2014\u2013-]+$/u, '');
+}
+
+/** Full <title> for a post: headline (fitted, never mid-word) + suffix. */
+export function seoTitle(headline: string): string {
+  return `${fitHeadline(headline)}${BLOG_TITLE_SUFFIX}`;
+}
 
 /** Clamp a meta description to the SEO cap on a word boundary. */
 export function clampDescription(text: string, max: number = SEO_DESCRIPTION_MAX): string {
@@ -122,14 +154,19 @@ export function postMetadata(post: BlogPost): Metadata {
   // headline (daily generator dedupes slugs, not titles), which produced
   // duplicate <title>s. Disambiguate with the edition month, staying
   // inside the 60-char cap by trimming the base headline if needed.
-  const edition = /-(\d+)$/.exec(post.slug);
+  // Edition suffixes are the generator's small dedupe numbers (-2, -3…).
+  // A four-digit tail is a year, not an edition: matching it here cut
+  // "…(December 2026)" mid-word to "…(De · Dec 2026" on the Toronto post.
+  const edition = /-(\d{1,2})$/.exec(post.slug);
   let headline = post.title;
   if (edition && Number(edition[1]) >= 2 && post.published_at) {
     const d = new Date(post.published_at);
     if (!Number.isNaN(d.getTime())) {
       const mon = d.toLocaleDateString('en-CA', { month: 'short', year: 'numeric', timeZone: 'UTC' });
       const suffix = ` · ${mon}`;
-      headline = headline.slice(0, HEADLINE_MAX - suffix.length).trimEnd() + suffix;
+      // Drop a trailing "(Month YYYY)" date first — the edition suffix
+      // carries the date — then fit on a word boundary, never mid-word.
+      headline = fitHeadline(stripDateSuffix(headline), HEADLINE_MAX - suffix.length) + suffix;
     }
   }
   return {

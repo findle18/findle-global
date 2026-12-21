@@ -1,7 +1,7 @@
 // app/cities/page.tsx — city guides index (Principal SEO Batch 2,
-// Dec 21, 2026). Dynamic from the live catalogue: a city is listed
-// only with >=6 projects on Findle (the sitemap hub gate) or when it
-// is one of the curated guide cities with projects listed. Counts are
+// Dec 21, 2026). Dynamic from the live catalogue: every city with
+// >=1 project on Findle is listed (the old >=6 sitemap hub gate was
+// removed Dec 21, 2026 — index everything). Counts are
 // live row counts, never hand-typed. If the DB read fails, the
 // curated list still renders so the index never goes blank.
 import type { Metadata } from "next";
@@ -28,7 +28,7 @@ const CURATED: [string, string][] = [
 ];
 const CURATED_SLUGS = new Set(CURATED.map(([, slug]) => slug));
 const OTHER_PROVINCE_SLUGS = new Set([...ALBERTA_CITY_SLUGS, "edmonton", "vancouver", "surrey"]);
-const CITY_INDEX_MIN_PROJECTS = 6;
+const CITY_INDEX_MIN_PROJECTS = 1;
 
 interface CityEntry { name: string; slug: string; count: number | null }
 

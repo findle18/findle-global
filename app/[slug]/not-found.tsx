@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 // Batch 1 (Dec 21, 2026): unknown legacy root slugs throw notFound()
 // in page.tsx; this segment boundary renders the branded 404 in the
 // initial HTML (the root not-found streamed as an error shell with
-// duplicate robots and no H1). No metadata export here: Next injects
-// a single noindex for 404 responses.
+// duplicate robots and no H1). Metadata export (Dec 21, 2026): the
+// root layout now defaults to explicit index,follow, so this segment
+// 404 overrides it with noindex,follow — Next replaces the robots
+// field on merge, keeping a single robots tag (same pattern as
+// app/not-found.tsx).
+export const metadata: Metadata = { robots: { index: false, follow: true } };
+
 export default function LegacySlugNotFound() {
   return (
     <main style={{ minHeight: "70vh", background: "#060D36", color: "#FFFFFF", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>

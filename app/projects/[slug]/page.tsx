@@ -128,7 +128,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    // SEO round 2: one Truth-facts rule, explicit index/noindex.
+    // Index-everything (Dec 21, 2026): explicit index,follow, always.
     robots: projectRobots(project),
     alternates: { canonical: url },
     openGraph: {

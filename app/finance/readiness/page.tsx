@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: '60-Second Mortgage Readiness — Findle Finance',
   description:
     'Check an indicative mortgage readiness range in 60 seconds and request an introduction to Nidhi Sharma, Mortgage Alliance. Planning estimate only, not a pre-approval.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/finance/readiness' },
 };
 
 export default async function ReadinessPage({

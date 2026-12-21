@@ -7,13 +7,13 @@ import {
   COOLING_OFF_FREEHOLD_TODAY,
 } from '../../../lib/cooling-off';
 
-// Draft — pending qualified review. Noindex until a qualified reviewer signs off.
+// Index,follow (Sam, Dec 21, 2026 — index everything). Draft notice in body pending qualified review.
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Interim Occupancy vs Final Closing in Ontario | Findle',
     description:
       'What interim occupancy means for Ontario pre-construction condos: the timeline, the monthly occupancy fee, what changes at final closing, and how it differs from a freehold closing date.',
-    robots: { index: false, follow: true },
+    alternates: { canonical: 'https://www.findle.global/learn/interim-occupancy-vs-final-closing' },
   };
 }
 
@@ -40,7 +40,7 @@ export default function InterimOccupancyPage() {
             Draft — pending qualified review
           </p>
           <p className="mt-1 text-sm text-[#D9D9D9]">
-            This page is not indexed and has not been reviewed by a qualified legal,
+            This page has not been reviewed by a qualified legal,
             mortgage or tax professional. Do not rely on it for a transaction — confirm
             every figure with your lawyer and your mortgage professional before you sign
             or pay anything.

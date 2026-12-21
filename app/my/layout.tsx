@@ -1,4 +1,12 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+
+// Private/personal surface: noindex override of the root
+// index,follow default (Dec 21, 2026).
+export const metadata: Metadata = {
+  title: 'My Findle | Findle',
+  robots: { index: false, follow: false },
+};
 import SiteChrome from '../components/SiteChrome';
 import Footer from '../components/Footer';
 import MyTabBar from './MyTabBar';

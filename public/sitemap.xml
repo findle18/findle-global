@@ -1,24 +1,36 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SEO Phase 1a (2026-11-07): sitemap index.
-     Next 16's generateSitemaps (app/sitemap.ts) only serves the four
-     sub-sitemaps at /sitemap/<id>.xml — it does NOT auto-generate an index
-     at /sitemap.xml (verified in the framework's metadata route loader and
-     in the build's routes manifest). This static index is the entry point
-     crawlers expect and the URL robots.txt advertises. The four ids are
-     stable; if a sub-sitemap id is ever added/renamed, update this file.
-     lastmod omitted deliberately: the projects part changes with every
+<!-- Sitemap index. Next 16's generateSitemaps (app/sitemap.ts) only
+     serves the sub-sitemaps at /sitemap/<id>.xml — it does NOT
+     auto-generate an index at /sitemap.xml. This static index is the
+     entry point crawlers expect and the URL robots.txt advertises.
+     Index-everything (Dec 21, 2026): eight parts — projects, cities,
+     landings, developers, guides, blog, tools, pages. If a sub-sitemap
+     id is ever added/renamed in app/sitemap.ts, update this file.
+     lastmod omitted deliberately: the dynamic parts change with every
      listing insert, so a static date here would go stale immediately. -->
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
     <loc>https://www.findle.global/sitemap/projects.xml</loc>
   </sitemap>
   <sitemap>
-    <loc>https://www.findle.global/sitemap/pages.xml</loc>
-  </sitemap>
-  <sitemap>
     <loc>https://www.findle.global/sitemap/cities.xml</loc>
   </sitemap>
   <sitemap>
+    <loc>https://www.findle.global/sitemap/landings.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.findle.global/sitemap/developers.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.findle.global/sitemap/guides.xml</loc>
+  </sitemap>
+  <sitemap>
     <loc>https://www.findle.global/sitemap/blog.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.findle.global/sitemap/tools.xml</loc>
+  </sitemap>
+  <sitemap>
+    <loc>https://www.findle.global/sitemap/pages.xml</loc>
   </sitemap>
 </sitemapindex>

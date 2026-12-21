@@ -908,9 +908,12 @@ describe('finance hub SEO (Sam standing rule: SEO-friendly + AI-intelligent)', (
     expect((hubSource.match(/<h1/g) ?? []).length).toBe(1);
   });
 
-  it('test-my-purchase stays noindex (private result states never indexed)', () => {
+  it('test-my-purchase is indexable with self-canonical (Dec 21, 2026)', () => {
     const src = fs.readFileSync(TEST_PAGE_PATH, 'utf8');
-    expect(src).toContain('robots: { index: false, follow: true }');
+    expect(src).not.toContain('robots: { index: false');
+    expect(src).toContain(
+      "canonical: 'https://www.findle.global/finance/test-my-purchase'",
+    );
   });
 
   it('hub has a Get mortgage help entry point and links /finance/mortgages consistently', () => {

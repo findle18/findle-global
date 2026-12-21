@@ -6,7 +6,7 @@ import { fetchPhase2Rows } from '../components/SeoPhase2Landing';
 import { depositStatedTotal } from '../../lib/city-page';
 import { formatPrice } from '../../lib/format';
 import { projectUrl } from '../../lib/project-url';
-import { COMPLIANCE_LINE, filterLandingRows, money, SEO_PHASE2_MIN_PROJECTS, type LandingDef } from '../../lib/seo-phase2';
+import { COMPLIANCE_LINE, filterLandingRows, money, type LandingDef } from '../../lib/seo-phase2';
 import '../cities/[city]/[landing]/local-seo.css';
 
 export const revalidate = 3600;
@@ -34,7 +34,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: `${DEF.h1} | Findle`,
     description: DEF.meta.slice(0, 155),
     alternates: { canonical: `https://www.findle.global/${DEF.slug}` },
-    robots: c.length >= SEO_PHASE2_MIN_PROJECTS ? undefined : { index: false, follow: true },
     openGraph: { title: `${DEF.h1} | Findle`, description: DEF.meta.slice(0, 155), url: `https://www.findle.global/${DEF.slug}`, type: 'website' },
   };
 }

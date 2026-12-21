@@ -3,17 +3,18 @@
 //
 // The 22 curated profiles under app/developers/<slug>/ stay hand-built.
 // Every OTHER builder identity in the catalogue earns a dynamic profile
-// at /developers/[builder] ONLY with >= BUILDER_PAGE_MIN_PROJECTS
-// projects on Findle — below that the route 404s and the builder is
-// never listed in the sitemap or the developers index, so no thin
-// programmatic pages are created. Joint-venture credits ("A, B & C")
+// at /developers/[builder] with >= BUILDER_PAGE_MIN_PROJECTS project(s)
+// on Findle. Dec 21, 2026 (index-everything): the minimum is 1 — the
+// old >=3 thinness gate is removed, so a builder with a single project
+// gets an indexable profile, a sitemap entry and a developers-index
+// listing. Joint-venture credits ("A, B & C")
 // are legitimate multi-builder attribution and never get a single-
 // builder page. Identity uses the reviewed alias table only
 // (lib/developer-aliases.ts) — no guessed merges.
 
 import { canonicalDeveloperName, developerKey } from './developer-aliases';
 
-export const BUILDER_PAGE_MIN_PROJECTS = 3;
+export const BUILDER_PAGE_MIN_PROJECTS = 1;
 
 /** Curated static profile slugs — the dynamic route must never shadow
  *  or duplicate these (Next static segments win, this is belt+braces
@@ -66,7 +67,7 @@ export interface BuilderGroup<R> {
 
 /**
  * Group catalogue rows by canonical builder identity and keep only the
- * groups that clear the >=3-project gate, are not curated profiles,
+ * groups that clear the >=1-project existence check, are not curated,
  * and are not joint-venture credits. Slug collisions between two
  * distinct canonical names drop BOTH groups (ambiguous identity is
  * never resolved by guessing).

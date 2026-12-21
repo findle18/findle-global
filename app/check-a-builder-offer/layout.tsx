@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
-// /check-a-builder-offer is a parameterised tool view (?doc=…, ?project=…)
-// — one of infinitely many offer checks — so it is kept out of search
-// with noindex, and the canonical points at the bare route (same pattern
-// as /compare). The bare route renders the upload-first tool.
+// /check-a-builder-offer parameterised views (?doc=…, ?project=…)
+// canonicalise to the bare route, which is index,follow from the root
+// layout (Sam, Dec 21, 2026 — index everything).
 //
 // Futuristic White: minimal pass-through layout — the page renders its
 // own Futuristic nav and footer inline and must not inherit the shared
@@ -17,7 +16,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: 'https://www.findle.global/check-a-builder-offer',
   },
-  robots: { index: false, follow: true },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

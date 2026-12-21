@@ -5,11 +5,9 @@ import type { Metadata } from "next";
 // guide, a static metadata export from a layout file applies to the
 // route even when the page itself is a client component).
 //
-// /compare is always a parameterised view (?ids=...) — one of infinitely
-// many combinations, like the detailed comparison tool — so it is kept
-// out of search with noindex, and the canonical points at the bare
-// route. The bare /compare URL renders an empty state and is not a
-// content page; it is not in the sitemap.
+// /compare is usually a parameterised view (?ids=...); those variants
+// canonicalise to the bare route, which is index,follow from the root
+// layout (Sam, Dec 21, 2026 — index everything).
 //
 // Futuristic White: minimal pass-through layout — the page renders its
 // own Futuristic nav and footer inline and must not inherit the shared
@@ -21,7 +19,6 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://www.findle.global/compare",
   },
-  robots: { index: false, follow: true },
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

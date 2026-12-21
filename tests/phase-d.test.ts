@@ -283,8 +283,8 @@ describe('D03 — per-field source + freshness labels (audit §5/§17)', () => {
 });
 
 describe('D04 — /compare metadata (audit §19)', () => {
-  it('parameterised comparison view is noindex with a canonical to the bare route', () => {
-    expect(compareMetadata.robots).toEqual({ index: false, follow: true });
+  it('comparison canonicalises to the bare route, indexable (Dec 21, 2026)', () => {
+    expect(compareMetadata.robots).toBeUndefined();
     expect(compareMetadata.alternates?.canonical).toBe(
       'https://www.findle.global/compare',
     );

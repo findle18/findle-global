@@ -3,55 +3,97 @@ import { createClient } from "@supabase/supabase-js";
 import { canonicalCitySlug } from "../lib/city-slugs";
 import { C3_CITY_SLUGS } from "../lib/city-content";
 import { fetchLocalSeoIndex } from "../lib/local-seo";
-import { isProjectIndexable, isSoldOutOrCancelled } from "../lib/project-indexability";
-import { ANSWER_PAGES, fetchAnswerCards } from "../lib/answer-pages";
-import { LANDINGS, SEO_PHASE2_MIN_PROJECTS, filterLandingRows, type LandingDef, type Phase2Row } from "../lib/seo-phase2";
-import { depositStatedTotal } from "../lib/city-page";
-import { groupBuilders } from "../lib/builder-pages";
+import { ANSWER_PAGES } from "../lib/answer-pages";
+import { LANDINGS } from "../lib/seo-phase2";
+import {
+  CURATED_BUILDER_SLUGS,
+  builderSlug,
+  isJointVentureCredit,
+} from "../lib/builder-pages";
+import { canonicalDeveloperName, developerKey } from "../lib/developer-aliases";
 import { BLOG_SLUG_OVERRIDES } from "../lib/blog";
 
 const siteUrl = "https://www.findle.global";
 
-// SEO Phase 1a (2026-11-07): sitemap index. The single dynamic sitemap is
-// split into four sub-sitemaps (projects / pages / cities / blog) via
-// generateSitemaps — /sitemap/<id>.xml each part. Next 16 does NOT
-// auto-generate the index, so it lives as a static file in
-// public/sitemap.xml (the URL robots.txt advertises); keep its four entries
-// in sync if a sub-sitemap id is ever added or renamed. Static routes keep
-// their content-change dates (approximate: last known major revision).
-// Never use `new Date()` — every entry sharing one timestamp is
-// meaningless to crawlers. Project/city entries use each row's created_at
-// — the only per-row timestamp the listings table carries (no updated_at
-// column exists); it is the best available lastmod, not a re-verification
-// date.
+// Sitemap index (public/sitemap.xml, the URL robots.txt advertises) ->
+// eight sub-sitemaps via generateSitemaps — /sitemap/<id>.xml each part.
+// Next 16 does NOT auto-generate the index, so it lives as a static file
+// in public/sitemap.xml; keep its entries in sync if an id is ever added
+// or renamed.
 //
-// P1 fix 2026-11-22: force-dynamic. A sitemap route is cached by default
-// (Next docs: cached unless it uses a request-time API or a dynamic
-// config option), so the sub-sitemaps only refreshed when a deploy
-// rebuilt them — projects added Nov 20–22 were missing entirely and the
-// newest lastmod froze at 2026-11-19 (the last deploy). With
-// force-dynamic every request re-reads the live table through the same
-// Supabase query below, so tracker inserts appear without a deploy.
+// Index-everything (Sam, Dec 21, 2026): every public page is listed —
+// every published project (incl. sold-out/cancelled), every city hub and
+// every city filter combo that renders, every landing/answer/builder/
+// guide/blog/tool/page. Deliberately NOT listed: /truth/* (canonicalises
+// to the project page), MLS-derived surfaces (/mls, /rentals,
+// /foreclosures, /open-houses, /my-listings — noindex under the PropTx
+// IDX agreement, indexing permission unclear), private/app routes
+// (/admin, /crm, /my-*, /agents/workspace, /portal, auth, token links),
+// query/filter states, and redirecting URLs (e.g. /marketInsights,
+// /inquire, /cinematic). Each URL appears in exactly one part.
+//
+// lastmod is always a real date, never `new Date()`: static routes keep
+// their content-change dates, project/city/builder entries use row
+// created_at (the only per-row timestamp c21_portal_listings carries),
+// blog entries published_at, agent profiles created_at. Surfaces that
+// first became indexable in the Dec 21, 2026 index-everything change
+// carry "2026-12-21" (their robots/content changed that day).
+//
+// force-dynamic (P1 fix 2026-11-22): a sitemap route is cached by
+// default, so sub-sitemaps only refreshed on deploy and new projects
+// went missing. With force-dynamic every request re-reads the live
+// table, so tracker inserts appear without a deploy.
 export const dynamic = "force-dynamic";
 export async function generateSitemaps() {
-  return [{ id: "projects" }, { id: "pages" }, { id: "cities" }, { id: "blog" }];
+  return [
+    { id: "projects" },
+    { id: "cities" },
+    { id: "landings" },
+    { id: "developers" },
+    { id: "guides" },
+    { id: "blog" },
+    { id: "tools" },
+    { id: "pages" },
+  ];
 }
 
-// Static public pages (not blog posts, not city views).
-const pageRoutes: { path: string; lastModified: string }[] = [
+type Route = { path: string; lastModified: string };
+
+// ---------------------------------------------------------------------------
+// Static route sets (dynamic sets are built from the catalogue below)
+// ---------------------------------------------------------------------------
+
+const pageRoutes: Route[] = [
   { path: "/", lastModified: "2026-12-14" },
-  { path: "/about", lastModified: "2026-11-03" },
-  // Dec 2, 2026: the cinematic page became the homepage (/) and
-  // /cinematic 308-redirects there — no separate sitemap entry.
-  // B5 (Phase B): /ask is noindexed and NOT in the sitemap.
-  { path: "/contact", lastModified: "2026-12-01" },
   { path: "/directory", lastModified: "2026-11-05" },
   { path: "/cities", lastModified: "2026-12-21" },
+  { path: "/about", lastModified: "2026-11-03" },
+  { path: "/contact", lastModified: "2026-12-01" },
   { path: "/faq", lastModified: "2026-12-01" },
+  { path: "/partner", lastModified: "2026-12-01" },
+  { path: "/privacy", lastModified: "2026-12-20" },
+  { path: "/terms", lastModified: "2026-11-25" },
   { path: "/book", lastModified: "2026-12-15" },
+  { path: "/list-rental", lastModified: "2026-12-21" },
+  { path: "/talk-to-sam", lastModified: "2026-12-01" },
+  { path: "/wahi-alternative", lastModified: "2026-12-14" },
+  { path: "/pricing", lastModified: "2026-12-21" },
+  { path: "/providers", lastModified: "2026-12-21" },
+  { path: "/methodology", lastModified: "2026-12-21" },
+  { path: "/agents", lastModified: "2026-12-21" },
+  { path: "/agents/signup", lastModified: "2026-12-21" },
+  { path: "/agents/leaderboard", lastModified: "2026-12-21" },
+  { path: "/agents/sam-sharma", lastModified: "2026-12-21" },
+  { path: "/five-oaks", lastModified: "2026-12-21" },
+  { path: "/research/ontario-deposit-tracker", lastModified: "2026-11-06" },
+  { path: "/research/ontario-price-ranges", lastModified: "2026-11-06" },
+  { path: "/case-studies", lastModified: "2026-11-06" },
+  { path: "/case-studies/same-price-different-cash", lastModified: "2026-11-06" },
+  { path: "/case-studies/incentive-vs-total-cost", lastModified: "2026-11-06" },
+];
+
+const toolRoutes: Route[] = [
   { path: "/finance", lastModified: "2026-12-12" },
-  // B5 (Phase B): /finance/test-my-purchase is noindexed (utility/test
-  // page) and NOT in the sitemap — fixes the A2 acceptance failure.
   { path: "/finance/monthly-payment", lastModified: "2026-12-21" },
   { path: "/finance/affordability", lastModified: "2026-12-21" },
   { path: "/finance/land-transfer-tax", lastModified: "2026-12-21" },
@@ -59,356 +101,422 @@ const pageRoutes: { path: string; lastModified: string }[] = [
   { path: "/finance/cmhc-insurance", lastModified: "2026-12-21" },
   { path: "/finance/mortgages", lastModified: "2026-12-12" },
   { path: "/finance/nidhi", lastModified: "2026-12-12" },
-  // Batch 2: indexable calculator that was missing from the sitemap.
   { path: "/finance/investment-snapshot", lastModified: "2026-12-21" },
-  { path: "/guide", lastModified: "2026-12-01" },
-  // B2 (Phase B): crawlable category pages.
-  { path: "/pre-construction/condos", lastModified: "2026-11-30" },
-  { path: "/pre-construction/townhomes", lastModified: "2026-11-30" },
-  { path: "/partner", lastModified: "2026-12-01" },
-  { path: "/privacy", lastModified: "2026-12-20" },
-  { path: "/terms", lastModified: "2026-11-25" },
-  { path: "/talk-to-sam", lastModified: "2026-12-01" },
-  { path: "/answers/brampton-townhome-deposit-schedules", lastModified: "2026-12-14" },
-  // Caledon + Mississauga answer pages are noindex until verified
-  // inventory reaches 3 cards (app/answers/[slug]) — not listed here;
-  // a noindex URL in the sitemap is a contradictory signal. Re-add
-  // when they flip indexable.
-  { path: "/answers/oakville-3-bedroom-under-1-1m", lastModified: "2026-12-14" },
-  { path: "/wahi-alternative", lastModified: "2026-12-14" },
-  // SEO/AI Phase 2 landings: NOT listed statically. Batch 2 (Dec 21,
-  // 2026): the pages part below adds each landing ONLY when its live
-  // match count clears the same >=6 gate that makes the page itself
-  // indexable (lib/seo-phase2 SEO_PHASE2_MIN_PROJECTS), so a landing
-  // that drops thin can never leave a noindex URL in the sitemap.
-  { path: "/decision", lastModified: "2026-12-14" },
-  { path: "/home-evaluation", lastModified: "2026-12-19" },
-  // Batch 1: /specials is index,follow with self-canonical — list it.
-  // /foreclosures is MLS-derived and now noindex,follow — NOT listed.
-  { path: "/specials", lastModified: "2026-12-21" },
-  // Batch 2: Findle Score methodology is indexable — list it.
-  { path: "/findle-score", lastModified: "2026-12-21" },
-  // /mls and /rentals are deliberately NOT in the sitemap: both carry
-  // noindex meta under the PropTx IDX agreement (verified live Dec 14,
-  // 2026). They stay crawlable via robots so the directive is readable.
-  // SEO/AI Phase 3 (Dec 15, 2026, preview): data-hook tools + guides.
-  // Tool capture is consent-only; alert sending gated (parked last).
+  { path: "/finance/readiness", lastModified: "2026-12-21" },
+  { path: "/finance/test-my-purchase", lastModified: "2026-12-21" },
   { path: "/tools/price-change-tracker", lastModified: "2026-12-15" },
   { path: "/tools/new-launch-alerts", lastModified: "2026-12-15" },
   { path: "/tools/hst-rebate-calculator", lastModified: "2026-12-15" },
   { path: "/tools/deal-score", lastModified: "2026-12-15" },
-  { path: "/guides", lastModified: "2026-12-15" },
   { path: "/tools/deposit-schedule", lastModified: "2026-12-01" },
   { path: "/tools/pre-construction-cash-needed", lastModified: "2026-12-01" },
   { path: "/tools/pre-construction-comparison", lastModified: "2026-12-01" },
-  { path: "/research/ontario-deposit-tracker", lastModified: "2026-11-06" },
-  { path: "/research/ontario-price-ranges", lastModified: "2026-11-06" },
-  { path: "/case-studies", lastModified: "2026-11-06" },
-  { path: "/case-studies/same-price-different-cash", lastModified: "2026-11-06" },
-  { path: "/case-studies/incentive-vs-total-cost", lastModified: "2026-11-06" },
-  { path: "/developers", lastModified: "2026-12-21" },
-  { path: "/developers/arista-homes", lastModified: "2026-12-21" },
-  { path: "/developers/bosseini-living", lastModified: "2026-12-21" },
-  { path: "/developers/branthaven", lastModified: "2026-12-21" },
-  { path: "/developers/cachet-homes", lastModified: "2026-12-21" },
-  { path: "/developers/caivan-communities", lastModified: "2026-12-21" },
-  { path: "/developers/castleridge-homes", lastModified: "2026-12-21" },
-  { path: "/developers/countrywide-homes", lastModified: "2026-12-21" },
-  { path: "/developers/empire-communities", lastModified: "2026-12-21" },
-  { path: "/developers/fernbrook-homes", lastModified: "2026-12-21" },
-  { path: "/developers/fusion-homes", lastModified: "2026-12-21" },
-  { path: "/developers/great-gulf", lastModified: "2026-12-21" },
-  { path: "/developers/hallett-homes", lastModified: "2026-12-21" },
-  { path: "/developers/losani-homes", lastModified: "2026-12-21" },
-  { path: "/developers/mattamy-homes", lastModified: "2026-12-21" },
-  { path: "/developers/minto-homes", lastModified: "2026-12-21" },
-  { path: "/developers/primont-homes", lastModified: "2026-12-21" },
-  { path: "/developers/reids-heritage", lastModified: "2026-12-21" },
-  { path: "/developers/remington-homes", lastModified: "2026-12-21" },
-  { path: "/developers/solmar-development", lastModified: "2026-12-21" },
-  { path: "/developers/tridel", lastModified: "2026-12-21" },
-  { path: "/developers/trinity-point", lastModified: "2026-12-21" },
-  { path: "/developers/yorkwood-homes", lastModified: "2026-12-21" },
+  { path: "/tools/deposit-search", lastModified: "2026-12-21" },
+  { path: "/ask", lastModified: "2026-12-21" },
+  { path: "/compare", lastModified: "2026-12-21" },
+  { path: "/decision", lastModified: "2026-12-14" },
+  { path: "/check-a-builder-offer", lastModified: "2026-12-21" },
+  { path: "/home-evaluation", lastModified: "2026-12-19" },
+  { path: "/findle-score", lastModified: "2026-12-21" },
+  { path: "/alerts", lastModified: "2026-12-21" },
+  { path: "/specials", lastModified: "2026-12-21" },
 ];
 
-const blogRoutes: { path: string; lastModified: string }[] = [
+const guideRoutes: Route[] = [
+  { path: "/guide", lastModified: "2026-12-01" },
+  { path: "/guides", lastModified: "2026-12-15" },
+  { path: "/learn", lastModified: "2026-12-21" },
+  { path: "/learn/assignment-sales-ontario", lastModified: "2026-12-21" },
+  { path: "/learn/builder-due-diligence", lastModified: "2026-12-21" },
+  { path: "/learn/freehold-vs-condo-townhouse", lastModified: "2026-12-21" },
+  { path: "/learn/interim-occupancy-vs-final-closing", lastModified: "2026-12-21" },
+  { path: "/learn/new-home-hst-rebates-ontario", lastModified: "2026-12-21" },
+  { path: "/learn/pre-construction-buying-process-ontario", lastModified: "2026-12-21" },
+  { path: "/learn/pre-construction-closing-costs-ontario", lastModified: "2026-12-21" },
+  { path: "/learn/pre-construction-delays-checklist", lastModified: "2026-12-21" },
+  { path: "/learn/pre-construction-deposit-schedules", lastModified: "2026-12-21" },
+  { path: "/learn/reading-floor-plans", lastModified: "2026-12-21" },
+];
+
+// Root search-intent landings: the 12 lib/seo-phase2 definitions plus
+// the Brampton best-of page (its own route, not a LANDINGS entry).
+const landingRoutes: Route[] = [
+  ...LANDINGS.map((def) => ({ path: `/${def.slug}`, lastModified: "2026-12-21" })),
+  { path: "/best-pre-construction-homes-brampton", lastModified: "2026-12-21" },
+  { path: "/pre-construction/condos", lastModified: "2026-11-30" },
+  { path: "/pre-construction/townhomes", lastModified: "2026-11-30" },
+  // All four answer pages, ungated (Dec 21, 2026). The two that were
+  // already listed keep their Dec 14 date; the two newly listed carry
+  // the Dec 21 index-everything date.
+  ...ANSWER_PAGES.map((def) => ({
+    path: `/answers/${def.slug}`,
+    lastModified:
+      def.slug === "brampton-townhome-deposit-schedules" ||
+      def.slug === "oakville-3-bedroom-under-1-1m"
+        ? "2026-12-14"
+        : "2026-12-21",
+  })),
+];
+
+const blogRoutes: Route[] = [
   { path: "/blogs", lastModified: "2026-11-03" },
   { path: "/blogs/is-pre-construction-worth-it-2026", lastModified: "2026-10-28" },
   { path: "/blogs/best-cities-in-ontario-for-real-estate-investment-2026", lastModified: "2026-10-28" },
   { path: "/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026", lastModified: "2026-10-28" },
 ];
 
-// Fallback city pages, served only if the DB read fails: the four
-// curated collections (Brampton, Oakville, Toronto, Mississauga — the
-// ones with their own content sections in lib/city-content). B1 (Phase
-// B): city pages live at /cities/<slug> only — no /directory?city=
-// entries anywhere in the sitemap.
-const cityRoutes: { path: string; lastModified: string }[] = [
+// Curated static builder profiles (app/developers/<slug>/), listed
+// alongside the dynamic profiles enumerated from the catalogue.
+const curatedDeveloperRoutes: Route[] = [
+  { path: "/developers", lastModified: "2026-12-21" },
+  ...[...CURATED_BUILDER_SLUGS]
+    .sort()
+    .map((slug) => ({ path: `/developers/${slug}`, lastModified: "2026-12-21" })),
+];
+
+// Fallback city hubs, served only if the catalogue read fails: the four
+// curated collections with their own content sections.
+const fallbackCityRoutes: Route[] = [
   { path: "/cities/brampton", lastModified: "2026-11-22" },
   { path: "/cities/mississauga", lastModified: "2026-11-30" },
   { path: "/cities/oakville", lastModified: "2026-11-30" },
   { path: "/cities/toronto", lastModified: "2026-11-30" },
 ];
 
-function staticEntries(routes: { path: string; lastModified: string }[]): MetadataRoute.Sitemap {
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function staticEntries(routes: Route[]): MetadataRoute.Sitemap {
   return routes.map((r) => ({
-    // Batch 1: root entry matches the served homepage canonical
-    // (Next strips the trailing slash) — one consistent URL form.
+    // Root entry matches the served homepage canonical (Next strips the
+    // trailing slash) — one consistent URL form.
     url: r.path === "/" ? siteUrl : `${siteUrl}${r.path}`,
     lastModified: new Date(r.lastModified),
   }));
 }
+
+/** Dedupe by URL, keeping the newest lastmod. */
+function dedupe(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+  const byUrl = new Map<string, MetadataRoute.Sitemap[number]>();
+  for (const entry of entries) {
+    const existing = byUrl.get(entry.url);
+    const ts = entry.lastModified ? new Date(entry.lastModified).getTime() : 0;
+    const existingTs = existing?.lastModified
+      ? new Date(existing.lastModified).getTime()
+      : -1;
+    if (!existing || ts > existingTs) byUrl.set(entry.url, entry);
+  }
+  return [...byUrl.values()];
+}
+
+/**
+ * URL-safe form of a stored slug, or null when it can never be a path
+ * segment (empty, or carrying `?`/`#`/whitespace/`/`). Non-ASCII slugs
+ * are percent-encoded rather than dropped — the route decodes the
+ * param back to the stored slug, so the page still resolves.
+ */
+function slugPathSegment(slug: string): string | null {
+  const trimmed = slug.trim();
+  if (!trimmed || /[\s/?#]/.test(trimmed)) return null;
+  return encodeURIComponent(trimmed);
+}
+
+function supabaseClient() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder-anon-key",
+  );
+}
+
+interface CatalogueRow {
+  slug: string | null;
+  city: string | null;
+  developer: string | null;
+  created_at: string | null;
+}
+
+/**
+ * The one catalogue read every dynamic part shares: the whole
+ * c21_portal_listings table, paged 1,000 at a time in a stable order
+ * (created_at desc, id tiebreak) so paging can neither skip nor repeat
+ * rows. Throws on a read error so callers serve their static fallback
+ * instead of a silently truncated sitemap.
+ */
+async function fetchCatalogue(): Promise<CatalogueRow[]> {
+  const supabase = supabaseClient();
+  const rows: CatalogueRow[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await supabase
+      .from("c21_portal_listings")
+      .select("slug, city, developer, created_at")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    if (!data?.length) break;
+    rows.push(...(data as CatalogueRow[]));
+    if (data.length < 1000) break;
+  }
+  return rows;
+}
+
+const dateOnly = (ts: string | null | undefined, fallback: string): string =>
+  ts ? String(ts).slice(0, 10) : fallback;
+
+// ---------------------------------------------------------------------------
+// Dynamic parts
+// ---------------------------------------------------------------------------
+
+/** Every published project — sold-out and cancelled included (Sam,
+ *  Dec 21, 2026). Duplicate slugs collapse to one entry with the
+ *  newest created_at. */
+function projectEntries(rows: CatalogueRow[]): MetadataRoute.Sitemap {
+  const latest = new Map<string, string>();
+  for (const row of rows) {
+    if (!row.slug) continue;
+    const segment = slugPathSegment(row.slug);
+    if (!segment) continue;
+    const ts = dateOnly(row.created_at, "2026-11-04");
+    if (!latest.has(segment) || ts > (latest.get(segment) as string)) {
+      latest.set(segment, ts);
+    }
+  }
+  return [...latest.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([segment, ts]) => ({
+      url: `${siteUrl}/projects/${segment}`,
+      lastModified: new Date(ts),
+    }));
+}
+
+/**
+ * Every city hub (any canonical city with >= 1 project, all provinces)
+ * plus every city filter page with >= 1 matching project. The filter
+ * set is lib/local-seo's `eligible` list (existence-only since the
+ * Dec 21, 2026 index-everything change removed the >=6 gate).
+ * 0-match combos still render index,follow if visited, but are not
+ * sitemap-listed: all 120 known combos x every indexed city would be
+ * ~15,000 mostly-empty doorway URLs, far beyond the ~361 city/filter
+ * URLs Sam scoped. Unknown combos and cities outside the index
+ * (incl. Alberta) 404 there, so they are never emitted. Hubs come from the full catalogue because the hub
+ * route resolves any city with rows, even one the local-SEO index
+ * (first-1,000-rows read) does not contain.
+ */
+async function cityEntries(rows: CatalogueRow[]): Promise<MetadataRoute.Sitemap> {
+  const latest = new Map<string, string>();
+  for (const row of rows) {
+    const city = String(row.city || "").trim();
+    if (!city) continue;
+    const slug = canonicalCitySlug(city);
+    if (!slugPathSegment(slug)) continue;
+    const ts = dateOnly(row.created_at, "2026-11-04");
+    if (!latest.has(slug) || ts > (latest.get(slug) as string)) {
+      latest.set(slug, ts);
+    }
+  }
+  // C3 (Phase C, 2026-12-01): the top-15 cities got new copy + template
+  // on Dec 1. Market Pulse (Dec 13, 2026): every city page gained the
+  // dated snapshot section. Both floor the hub lastmod.
+  for (const [slug, ts] of latest) {
+    let floored = ts;
+    if (C3_CITY_SLUGS.has(slug) && floored < "2026-12-01") floored = "2026-12-01";
+    if (floored < "2026-12-13") floored = "2026-12-13";
+    latest.set(slug, floored);
+  }
+  const entries: MetadataRoute.Sitemap = [...latest.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([slug, ts]) => ({
+      url: `${siteUrl}/cities/${slugPathSegment(slug)}`,
+      lastModified: new Date(ts),
+    }));
+
+  try {
+    const index = await fetchLocalSeoIndex();
+    const landings = [...index.eligible].sort((a, b) =>
+      a.href.localeCompare(b.href),
+    );
+    for (const landing of landings) {
+      // Newest matching project's created_at (active + pipeline cards),
+      // floored at the Dec 21, 2026 index-everything change that made
+      // below-threshold combos indexable.
+      let ts = "2026-12-21";
+      for (const card of [...landing.cards, ...landing.pipelineCards]) {
+        const cardDate = dateOnly(card.createdAt, "");
+        if (cardDate > ts) ts = cardDate;
+      }
+      entries.push({ url: `${siteUrl}${landing.href}`, lastModified: new Date(ts) });
+    }
+  } catch {
+    // Hub entries still serve if the landing index read fails.
+  }
+  return dedupe(entries);
+}
+
+// Placeholder / non-identity developer strings never get a profile.
+// Mirrors lib/builder-pages.ts (not exported there); keep in sync.
+const PLACEHOLDER_BUILDER_KEYS = new Set([
+  "multiple builders", "not specified", "unknown", "tbd", "various",
+  "various builders", "builder", "developer", "n a", "na", "none",
+]);
+// Curated-profile identities under variant names must not spawn a
+// duplicate dynamic profile. Mirrors lib/builder-pages.ts; keep in sync.
+const CURATED_BUILDER_NAME_PREFIXES = [
+  "arista", "bosseini", "branthaven", "cachet", "caivan", "castleridge",
+  "countrywide", "country wide", "empire", "fernbrook", "fernbook",
+  "fusion", "great gulf", "hallett", "losani", "mattamy", "minto",
+  "primont", "reid s heritage", "reids heritage", "remington", "solmar",
+  "tridel", "trinity point", "yorkwood",
+];
+
+/**
+ * Hub + every builder profile, ungated (Sam, Dec 21, 2026): the
+ * lib/builder-pages groupBuilders identity rules (reviewed aliases,
+ * no joint-venture credits, no placeholders, no curated duplicates,
+ * slug collisions drop both) without its >= 3-project gate, replicated
+ * here so the sitemap enumerates every profile the ungated route
+ * serves. Curated static profiles join from curatedDeveloperRoutes.
+ */
+function developerEntries(rows: CatalogueRow[]): MetadataRoute.Sitemap {
+  const byName = new Map<string, CatalogueRow[]>();
+  for (const row of rows) {
+    const raw = (row.developer ?? "").trim();
+    if (!raw || isJointVentureCredit(raw)) continue;
+    const name = canonicalDeveloperName(raw);
+    if (!name || name.length < 3 || isJointVentureCredit(name)) continue;
+    const key = developerKey(name);
+    if (PLACEHOLDER_BUILDER_KEYS.has(key)) continue;
+    if (
+      CURATED_BUILDER_NAME_PREFIXES.some(
+        (pre) => key === pre || key.startsWith(`${pre} `),
+      )
+    ) {
+      continue;
+    }
+    const list = byName.get(name) ?? [];
+    list.push(row);
+    byName.set(name, list);
+  }
+  const slugOwners = new Map<string, string[]>();
+  for (const name of byName.keys()) {
+    const slug = builderSlug(name);
+    slugOwners.set(slug, [...(slugOwners.get(slug) ?? []), name]);
+  }
+  const entries = staticEntries(curatedDeveloperRoutes);
+  for (const [name, list] of [...byName.entries()].sort((a, b) =>
+    a[0].localeCompare(b[0]),
+  )) {
+    const slug = builderSlug(name);
+    if (!slug || CURATED_BUILDER_SLUGS.has(slug)) continue;
+    if ((slugOwners.get(slug) ?? []).length > 1) continue;
+    let ts = "2026-12-21";
+    for (const row of list) {
+      const rowDate = dateOnly(row.created_at, "");
+      if (rowDate > ts) ts = rowDate;
+    }
+    entries.push({ url: `${siteUrl}/developers/${slug}`, lastModified: new Date(ts) });
+  }
+  return dedupe(entries);
+}
+
+/** Blog hub + static posts + every published DB post (slug overrides
+ *  applied, so the listed URL is the canonical one). */
+async function blogEntries(): Promise<MetadataRoute.Sitemap> {
+  const entries = staticEntries(blogRoutes);
+  try {
+    const { data, error } = await supabaseClient()
+      .from("blog_posts")
+      .select("slug, published_at")
+      .eq("status", "published")
+      .order("published_at", { ascending: false })
+      .limit(500);
+    if (error) throw error;
+    for (const row of data || []) {
+      if (!row.slug) continue;
+      const segment = slugPathSegment(
+        BLOG_SLUG_OVERRIDES[row.slug]?.slug ?? row.slug,
+      );
+      if (!segment) continue;
+      entries.push({
+        url: `${siteUrl}/blogs/${segment}`,
+        lastModified: row.published_at
+          ? new Date(row.published_at)
+          : new Date("2026-11-24"),
+      });
+    }
+  } catch {
+    // Static blog routes still serve if the DB read fails.
+  }
+  return dedupe(entries);
+}
+
+// Handles that are static /agents/* segments, never profile URLs.
+const RESERVED_AGENT_HANDLES = new Set([
+  "signup", "leaderboard", "login", "mentions", "messages", "studio",
+  "workspace", "unsubscribe", "sam-sharma",
+]);
+
+/** Static pages + every public (status = 'active') agent profile from
+ *  agent_profiles. Pending/suspended profiles are not public. */
+async function pageEntries(): Promise<MetadataRoute.Sitemap> {
+  const entries = staticEntries(pageRoutes);
+  try {
+    const { data, error } = await supabaseClient()
+      .from("agent_profiles")
+      .select("handle, created_at")
+      .eq("status", "active")
+      .order("handle", { ascending: true })
+      .limit(1000);
+    if (error) throw error;
+    for (const row of data || []) {
+      const handle = String(row.handle || "").trim().toLowerCase();
+      if (!handle || RESERVED_AGENT_HANDLES.has(handle)) continue;
+      const segment = slugPathSegment(handle);
+      if (!segment) continue;
+      entries.push({
+        url: `${siteUrl}/agents/${segment}`,
+        lastModified: new Date(dateOnly(row.created_at, "2026-12-21")),
+      });
+    }
+  } catch {
+    // Static pages still serve if the DB read fails.
+  }
+  return dedupe(entries);
+}
+
+// ---------------------------------------------------------------------------
 
 export default async function sitemap(props: {
   id: Promise<string>;
 }): Promise<MetadataRoute.Sitemap> {
   const id = await props.id;
 
-  if (id === "pages") {
-    const entries = staticEntries(pageRoutes);
-    // Batch 1: answer pages are indexable only with >=3 verified cards
-    // (same gate as app/answers/[slug] metadata). Add any qualifying
-    // answer not already listed statically; never list a noindex one.
-    try {
-      const listed = new Set(entries.map((e) => e.url));
-      for (const def of ANSWER_PAGES) {
-        const url = `${siteUrl}/answers/${def.slug}`;
-        if (listed.has(url)) continue;
-        const cards = await fetchAnswerCards(def.slug);
-        if (cards.length >= 3) entries.push({ url, lastModified: new Date("2026-12-21") });
+  switch (id) {
+    case "landings":
+      return dedupe(staticEntries(landingRoutes));
+    case "guides":
+      return dedupe(staticEntries(guideRoutes));
+    case "tools":
+      return dedupe(staticEntries(toolRoutes));
+    case "blog":
+      return blogEntries();
+    case "pages":
+      return pageEntries();
+    case "projects":
+    case "cities":
+    case "developers": {
+      let rows: CatalogueRow[] = [];
+      try {
+        rows = await fetchCatalogue();
+      } catch {
+        rows = [];
       }
-    } catch { /* static pages still serve */ }
-    // Batch 2: conditional search-intent landings (>=6 live matches,
-    // the page's own indexability gate) + programmatic builder
-    // profiles (>=3 projects, lib/builder-pages.ts), from ONE
-    // catalogue read. A failed read omits both — never guesses.
-    try {
-      const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
-      );
-      const rows: Phase2Row[] = [];
-      for (let from = 0; from < 3000; from += 1000) {
-        const { data } = await supabase
-          .from("c21_portal_listings")
-          .select("id,slug,title,price_text,beds_text,sqft_text,image_url,city,developer,selling_status,neighborhood,deposit_list,highlights,incentives_list,price_basis,created_at")
-          .range(from, from + 999);
-        if (!data?.length) break;
-        rows.push(...(data as unknown as Phase2Row[]));
-        if (data.length < 1000) break;
-      }
-      if (rows.length > 0) {
-        const listed = new Set(entries.map((e) => e.url));
-        const bramptonBest: LandingDef = {
-          slug: "best-pre-construction-homes-brampton",
-          h1: "Best Pre-Construction Homes in Brampton",
-          meta: "", cities: ["Brampton"], type: null, maxPrice: null,
-          intro: "", howToChoose: "", cityLinks: [],
-        };
-        for (const def of [...LANDINGS, bramptonBest]) {
-          const cards = filterLandingRows(def, rows, depositStatedTotal);
-          const url = `${siteUrl}/${def.slug}`;
-          if (cards.length >= SEO_PHASE2_MIN_PROJECTS && !listed.has(url)) {
-            entries.push({ url, lastModified: new Date("2026-12-21") });
-          }
-        }
-        for (const group of groupBuilders(rows)) {
-          const url = `${siteUrl}/developers/${group.slug}`;
-          if (!listed.has(url)) {
-            entries.push({ url, lastModified: new Date("2026-12-21") });
-          }
-        }
-      }
-    } catch { /* static + answer entries still serve */ }
-    return entries;
-  }
-  if (id === "blog") {
-    // Data-driven Journal posts (2026-11-24): published rows from
-    // public.blog_posts join the static blog routes. lastmod is each
-    // post's published_at — a real per-post timestamp, never `new Date()`.
-    const entries = staticEntries(blogRoutes);
-    try {
-      const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
-      );
-      const { data } = await supabase
-        .from("blog_posts")
-        .select("slug, published_at")
-        .eq("status", "published")
-        .order("published_at", { ascending: false })
-        .limit(500);
-      for (const row of data || []) {
-        if (!row.slug) continue;
-        entries.push({
-          url: `${siteUrl}/blogs/${BLOG_SLUG_OVERRIDES[row.slug]?.slug ?? row.slug}`,
-          lastModified: row.published_at ? new Date(row.published_at) : new Date("2026-11-24"),
-        });
-      }
-    } catch {
-      // Static blog routes still serve if the DB read fails.
+      if (id === "projects") return projectEntries(rows);
+      if (id === "developers") return developerEntries(rows);
+      if (rows.length === 0) return staticEntries(fallbackCityRoutes);
+      return cityEntries(rows);
     }
-    return entries;
+    default:
+      return [];
   }
-  if (id === "cities") {
-    // B1 (Phase B): city landing pages live at /cities/<slug> ONLY —
-    // the old /directory?city= views 301 there (proxy.ts) and are never
-    // listed. Generated from the table: a city appears when its first
-    // project is added and drops out when its last one goes; never a
-    // hardcoded list. Stored values collapse through the slug map
-    // (lib/city-slugs.ts), so bradford + bradford west gwillimbury emit
-    // ONE entry (/cities/bradford-west-gwillimbury) with the newest
-    // lastmod of the merged rows. Alberta cities (calgary, airdrie,
-    // chestermere, rocky view county) are listed here with the rest —
-    // this sitemap is a flat URL list with no province labelling — and
-    // their separation from "Ontario" is enforced on-site (titles, H1s,
-    // filters, lists; D1).
-    try {
-      const supabase = createClient(
-        process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
-        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
-      );
-      const data: { city: string | null; created_at: string | null }[] = [];
-      for (let from = 0; ; from += 1000) {
-        const { data: page } = await supabase
-          .from("c21_portal_listings")
-          .select("city, created_at")
-          .range(from, from + 999);
-        if (!page?.length) break;
-        data.push(...page);
-        if (page.length < 1000) break;
-      }
-      const latest = new Map<string, string>();
-      const counts = new Map<string, number>();
-      for (const row of data || []) {
-        const city = String(row.city || "").trim();
-        if (!city) continue;
-        const slug = canonicalCitySlug(city);
-        counts.set(slug, (counts.get(slug) || 0) + 1);
-        const ts = row.created_at ? String(row.created_at) : "2026-11-04";
-        if (!latest.has(slug) || ts > (latest.get(slug) as string)) latest.set(slug, ts);
-      }
-      // SEO/AI Phase 1 (Dec 14, 2026): reconcile 193 vs 16 guides.
-      // 193 = 89 city hubs (every city with >=1 project, incl. thin
-      // 1-2 project and Alberta hubs) + 104 local-SEO landings already
-      // gated at >=6 matching projects (lib/local-seo.ts). The 16
-      // public "city guides" are the curated homepage guides. Quality
-      // gate for hubs in the sitemap: >=3 projects, or a curated guide
-      // city (the 16 homepage guides + C3 set). Thin hubs stay live and
-      // indexable via internal links — they are only omitted from the
-      // sitemap until inventory grows past the gate.
-      const CURATED_GUIDE_SLUGS = new Set([
-        "brampton", "mississauga", "caledon", "oakville", "toronto",
-        "vaughan", "markham", "richmond-hill", "pickering", "whitby",
-        "milton", "hamilton", "kitchener", "oshawa", "burlington",
-        "halton-hills",
-      ]);
-      for (const slug of [...latest.keys()]) {
-        const quality =
-          (counts.get(slug) || 0) >= 6 ||
-          CURATED_GUIDE_SLUGS.has(slug) ||
-          C3_CITY_SLUGS.has(slug);
-        if (!quality) latest.delete(slug);
-      }
-      // C3 (Phase C, 2026-12-01): the top-15 cities got new copy + a new
-      // template on Dec 1, so their lastmod is Dec 1 (or their newest
-      // row date, whichever is later). The other cities keep row
-      // created_at — their change is template-only, figures live-computed.
-      for (const slug of C3_CITY_SLUGS) {
-        if (!latest.has(slug)) continue;
-        const ts = latest.get(slug) as string;
-        if (ts < "2026-12-01") latest.set(slug, "2026-12-01");
-      }
-      // Market Pulse (preview, Dec 13, 2026): every city page gained
-      // the dated Market Pulse snapshot section, so all city entries
-      // floor at Dec 13, 2026 (or their newest row date, if later).
-      for (const [slug, ts] of latest) {
-        if (ts < "2026-12-13") latest.set(slug, "2026-12-13");
-      }
-      if (latest.size > 0) {
-        const entries: MetadataRoute.Sitemap = [...latest.entries()]
-          .sort((a, b) => a[0].localeCompare(b[0]))
-          .map(([slug, ts]) => ({
-            url: `${siteUrl}/cities/${slug}`,
-            lastModified: new Date(String(ts).slice(0, 10)),
-          }));
-        // Dec 3, 2026 (Ontario local SEO): eligible landing pages join
-        // the cities part — same inventory threshold as the pages
-        // themselves (lib/local-seo.ts), so below-threshold noindex
-        // combos are never listed. lastmod is the newest matching
-        // project's created_at, floored at the Dec 3 launch of the
-        // landing family.
-        let eligibleLandings: Awaited<ReturnType<typeof fetchLocalSeoIndex>>["eligible"] = [];
-        try {
-          eligibleLandings = (await fetchLocalSeoIndex()).eligible;
-        } catch {
-          // City entries still serve if the landing index read fails.
-        }
-        for (const landing of eligibleLandings) {
-          let ts = "2026-12-03";
-          for (const card of landing.cards) {
-            if (card.createdAt && card.createdAt > ts) ts = card.createdAt;
-          }
-          entries.push({ url: `${siteUrl}${landing.href}`, lastModified: new Date(ts) });
-        }
-        return entries;
-      }
-    } catch {
-      // Fall through to the curated four below.
-    }
-    return staticEntries(cityRoutes);
-  }
-
-  // projects (default): every eligible public project, one entry each, with
-  // its real added date. Excludes private pages (my-move, compare, admin,
-  // CRM) and filter states.
-  const entries: MetadataRoute.Sitemap = [];
-  try {
-    const supabase = createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'placeholder-anon-key'
-    );
-    const data: {
-      id: string | null; slug: string | null; created_at: string | null;
-      price_text: string | null; price_basis: string | null;
-      developer: string | null;
-      deposit_list: string[] | null; incentives_list: string[] | null;
-      highlights: string[] | null;
-      selling_status: string | null;
-    }[] = [];
-    for (let from = 0; ; from += 1000) {
-      const { data: page } = await supabase
-        .from("c21_portal_listings")
-        .select("id, slug, created_at, price_text, price_basis, developer, deposit_list, incentives_list, highlights, selling_status")
-        .order("created_at", { ascending: false })
-        .range(from, from + 999);
-      if (!page?.length) break;
-      data.push(...page);
-      if (page.length < 1000) break;
-    }
-    const seen = new Set<string>();
-    for (const row of data || []) {
-      if (!row.slug || seen.has(row.slug)) continue;
-      seen.add(row.slug);
-      // SEO round 2: exclude noindexed (Truth-facts rule, same
-      // function as project/truth pages) and sold-out/cancelled.
-      // lastmod is the DATE the record was added (created_at date
-      // only): no content-change timestamp exists, and second-level
-      // sync-burst times claimed changes that never happened.
-      if (!isProjectIndexable(row) || isSoldOutOrCancelled(row)) continue;
-      // SEO Phase 1b (2026-11-07): project URLs are /projects/{slug}; the
-      // old /directory/c21-<uuid> form 301s to them. The slug column is
-      // NOT NULL (backfilled 1b); a row without one is skipped rather than
-      // emitted under a dead URL.
-      if (!row.slug) continue;
-      entries.push({
-        url: `${siteUrl}/projects/${row.slug}`,
-        lastModified: new Date(row.created_at ? String(row.created_at).slice(0, 10) : "2026-11-04"),
-      });
-    }
-  } catch {
-    // Sitemap must still serve (empty projects part) if the DB read fails.
-  }
-
-  return entries;
 }

@@ -476,7 +476,7 @@ export default function FuturisticOfferCheck() {
       <p className="type-spec text-[15px] text-[#39425A] leading-relaxed mt-3">
         Upload the worksheet or price sheet your builder gave you. Findle reads what is actually on it —
         what is included, what you owe first, and what to get confirmed in writing — and shows you the
-        exact wording behind every answer. Nothing here is builder-confirmed until Sam confirms it.
+        exact wording behind every answer. Nothing here is builder-confirmed until our Sales Team confirms it.
       </p>
 
       {/* Step 1 — Upload */}
@@ -966,7 +966,7 @@ export default function FuturisticOfferCheck() {
 
       <p className="type-spec text-[12px] text-[#6A7287] leading-relaxed mt-6">
         Findle reads only what is on the sheet you uploaded. Figures are labelled “from your uploaded sheet — not yet
-        builder-confirmed” until Sam confirms them with the builder. This tool does not replace the builder’s
+        builder-confirmed” until our Sales Team confirms them with the builder. This tool does not replace the builder’s
         agreement — confirm the exact unit, price and terms with the sales centre before you sign.
       </p>
     </main>

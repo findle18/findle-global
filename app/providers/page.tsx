@@ -5,7 +5,7 @@ import { PROVIDER_LISTING_TIER_PRICING, PROVIDER_PAY_PER_INTRO_PRICING } from '.
 export const metadata: Metadata = {
   title: 'Providers — Findle',
   description: 'Apply to list your service on Findle, or manage your provider listing.',
-  robots: { index: false, follow: false },
+  alternates: { canonical: 'https://www.findle.global/providers' },
 };
 
 export default function ProvidersIndexPage() {

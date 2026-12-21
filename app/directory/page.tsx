@@ -385,7 +385,9 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
         ? `https://www.findle.global/cities/${canonicalCitySlug(city)}`
         : `https://www.findle.global/directory${!isFilteredView && qs ? `?${qs}` : ''}`,
     },
-    ...(isFilteredView ? { robots: { index: false, follow: true } } : {}),
+    // Filtered views canonicalise to the bare directory (or the city
+    // page) above; no noindex (Dec 21, 2026). ?q= views are kept out
+    // of crawl by robots.txt instead.
   };
 }
 

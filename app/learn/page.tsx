@@ -3,13 +3,12 @@ import Footer from '../components/Footer';
 import type { Metadata } from 'next';
 import { DraftNotice, headingClass, panelClass } from '../../lib/guides';
 
-// Draft hub: the guides it links to are pending qualified review, so the
-// hub itself is also unindexed until the first guides are approved.
+// Index,follow (Sam, Dec 21, 2026 — index everything).
 export const metadata: Metadata = {
   title: 'Learn — Pre-Construction Buying Guides | Findle',
   description:
     'Find the right pre-construction buying question by stage — research, reservation, agreement, deposits, construction, and closing — with sourced Ontario guides.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn' },
 };
 
 const STAGES = [
@@ -76,7 +75,7 @@ export default function LearnHubPage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <DraftNotice note="Some guides linked from this page are drafts pending qualified review (real-estate lawyer, licensed mortgage professional, or tax adviser). They are published for review only and are not indexed by search engines. Do not rely on a draft guide for a purchase decision." />
+        <DraftNotice note="Some guides linked from this page are drafts pending qualified review (real-estate lawyer, licensed mortgage professional, or tax adviser). They are published for review only. Do not rely on a draft guide for a purchase decision." />
 
         <header className="mb-12 border-b border-[#263C6D] pb-8">
           <p className="text-[10px] tracking-[0.3em] uppercase text-[#FFFFFF] mb-4">Findle Learn</p>

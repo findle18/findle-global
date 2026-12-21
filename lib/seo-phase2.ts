@@ -11,14 +11,17 @@
 //   builder", never estimated. No invented price/deposit/date/rebate.
 // - Pre-construction only here. Resale MLS® and rentals stay separate;
 //   no MLS data enters these pages or any AI surface.
-// - Thin inventory (< SEO_PHASE2_MIN_PROJECTS matches) renders noindex
-//   with the honest count, mirroring lib/local-seo.ts eligibility.
+// - No thinness gate (Dec 21, 2026, index-everything): every defined
+//   landing is index,follow via the root layout, even at 0 matches,
+//   with the honest count shown.
 
 import { parseExactLeadingPrice, typeSignal } from './project-matching';
 import { displayStatus } from './status';
 import { priceBasisLabel } from './talk-helpers';
 
-export const SEO_PHASE2_MIN_PROJECTS = 6;
+// No minimum since Dec 21, 2026 (was 6). Kept at 0 for reporting
+// compatibility (admin SEO counts read it as the landing gate).
+export const SEO_PHASE2_MIN_PROJECTS = 0;
 export const COMPLIANCE_LINE =
   'Prices and incentives subject to change. Confirm with the builder.';
 export const HST_DEADLINE_LINE =

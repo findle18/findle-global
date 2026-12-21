@@ -1,6 +1,8 @@
 // app/finance/test-my-purchase/page.tsx — Test My Purchase (server
 // wrapper: metadata + project param). The flow itself is client-side and
-// all result states stay on the device: this route is never indexed.
+// all result states stay on the device. The bare route is index,follow
+// with a self-canonical (Sam, Dec 21, 2026); ?project= variants
+// canonicalise to it.
 //
 // The ?project= prefill is resolved SERVER-side (anon read of the public
 // listings table) and passed in as initialPrefill, so the project is
@@ -21,7 +23,7 @@ export const metadata: Metadata = {
   title: 'Test My Purchase — Findle Finance | Findle',
   description:
     'Build a purchase plan for an Ontario pre-construction home: deposits, down payment, closing cash and monthly ownership, from your own assumptions. Planning estimate only.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/finance/test-my-purchase' },
 };
 
 export default async function TestMyPurchasePage({

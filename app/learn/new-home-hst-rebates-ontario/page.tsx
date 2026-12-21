@@ -13,19 +13,19 @@ import {
 } from '../../../lib/guides';
 
 // Draft guide — tax content pending qualified review.
-// Unindexed by design: robots noindex, no canonical, not in the sitemap.
+// Index,follow (Sam, Dec 21, 2026 — index everything) with self-canonical.
 export const metadata: Metadata = {
   title: 'New-Home HST Rebates in Ontario: The Three Streams | Findle',
   description:
     'The Ontario enhanced HST relief, the federal first-time buyer GST rebate, and the Ontario first-time buyer provincial rebate — who qualifies, the price tiers, the April 1, 2026 – March 31, 2027 window, and the price-basis rule.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn/new-home-hst-rebates-ontario' },
 };
 
 export default function HstRebatesGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <DraftNotice note="This guide explains tax rebates. It has not yet been reviewed by a qualified tax adviser. It is published for review only and is not indexed by search engines. Do not rely on it for a purchase decision — confirm your eligibility and any amount with your lawyer and tax adviser. Findle's own blog-1 rebate section contradicts itself and is under the same qualified review; this guide does not repeat its figures." />
+        <DraftNotice note="This guide explains tax rebates. It has not yet been reviewed by a qualified tax adviser. It is published for review only. Do not rely on it for a purchase decision — confirm your eligibility and any amount with your lawyer and tax adviser. Findle's own blog-1 rebate section contradicts itself and is under the same qualified review; this guide does not repeat its figures." />
 
         <header className="mb-12 border-b border-[#263C6D] pb-8">
           <p className="text-[10px] tracking-[0.3em] uppercase text-[#FFFFFF] mb-4">Findle Learn · HST rebates</p>

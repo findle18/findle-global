@@ -21,7 +21,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `${def.question} ${cards.length} matching active-selling projects on Findle as of ${snapshot()}. Prices are published starting prices; availability is not confirmed.`.slice(0, 155);
   const url = `https://www.findle.global/answers/${def.slug}`;
   return { title, description, alternates: { canonical: url },
-    robots: cards.length >= 3 ? undefined : { index: false, follow: true },
     openGraph: { title, description, url, type: 'website' },
     twitter: { card: 'summary_large_image', title, description } };
 }

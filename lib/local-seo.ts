@@ -28,10 +28,12 @@
 //     project's own listing text. A label naming a DIFFERENT type
 //     always excludes the unit. Beds/price are never taken from
 //     project-level text.
-//   - Eligibility: project-level combos need >= 6 matching
-//     active-selling projects; plan pages need >= 3 matching units
-//     across >= 2 projects. Below-threshold known combos still render
-//     (noindex) with alternatives; unknown combos 404.
+//   - Eligibility (Dec 21, 2026, index-everything): no thinness gate.
+//     A combo with >= 1 matching active-selling project (plan pages:
+//     >= 1 verified unit) is eligible for the sitemap and city-hub
+//     links. Every known combo page itself is index,follow via the
+//     root layout, including a 0-match combo, which renders with its
+//     honest count and alternatives; unknown combos 404.
 //   - Active = selling_status 'Selling Now' / 'Selling' exactly (the
 //     audit definition). Pipeline (coming soon / registration) is
 //     counted and shown separately, never inside the active count.
@@ -50,9 +52,11 @@ import {
   displayNameForSlug,
 } from './city-slugs';
 
-export const LOCAL_SEO_MIN_PROJECTS = 6;
-export const LOCAL_SEO_PLAN_MIN_UNITS = 3;
-export const LOCAL_SEO_PLAN_MIN_PROJECTS = 2;
+// Existence only since Dec 21, 2026 — the old 6-project / 3-unit /
+// 2-project thinness thresholds are removed (Sam: index everything).
+export const LOCAL_SEO_MIN_PROJECTS = 1;
+export const LOCAL_SEO_PLAN_MIN_UNITS = 1;
+export const LOCAL_SEO_PLAN_MIN_PROJECTS = 1;
 
 export type LocalSeoType = 'condo' | 'town' | 'detached' | 'semi';
 

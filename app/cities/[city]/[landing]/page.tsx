@@ -1,10 +1,10 @@
 // Ontario local-SEO landing pages — /cities/[city]/[landing]
 // (Dec 3, 2026). Inventory-driven: lib/local-seo.ts decides which
 // city x type / budget / type+budget / plan-verified combos are
-// eligible (>= 6 active-selling projects; plan pages >= 3 verified
-// units across >= 2 projects). Eligible pages are indexable with a
-// self-canonical; known combos below threshold render noindex,follow
-// with the real count + widened alternatives; unknown combos and
+// eligible for sitemap/hub links (>= 1 match since Dec 21, 2026 —
+// thinness gate removed). Every known combo is index,follow with a
+// self-canonical; a 0-match combo renders its real count + widened
+// alternatives; unknown combos and
 // unknown/Alberta cities 404. Cards are server-rendered in the
 // initial HTML. No JSON-LD is added here (standing boundary).
 
@@ -118,7 +118,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: url },
-    robots: data.eligible ? undefined : { index: false, follow: true },
+    // Index,follow from root at any match count (Dec 21, 2026).
     openGraph: { title, description, url, type: 'website' },
     twitter: { card: 'summary_large_image', title, description },
   };

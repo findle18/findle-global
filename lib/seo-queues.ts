@@ -59,7 +59,7 @@ export function buildSeoQueues(input: SeoQueuesInput): SeoQueues {
       kind: 'action',
       priority: input.thinProjectsNoindex > 200 ? 'high' : 'medium',
       title: `${input.thinProjectsNoindex} thin projects are noindex`,
-      detail: 'Below the 4-of-7 facts gate (price/beds/sqft/image/city/developer/deposit). Enrich facts from builder sheets — never invent — to earn indexation.',
+      detail: 'Facts gate removed Dec 21, 2026 (index-everything); enrich facts from builder sheets — never invent — to strengthen these pages.',
       href: '/directory', count: input.thinProjectsNoindex, gap: null,
     });
   }

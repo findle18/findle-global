@@ -2,13 +2,13 @@ import Link from 'next/link';
 import Footer from '../components/Footer';
 import type { Metadata } from 'next';
 
-// Draft — pending qualified review. Noindex until a qualified reviewer signs off.
+// Index,follow (Sam, Dec 21, 2026 — index everything). Draft notice in body pending qualified review.
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Methodology — How Findle Verifies Pre-Construction Information | Findle',
     description:
       'How Findle Global collects, checks and corrects pre-construction project information: sources, verification standards, selection bias, corrections and update policy.',
-    robots: { index: false, follow: true },
+    alternates: { canonical: 'https://www.findle.global/methodology' },
   };
 }
 
@@ -22,7 +22,7 @@ export default function MethodologyPage() {
             Draft — pending qualified review
           </p>
           <p className="mt-1 text-sm text-[#D9D9D9]">
-            This page is not indexed and has not been reviewed by a qualified legal,
+            This page has not been reviewed by a qualified legal,
             mortgage or tax professional. It describes how Findle works — it is not
             advice about any transaction.
           </p>

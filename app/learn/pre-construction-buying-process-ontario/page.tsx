@@ -18,12 +18,12 @@ import {
 } from '../../../lib/cooling-off';
 
 // Draft guide — legal/financial content pending qualified review.
-// Unindexed by design: robots noindex, no canonical, not in the sitemap.
+// Index,follow (Sam, Dec 21, 2026 — index everything) with self-canonical.
 export const metadata: Metadata = {
   title: 'The Pre-Construction Buying Process in Ontario | Findle',
   description:
     'A sourced milestone checklist for buying pre-construction in Ontario: research, worksheet, agreement and lawyer review, deposits, construction, occupancy, and final closing.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn/pre-construction-buying-process-ontario' },
 };
 
 export default function BuyingProcessGuidePage() {

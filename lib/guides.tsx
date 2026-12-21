@@ -103,7 +103,7 @@ export function DraftNotice({ note }: { note?: string }) {
       </p>
       <p className="mt-2 text-sm leading-relaxed text-[#3D4642]">
         {note ??
-          'This guide has not yet been reviewed by a qualified professional (real-estate lawyer, licensed mortgage professional, or tax adviser). It is published for review only and is not indexed by search engines. Do not rely on it for a purchase decision — verify every figure with your lawyer, lender, and the builder.'}
+          'This guide has not yet been reviewed by a qualified professional (real-estate lawyer, licensed mortgage professional, or tax adviser). It is published for review only. Do not rely on it for a purchase decision — verify every figure with your lawyer, lender, and the builder.'}
       </p>
     </div>
   );

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { buildTruthSheet, type TruthRow } from '../../../lib/truth-sheet';
-import { projectRobots } from '../../../lib/project-indexability';
 import { formatPrice } from '../../../lib/format';
 import TruthSheetCard from '../../components/TruthSheetCard';
 import { Header, Disclaimer } from '../../mls/ui';
@@ -40,8 +39,11 @@ export async function generateMetadata({
   return {
     title: `${project.title} Truth Sheet — deposits, levy cap, assignment, HST | Findle`,
     description: `Precon Truth Sheet for ${project.title}${project.city ? ` in ${project.city}` : ''}: ${sheet.knownCount} of ${sheet.fields.length} key facts on file (builder, deposit structure, levy cap, assignment, HST treatment, occupancy, source + date). Unknowns labelled, never guessed.`,
-    // SEO round 2: canonical to project page + same robots, same function.
-    robots: projectRobots(project as TruthRow),
+    // Sam's truth exception (Dec 21, 2026): /truth stays noindex,follow
+    // with its canonical on the project page, even though every
+    // /projects page is now index,follow. Deliberately NOT
+    // projectRobots() — that helper is always index now.
+    robots: { index: false, follow: true },
     alternates: { canonical: `https://www.findle.global/projects/${slug}` },
   };
 }

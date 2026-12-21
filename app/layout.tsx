@@ -40,9 +40,13 @@ export async function generateMetadata(): Promise<Metadata> {
       description,
       images: ["/og-share.jpg"],
     },
-    // Batch 1: no explicit robots here — indexable is the default, and
-    // an explicit index,follow merged into 404 responses as a second,
-    // contradictory robots tag beside Next's injected noindex.
+    // Sam (Dec 21, 2026): every public page is explicitly index,follow.
+    // This root default is inherited by public routes; private segments
+    // and 404s override it with their own robots metadata (Next replaces
+    // the robots field wholesale on merge, so no contradictory second
+    // tag is emitted — same override pattern app/not-found.tsx already
+    // uses for noindex,follow).
+    robots: { index: true, follow: true },
     manifest: '/manifest.webmanifest',
     appleWebApp: {
       capable: true,

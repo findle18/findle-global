@@ -2,13 +2,13 @@ import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
 
-// Draft — pending qualified review. Noindex until a qualified reviewer signs off.
+// Index,follow (Sam, Dec 21, 2026 — index everything). Draft notice in body pending qualified review.
 export async function generateMetadata(): Promise<Metadata> {
   return {
     title: 'Pre-Construction Closing Costs in Ontario | Findle',
     description:
       'The full closing-cost checklist for Ontario pre-construction: land transfer tax, legal fees, development charges, HST treatment and project conditions — with real builder examples.',
-    robots: { index: false, follow: true },
+    alternates: { canonical: 'https://www.findle.global/learn/pre-construction-closing-costs-ontario' },
   };
 }
 
@@ -35,7 +35,7 @@ export default function ClosingCostsPage() {
             Draft — pending qualified review
           </p>
           <p className="mt-1 text-sm text-[#D9D9D9]">
-            This page is not indexed and has not been reviewed by a qualified legal,
+            This page has not been reviewed by a qualified legal,
             mortgage or tax professional. Do not rely on it for a transaction — confirm
             every figure with your lawyer and your mortgage professional before you sign
             or pay anything.

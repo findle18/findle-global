@@ -842,10 +842,27 @@ export default function FuturisticCompare() {
   return (
     <Suspense
       fallback={
+        // Server-rendered intro (SEO index-everything, Dec 21): the
+        // useSearchParams bailout otherwise ships an empty shell with
+        // no H1. This fallback carries the same H1/lede as CompareView
+        // and is replaced on hydration, so there is never a duplicate.
         <div className="fw-cmp">
-          <div className="cmp-spinner-wrap">
-            <div className="cmp-spinner" />
-          </div>
+          <main className="cmp-main">
+            <div className="cmp-wrap">
+              <div className="cmp-eyebrow">Side-by-side</div>
+              <h1>Compare projects</h1>
+              <p className="cmp-lede">
+                Line up to three pre-construction developments — prices, specs, incentives and
+                deposits — to see which fits your move. Price basis, occupancy, assignment and
+                development charges are shown side by side, with unknowns marked not published,
+                never guessed. Add projects from the directory, or open a shared comparison link
+                to see a saved selection here.
+              </p>
+              <div className="cmp-spinner-wrap">
+                <div className="cmp-spinner" />
+              </div>
+            </div>
+          </main>
         </div>
       }
     >

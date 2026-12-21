@@ -17,12 +17,12 @@ import {
 } from '../../../lib/guides';
 
 // Draft guide — legal content pending qualified review.
-// Unindexed by design: robots noindex, no canonical, not in the sitemap.
+// Index,follow (Sam, Dec 21, 2026 — index everything) with self-canonical.
 export const metadata: Metadata = {
   title: 'Builder Due Diligence: Checking a Builder Before You Sign | Findle',
   description:
     'How to check a builder before signing a pre-construction agreement: licence and Tarion enrolment, warranty coverage, track record, the documents, and the red flags.',
-  robots: { index: false, follow: true },
+  alternates: { canonical: 'https://www.findle.global/learn/builder-due-diligence' },
 };
 
 const HCRA_DIRECTORY = 'https://obd.hcraontario.ca';
@@ -31,7 +31,7 @@ export default function BuilderDueDiligenceGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <DraftNotice note="This guide explains how to check a builder. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only and is not indexed by search engines. Do not rely on it for a purchase decision — confirm licence, enrolment, and warranty details with the HCRA, Tarion, and your lawyer. Findle does not rate or score builders." />
+        <DraftNotice note="This guide explains how to check a builder. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only. Do not rely on it for a purchase decision — confirm licence, enrolment, and warranty details with the HCRA, Tarion, and your lawyer. Findle does not rate or score builders." />
 
         <header className="mb-12 border-b border-[#263C6D] pb-8">
           <p className="text-[10px] tracking-[0.3em] uppercase text-[#FFFFFF] mb-4">Findle Learn · Builder due diligence</p>

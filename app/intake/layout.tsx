@@ -4,7 +4,15 @@
 // shared link on their phone. Nova kit CSS only (the kit's variables
 // live on .nova-shell, so the shell wraps the page). Nothing here
 // mentions the CRM internals.
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+
+// Private/personal surface: noindex override of the root
+// index,follow default (Dec 21, 2026).
+export const metadata: Metadata = {
+  title: 'Intake | Findle',
+  robots: { index: false, follow: false },
+};
 import '../../app/components/nova-kit/nova-kit.css';
 import '../fw-app.css';
 

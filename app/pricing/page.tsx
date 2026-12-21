@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: 'Findle Plans — Project data, alerts & CRM for agents',
   description: 'Free search across 858+ Ontario pre-construction projects. Agent Pro unlocks builder-published deposit schedules, sourced and dated, plus incentives, floor plans, cash-to-close, launch alerts and CRM. Pricing to be announced.',
   alternates: { canonical: 'https://www.findle.global/pricing' },
-  robots: { index: false, follow: false }, // noindex until pricing is final
+  // Index,follow from root (Sam, Dec 21, 2026), pricing TBA or not.
 };
 
 const GATED = [

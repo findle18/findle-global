@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 
 // SEO Phase 1a (2026-11-07): robots hardening.
 // - /api and /admin are never crawlable.
-// - ?q= search views are not indexable collections (the directory canonical
-//   already omits q); the wildcard disallow keeps crawlers out of them.
+// - ?q= search views are not indexable collections on ANY path (the
+//   directory canonical already omits q); the wildcard disallows keep
+//   crawlers out of them whether q is the first or a later parameter.
 //   City views live at /cities/<slug> since B1 (Phase B) — the old
 //   /directory?city= URLs 301 there and are never linked or listed.
 // - AI search bots are explicitly allowed on public content (same disallows
@@ -29,7 +30,14 @@ const DISALLOW = [
   "/auth/",
   "/shared/",
   "/mls/sold",
-  "/directory?*q=*",
+  // Dec 21, 2026 (index-everything): /portal + /sign-in were the two
+  // private surfaces missing from this list. Public noindex pages
+  // (/mls, /rentals, /my-listings, ...) stay crawlable so crawlers can
+  // read their noindex meta — do not disallow them here.
+  "/portal",
+  "/sign-in",
+  "/*?q=*",
+  "/*?*&q=*",
 ];
 
 export default function robots(): MetadataRoute.Robots {

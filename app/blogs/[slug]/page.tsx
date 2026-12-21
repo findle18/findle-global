@@ -24,7 +24,8 @@ interface PageProps {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = await fetchPostBySlug(slug);
-  if (!post) return {};
+  // Missing/draft post 404s: override the root index,follow default.
+  if (!post) return { title: 'Page not found | Findle', robots: { index: false, follow: true } };
   return postMetadata(post);
 }
 

@@ -17,6 +17,7 @@ import {
   blockText,
   clampDescription,
   detectBodyH1,
+  fitHeadline,
   extractNextStep,
   formatBlogDate,
   ledeBlock,
@@ -49,6 +50,44 @@ describe('SEO caps', () => {
 
   it('clampDescription leaves short text untouched', () => {
     expect(clampDescription('Short and plain.')).toBe('Short and plain.');
+  });
+
+  it('fitHeadline drops a trailing date suffix before shortening', () => {
+    // The Dec 21 cut-off title: "(December 2026)" must go whole, never "(De".
+    expect(fitHeadline('Toronto Pre-Con: 8 More New Projects (December 2026)', 40)).toBe(
+      'Toronto Pre-Con: 8 More New Projects',
+    );
+  });
+
+  it('fitHeadline never cuts mid-word and leaves no dangling parenthesis', () => {
+    const out = fitHeadline('A Very Long Headline About Pre-Construction (December 2026) Launches', 40);
+    expect(out.length).toBeLessThanOrEqual(40);
+    expect(out).not.toContain('(');
+    expect('A Very Long Headline About Pre-Construction (December 2026) Launches').toContain(out);
+  });
+
+  it('a year slug tail is not an edition — Toronto Dec 2026 title drops date, never mid-word', () => {
+    const post = {
+      slug: 'toronto-pre-con-8-more-new-projects-december-2026',
+      title: 'Toronto Pre-Con: 8 More New Projects (December 2026)',
+      description: 'Eight more Toronto projects.',
+      published_at: '2026-12-15T09:00:00-05:00',
+    } as BlogPost;
+    // Headline is 53 chars vs the 51 cap: the "(December 2026)" date
+    // suffix drops first (whole), instead of the old "(De · Dec 2026" cut.
+    expect(postMetadata(post).title).toBe('Toronto Pre-Con: 8 More New Projects | Findle');
+  });
+
+  it('a genuine -2 edition gets the month suffix, date dropped first, no mid-word cut', () => {
+    const post = {
+      slug: 'toronto-pre-con-8-new-projects-to-know-2',
+      title: 'Toronto Pre-Con: 8 More New Projects (December 2026)',
+      description: 'Eight more Toronto projects.',
+      published_at: '2026-12-15T09:00:00-05:00',
+    } as BlogPost;
+    const title = postMetadata(post).title as string;
+    expect(title).toBe('Toronto Pre-Con: 8 More New Projects · Dec 2026 | Findle');
+    expect(title.length).toBeLessThanOrEqual(SEO_TITLE_MAX);
   });
 });
 

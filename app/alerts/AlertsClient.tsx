@@ -355,9 +355,24 @@ export default function AlertsClient() {
   }
 
   if (loading) {
+    // This initial state is what the server renders, so it carries the
+    // page H1 + description (SEO index-everything, Dec 21) instead of a
+    // bare "Loading…" shell. It is replaced once auth resolves — the
+    // guest/account views below own the H1 from then on, no duplicate.
     return (
-      <div className="min-h-screen bg-[#060D36] flex items-center justify-center">
-        <p className="text-[15px] text-[#D9D9D9]">Loading your alerts…</p>
+      <div className="min-h-screen bg-[#F6F8F9] text-[#101828]">
+        <main className="max-w-xl mx-auto px-4 py-10 sm:py-14">
+          <div className="bg-white border border-[#E5E7EB] rounded-3xl p-6 sm:p-8 shadow-sm">
+            <h1 className="type-h2 text-[26px] mb-2">Launch &amp; price alerts</h1>
+            <p className="type-body text-[15px] text-[#475467] mb-6">
+              Save a search and hear when a new pre-construction project matches it, or watch a
+              project and hear when its published price drops. Email alerts are opt-in — you choose
+              them when you save a search, and a project with unpublished pricing never triggers a
+              price alert.
+            </p>
+            <p className="text-[15px] text-[#475467]">Loading your alerts…</p>
+          </div>
+        </main>
       </div>
     );
   }

@@ -11,7 +11,6 @@ import { projectUrl } from '../../lib/project-url';
 import {
   COMPLIANCE_LINE,
   LANDINGS,
-  SEO_PHASE2_MIN_PROJECTS,
   filterLandingRows,
   landingBySlug,
   landingFaq,
@@ -56,8 +55,8 @@ export async function landingMetadata(slug: string): Promise<Metadata> {
     title,
     description: def.meta.slice(0, 155),
     alternates: { canonical: url },
-    // Thin real inventory stays out of the index until it earns it.
-    robots: cards.length >= SEO_PHASE2_MIN_PROJECTS ? undefined : { index: false, follow: true },
+    // Index,follow from the root layout at any inventory count
+    // (Dec 21, 2026 — thinness gate removed).
     openGraph: { title, description: def.meta.slice(0, 155), url, type: 'website' },
     twitter: { card: 'summary_large_image', title, description: def.meta.slice(0, 155) },
   };

@@ -11,7 +11,15 @@
 // app/auth/callback/route.ts: createServerClient from @supabase/ssr with
 // the async cookies() store. The admin role is NOT read here —
 // isFindleAdmin() in lib/mortgage-crm.ts owns that check.
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+
+// Private mortgage CRM workspace: noindex override of the root
+// index,follow default (Dec 21, 2026).
+export const metadata: Metadata = {
+  title: 'Mortgage Workspace | Findle',
+  robots: { index: false, follow: false },
+};
 import Link from 'next/link';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';

@@ -96,7 +96,7 @@ export default function AdminSeoPage() {
   const stats: [string, number | string, string][] = [
     ['Catalogue projects', c.totalProjects, 'live rows'],
     ['Indexable projects', c.indexableProjects, 'in projects sitemap'],
-    ['Thin projects (noindex)', c.thinProjectsNoindex, 'below 4-of-7 facts gate'],
+    ['Thin projects (noindex)', c.thinProjectsNoindex, 'index-everything: gate removed Dec 21, 2026'],
     ['Sold out / cancelled', c.soldOutOrCancelled, 'out of sitemap'],
     ['Cities', c.citiesTotal, `${c.citiesAtSitemapGate} at ≥6 sitemap gate`],
     ['Builder profiles', c.curatedBuilderProfiles + c.dynamicBuilderProfiles,

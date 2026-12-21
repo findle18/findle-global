@@ -6,6 +6,7 @@ import FiveOaksRegisterForm from './FiveOaksRegisterForm';
 export const metadata: Metadata = {
 	title: 'Five Oaks Oakville | Coming Soon by Caivan Communities | Findle',
 	description: 'Register your interest in Five Oaks, a coming-soon freehold community of detached homes and townhomes beside Sixteen Mile Creek and Lions Valley Park in Oakville.',
+	alternates: { canonical: 'https://www.findle.global/five-oaks' },
 };
 
 const faqs = [

@@ -14,7 +14,7 @@ const rows = (developer: string, n: number) =>
   Array.from({ length: n }, () => ({ developer }));
 
 describe('principal batch2 builder gate', () => {
-  it('only >=3-project, non-curated, non-JV builders earn a page', () => {
+  it('every non-curated, non-JV builder earns a page (index-everything, gate=1)', () => {
     const groups = groupBuilders([
       ...rows('Acme Homes', 3),
       ...rows('Tiny Builder', 2),
@@ -29,7 +29,7 @@ describe('principal batch2 builder gate', () => {
     ]);
     const slugs = groups.map((g) => g.slug);
     expect(slugs).toContain('acme-homes');
-    expect(slugs).not.toContain('tiny-builder');
+    expect(slugs).toContain('tiny-builder'); // 2 projects: index-everything
     expect(slugs).not.toContain('mattamy-homes');
     expect(slugs.some((s) => s.includes('opus'))).toBe(false);
     expect(slugs).not.toContain('multiple-builders');
@@ -95,7 +95,7 @@ describe('principal batch2 surfaces', () => {
   it('cities index is dynamic and gated', () => {
     const page = read('app/cities/page.tsx');
     expect(page).toContain('c21_portal_listings');
-    expect(page).toContain('CITY_INDEX_MIN_PROJECTS = 6');
+    expect(page).toContain('CITY_INDEX_MIN_PROJECTS = 1');
     expect(page).toContain('itemListNode');
   });
   it('footers link developers/cities/guides/calculators', () => {
@@ -110,16 +110,24 @@ describe('principal batch2 surfaces', () => {
 });
 
 describe('principal batch2 sitemap/admin/cron/indexnow', () => {
-  it('sitemap: new pages in, landings conditional, foreclosures out', () => {
+  it('sitemap: new pages in, landings ungated, foreclosures out', () => {
     const sm = read('app/sitemap.ts');
     expect(sm).toContain('"/finance/investment-snapshot"');
     expect(sm).toContain('"/findle-score"');
     expect(sm).not.toContain('"/foreclosures"');
-    expect(sm).toContain('cards.length >= SEO_PHASE2_MIN_PROJECTS');
-    expect(sm).toContain('groupBuilders(rows)');
-    // No unconditional static landing entries remain.
-    expect(sm).not.toContain('{ path: "/toronto-condos-under-700k"');
-    expect(sm).not.toContain('{ path: "/best-pre-construction-homes-brampton"');
+    // Index-everything (Dec 21, 2026): eight parts, landings and
+    // builders listed ungated — no match-count or >=3-project gate.
+    for (const id of ['projects', 'cities', 'landings', 'developers', 'guides', 'blog', 'tools', 'pages']) {
+      expect(sm).toContain(`{ id: "${id}" }`);
+    }
+    expect(sm).toContain('LANDINGS.map');
+    expect(sm).toContain('"/best-pre-construction-homes-brampton"');
+    expect(sm).not.toContain('SEO_PHASE2_MIN_PROJECTS');
+    expect(sm).not.toContain('isProjectIndexable');
+    const idx = read('public/sitemap.xml');
+    for (const id of ['projects', 'cities', 'landings', 'developers', 'guides', 'blog', 'tools', 'pages']) {
+      expect(idx).toContain(`/sitemap/${id}.xml`);
+    }
   });
   it('admin layout noindex; dashboard + API admin-gated, honest integrations', () => {
     expect(read('app/admin/layout.tsx')).toContain('robots: { index: false, follow: false }');
