@@ -165,8 +165,15 @@ test.describe('Journey A — buyer journey (mobile 390px)', () => {
     // page couldn't load" instead of rendering the heading at all.)
     try {
       await expect(page.getByRole('heading', { name: 'Compare projects' })).toBeVisible({ timeout: 30_000 });
-      await expect(page.locator('main').getByText(t1, { exact: false }).first()).toBeVisible({ timeout: 30_000 });
-      await expect(page.locator('main').getByText(t2, { exact: false }).first()).toBeVisible({ timeout: 30_000 });
+      // Mobile grouped view + hidden desktop table both carry the
+      // titles; assert a VISIBLE copy (Dec 21, 2026 CI: first match
+      // was the hidden desktop card title at 390px).
+      await expect(
+        page.locator('main').getByText(t1, { exact: false }).filter({ visible: true }).first(),
+      ).toBeVisible({ timeout: 30_000 });
+      await expect(
+        page.locator('main').getByText(t2, { exact: false }).filter({ visible: true }).first(),
+      ).toBeVisible({ timeout: 30_000 });
     } catch (e) {
       if (supabaseFailures.length > 0) {
         // Sandbox-only: the browser cannot reach Supabase, so the

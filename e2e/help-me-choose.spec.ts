@@ -269,6 +269,11 @@ test.describe('Help me choose', () => {
   });
 
   test('share reopen: answers surface renders (empty state, no answers yet)', async ({ page }) => {
+    // Writes a synthetic session row via the service-role route and
+    // the answers endpoint needs service-role too: only run where
+    // explicitly intended, never in CI against the production
+    // database with only NEXT_PUBLIC secrets (Dec 21, 2026).
+    test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
     // Create the share link through the API (synthetic snapshot, no lead
     // row), then reopen it: the buyer-facing answers surface must render
     // even when no builder has answered yet.
