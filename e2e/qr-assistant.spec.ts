@@ -27,7 +27,7 @@ if (process.env.HMC_PROXY_SERVER) {
 }
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100';
-const SHOT = '/home/hatch/workspace/findle-qa/qr-assistant-2026-11-26';
+const SHOT = 'test-results/screenshots/qr-assistant';
 const ARBOR = 'arbor-grove-brampton';
 const ARBOR_ID = 'c21-3cf4646d-1f8a-4470-be4d-6ac4785abd4b';
 const QR_SIGN = `/projects/${ARBOR}?src=qr-sign`;
@@ -75,6 +75,10 @@ test('QR code endpoint returns print PNGs for both placements', async ({ request
 });
 
 test('own question: 3-bed + 2 parking → not published + sales-team confirm, then one inquiry', async ({ page }) => {
+  // Writes live rows (lead/watch/checklist) via service-role routes:
+  // only run where that is explicitly intended, never in CI against
+  // the production database with only NEXT_PUBLIC secrets.
+  test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}${QR_SIGN}`);
   await page.getByTestId('qr-own-question').fill('I want a three-bedroom with two parking spots — what is included?');
@@ -117,6 +121,10 @@ test('deposit search desktop: same shortfall, no overflow', async ({ page }) => 
 });
 
 test('floor-plan watch: opt-in required, then unsubscribe works', async ({ request }) => {
+  // Writes live rows (lead/watch/checklist) via service-role routes:
+  // only run where that is explicitly intended, never in CI against
+  // the production database with only NEXT_PUBLIC secrets.
+  test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
   const noOptIn = await request.post(`${BASE}/api/plan-watch`, {
     data: { email: 'watch-test@example.invalid', projectId: ARBOR_ID, floorPlanName: '3-storey town', scope: 'plan', watchTypes: ['price_change'] },
   });
@@ -136,6 +144,10 @@ test('floor-plan watch: opt-in required, then unsubscribe works', async ({ reque
 });
 
 test('reservation checklist: seeded deposits, revised date keeps previous + updated', async ({ page, request }) => {
+  // Writes live rows (lead/watch/checklist) via service-role routes:
+  // only run where that is explicitly intended, never in CI against
+  // the production database with only NEXT_PUBLIC secrets.
+  test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
   const created = await request.post(`${BASE}/api/reservation-checklist`, { data: { projectId: ARBOR_ID } });
   expect(created.status()).toBe(200);
   const { token } = (await created.json()) as { token: string };

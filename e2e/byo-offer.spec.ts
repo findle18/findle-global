@@ -100,9 +100,24 @@ async function uploadWorksheet(page: Page, file: string) {
   // The tool is client-rendered (useSearchParams bailout), so allow a
   // slow hydration on a loaded CI/local box before calling it missing.
   await expect(page.getByTestId('byo-offer')).toBeVisible({ timeout: 60_000 });
+  // Upload minting needs server storage config (service role), which
+  // CI deliberately does not carry (only NEXT_PUBLIC secrets). When
+  // the tool itself says uploads are unavailable, skip with reason —
+  // same policy as DB-integrity tests without secrets.
+  const unavailable = page.getByText('Uploads are temporarily unavailable.');
+  if (await unavailable.isVisible().catch(() => false)) {
+    test.skip(true, 'uploads unavailable: server storage/service-role not configured in this environment');
+  }
   await dismissCookieBanner(page);
   await page.getByTestId('byo-file-input').setInputFiles(file);
-  await expect(page.getByTestId('byo-return-link')).toBeVisible({ timeout: 120_000 });
+  // The unavailable alert only appears after an upload attempt.
+  const outcome = await Promise.race([
+    page.getByTestId('byo-return-link').waitFor({ state: 'visible', timeout: 120_000 }).then(() => 'ok'),
+    unavailable.waitFor({ state: 'visible', timeout: 120_000 }).then(() => 'unavailable'),
+  ]);
+  if (outcome === 'unavailable') {
+    test.skip(true, 'uploads unavailable: server storage/service-role not configured in this environment');
+  }
 }
 
 test.describe('Bring Your Own Builder Offer', () => {

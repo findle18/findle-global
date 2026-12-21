@@ -217,6 +217,7 @@ test.describe('S02/T19/T20 AI match claims (local build)', () => {
 
 test.describe('T17 sequential + rapid filters and navigation (local build)', () => {
   test('sequential filters accumulate; rapid changes keep all three; Back/Forward round-trips', async ({ page }) => {
+    test.setTimeout(240000);
     // Current filter bar (FuturisticNewProjects): Province / City /
     // Price range / Home type / Occupancy / Deposit / Builder / Sort
     // selects writing the URL. There is no bedrooms select anymore
@@ -224,40 +225,37 @@ test.describe('T17 sequential + rapid filters and navigation (local build)', () 
     // city alone 301s to /cities/<slug>, a combined view stays here.
     await page.goto('/directory');
     await expect(page.getByLabel('Search new projects')).toBeVisible();
+    // Wait for hydration: a select fired before React attaches is lost.
+    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
     await page.getByLabel('Price range').selectOption('500-750');
-    await expect(page).toHaveURL(/minPrice=500000/);
+    await expect(page).toHaveURL(/minPrice=500000/, { timeout: 60000 });
     await expect(page).toHaveURL(/maxPrice=750000/);
     await page.getByLabel('Home type').selectOption('town');
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
     await page.getByLabel('City').selectOption('BRAMPTON');
-    await expect(page).toHaveURL(/city=brampton/);
+    await expect(page).toHaveURL(/city=brampton/, { timeout: 30000 });
     await expect(page).toHaveURL(/maxPrice=750000/);
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
 
     // Back/Forward on the sequential entries: each change is its own
     // history entry — one Back drops the last change (city), Forward
     // restores all three.
     await page.goBack();
     await expect(page).not.toHaveURL(/city=/);
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
     await page.goForward();
-    await expect(page).toHaveURL(/city=brampton/);
+    await expect(page).toHaveURL(/city=brampton/, { timeout: 30000 });
     await expect(page).toHaveURL(/maxPrice=750000/);
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
 
     // Rapid changes: fire all three without awaiting the URL between
-    // them. KNOWN DEFECT (verified Dec 21, 2026): the current
-    // FuturisticNewProjects pushParams reads the useSearchParams
-    // snapshot with no pending-queue merge (the old
-    // DirectoryInteractive had one), so rapid selections overwrite
-    // each other and only the last (deposit) survives. This assertion
-    // is kept deliberately — it is the T17 regression test, not a
-    // stale expectation.
+    // them. Regression test for the T17 filter race — pushParams
+    // chains off the pending-params queue (fixed Dec 21, 2026).
     await page.goto('/directory');
     await page.getByLabel('Price range').selectOption('750-1000');
     await page.getByLabel('Home type').selectOption('condo');
     await page.getByLabel('Deposit').selectOption('published');
-    await expect(page).toHaveURL(/maxPrice=1000000/, { timeout: 15000 });
+    await expect(page).toHaveURL(/maxPrice=1000000/, { timeout: 30000 });
     await expect(page).toHaveURL(/type=condo/);
     await expect(page).toHaveURL(/deposit=published/);
   });

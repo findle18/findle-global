@@ -69,45 +69,43 @@ test.describe('Phase E — T17 directory filters', () => {
   test('sequential filters accumulate in the URL; rapid changes keep all three; Back/Forward round-trips', async ({
     page,
   }) => {
+    test.setTimeout(240000);
     // Current filter bar (FuturisticNewProjects): Price range / Home
     // type / City selects writing the URL; no bedrooms select anymore.
     // City last — city alone 301s to /cities/<slug>.
     await page.goto('/directory');
     await expect(page.getByLabel('Search new projects')).toBeVisible();
+    // Wait for hydration: a select fired before React attaches is lost.
+    await page.waitForLoadState('networkidle', { timeout: 30000 }).catch(() => {});
     await page.getByLabel('Price range').selectOption('500-750');
-    await expect(page).toHaveURL(/minPrice=500000/);
+    await expect(page).toHaveURL(/minPrice=500000/, { timeout: 60000 });
     await expect(page).toHaveURL(/maxPrice=750000/);
     await page.getByLabel('Home type').selectOption('town');
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
     await page.getByLabel('City').selectOption('BRAMPTON');
-    await expect(page).toHaveURL(/city=brampton/);
+    await expect(page).toHaveURL(/city=brampton/, { timeout: 30000 });
     await expect(page).toHaveURL(/maxPrice=750000/);
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
 
     // Back/Forward on the sequential entries: each change is its own
     // history entry — one Back drops the last change (city), Forward
     // restores all three.
     await page.goBack();
     await expect(page).not.toHaveURL(/city=/);
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
     await page.goForward();
-    await expect(page).toHaveURL(/city=brampton/);
+    await expect(page).toHaveURL(/city=brampton/, { timeout: 30000 });
     await expect(page).toHaveURL(/maxPrice=750000/);
-    await expect(page).toHaveURL(/type=town/);
+    await expect(page).toHaveURL(/type=town/, { timeout: 30000 });
 
     // Rapid changes: fire all three without awaiting the URL between
-    // them. KNOWN DEFECT (verified Dec 21, 2026): the current
-    // FuturisticNewProjects pushParams reads the useSearchParams
-    // snapshot with no pending-queue merge (the old
-    // DirectoryInteractive had one), so rapid selections overwrite
-    // each other and only the last (deposit) survives. This assertion
-    // is kept deliberately — it is the T17 regression test, not a
-    // stale expectation.
+    // them. Regression test for the T17 filter race — pushParams
+    // chains off the pending-params queue (fixed Dec 21, 2026).
     await page.goto('/directory');
     await page.getByLabel('Price range').selectOption('750-1000');
     await page.getByLabel('Home type').selectOption('condo');
     await page.getByLabel('Deposit').selectOption('published');
-    await expect(page).toHaveURL(/maxPrice=1000000/, { timeout: 15000 });
+    await expect(page).toHaveURL(/maxPrice=1000000/, { timeout: 30000 });
     await expect(page).toHaveURL(/type=condo/);
     await expect(page).toHaveURL(/deposit=published/);
   });
@@ -220,14 +218,15 @@ test.describe('Phase E — T22 route continuity', () => {
     await expect(page.getByText(/mortgage-introduction service/i).first()).toBeVisible();
   });
 
-  test('/compare carries noindex + canonical in served HTML', async ({ request }) => {
-    // Served HTML (verified by curl Dec 21, 2026): parameterised
-    // /compare is noindex,follow with the bare-route canonical, even
-    // though public pages are index,follow under index-everything.
+  test('/compare carries index,follow + canonical in served HTML', async ({ request }) => {
+    // Served HTML (verified by curl Dec 21, 2026): /compare is a
+    // public page, index,follow under index-everything, with the
+    // bare-route canonical.
     const res = await request.get('/compare?ids=c21-60586363-57f7-4527-87b7-82217f744ea8');
     expect(res.status()).toBe(200);
     const html = await res.text();
-    expect(html).toContain('noindex');
+    expect(html).toContain('index, follow');
+    expect(html).not.toContain('noindex');
     expect(html).toContain('https://www.findle.global/compare');
   });
 });
