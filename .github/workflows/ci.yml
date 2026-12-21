@@ -30,6 +30,11 @@ jobs:
     env:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+      # E2E specs assert against the live catalogue; without Supabase
+      # env the build serves placeholder/empty data and ~all specs
+      # time out (first E2E run Dec 21, 2026: 29m, failure). Same
+      # policy as DB integrity tests: skip until secrets configured.
+      HAS_SUPABASE: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL != '' && secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY != '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -64,7 +69,12 @@ jobs:
       - name: Vitest unit + contract + DB integrity tests
         run: npm test
 
+      - name: Playwright E2E skipped (no Supabase secrets)
+        if: env.HAS_SUPABASE != 'true'
+        run: echo "::warning::E2E skipped - add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY repo secrets to enable Playwright E2E"
+
       - name: Playwright E2E (local production build, port 3100)
+        if: env.HAS_SUPABASE == 'true'
         run: npm run test:e2e
 
       - name: Upload Playwright report on failure
