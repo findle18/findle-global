@@ -6,6 +6,7 @@ import CookieBanner from "./components/CookieBanner";
 import ConsentAnalytics from "./components/ConsentAnalytics";
 import ConversionTracker from "./components/ConversionTracker";
 import PwaInstall from "./components/PwaInstall";
+import { companyJsonLd } from "../lib/company-schema";
 
 // Fonts: Google Fonts CSS link in <head> below (Dec 21, 2026:
 // next/font/google breaks Turbopack build; webpack build OOMs on Vercel).
@@ -79,6 +80,13 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* SEO round 2: company JSON-LD in <head> first HTML. */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(companyJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;600&family=Source+Code+Pro:wght@400;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
       </head>
       <body className="min-h-full flex flex-col bg-white text-[#101828]">
