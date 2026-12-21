@@ -154,11 +154,11 @@ describe('provider enquiry validation', () => {
 // ---------------------------------------------------------------------------
 
 describe.skipIf(!hasServiceKey)('client-app RLS — live probes', () => {
-  const anon: SupabaseClient = createClient(url, anonKey);
-  // NOTE: svc is created in beforeAll, not here — vitest still executes a
-  // skipped suite's describe body at collection time, and createClient
-  // throws when the key is empty (which is exactly the no-service-key
-  // case this suite skips for). Agent-side already uses this pattern.
+  // NOTE: anon + svc are created in beforeAll, not here — vitest still
+  // executes a skipped suite's describe body at collection time, and
+  // createClient throws when url/key are empty (CI has no Supabase
+  // secrets, which is exactly the case this suite skips for).
+  let anon: SupabaseClient;
   let svc: SupabaseClient;
   let listingId = '';
   let userA: { client: SupabaseClient; id: string; token: string } | null = null;
@@ -182,6 +182,7 @@ describe.skipIf(!hasServiceKey)('client-app RLS — live probes', () => {
   }
 
   beforeAll(async () => {
+    anon = createClient(url, anonKey);
     svc = createClient(url, serviceKey);
     const { data } = await anon.from('c21_portal_listings').select('id').limit(1).single();
     listingId = (data as { id: string } | null)?.id || '';

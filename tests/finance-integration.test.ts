@@ -271,7 +271,7 @@ const FORM_PATH = path.resolve(__dirname, '../app/components/finance/Introductio
 const SERVICE_REQUEST_PATH = path.resolve(__dirname, '../app/api/service-request/route.ts');
 const MIGRATION_PATH = path.resolve(
   __dirname,
-  '../../findle-finance/migrations/001_finance_tables.sql',
+  '../supabase/migrations/finance/001_finance_tables.sql',
 );
 
 /** Extract the object literal passed to JSON.stringify(...) after `marker`. */
@@ -773,11 +773,11 @@ const TEST_PAGE_PATH = path.resolve(__dirname, '../app/finance/test-my-purchase/
 const LLMS_PATH = path.resolve(__dirname, '../public/llms.txt');
 const MIGRATION_003_PATH = path.resolve(
   __dirname,
-  '../../findle-finance/migrations/003_intro_consent_columns.sql',
+  '../supabase/migrations/finance/003_intro_consent_columns.sql',
 );
 const MIGRATION_004_PATH = path.resolve(
   __dirname,
-  '../../findle-finance/migrations/004_intro_service_columns.sql',
+  '../supabase/migrations/finance/004_intro_service_columns.sql',
 );
 
 describe('provider configuration (verified 2026-11-06)', () => {
@@ -913,11 +913,11 @@ describe('finance hub SEO (Sam standing rule: SEO-friendly + AI-intelligent)', (
     expect(src).toContain('robots: { index: false, follow: true }');
   });
 
-  it('hub has a Get mortgage help entry point and links /FindleFinance consistently', () => {
+  it('hub has a Get mortgage help entry point and links /finance/mortgages consistently', () => {
     expect(hubSource).toContain('Get mortgage help');
     expect(hubSource).toContain("href: '#mortgage-help'");
     expect(hubSource).toContain('id="mortgage-help"');
-    expect(hubSource).toContain('href="/FindleFinance"');
+    expect(hubSource).toContain('href="/finance/mortgages"');
   });
 
   it('llms.txt lists the /finance hub and its data sources', () => {
@@ -934,15 +934,15 @@ describe('finance hub SEO (Sam standing rule: SEO-friendly + AI-intelligent)', (
 
 describe('licence display on all Finance public surfaces + delivery job', () => {
   const HUB_PATH = path.resolve(__dirname, '../app/finance/page.tsx');
-  const VERTICAL_PATH = path.resolve(__dirname, '../app/FindleFinance/page.tsx');
+  const VERTICAL_PATH = path.resolve(__dirname, '../app/finance/mortgages/page.tsx');
   const PROVIDER_PATH = path.resolve(__dirname, '../lib/finance-provider.ts');
   const DELIVERY_SCRIPT = path.resolve(__dirname, '../finance_intro_delivery.py');
   const MIGRATION_005 = path.resolve(
     __dirname,
-    '../../findle-finance/migrations/005_intro_delivery_columns.sql',
+    '../supabase/migrations/finance/005_intro_delivery_columns.sql',
   );
 
-  it('FSRA Brokerage Licence #10530 is visible on /finance, the intro form and /FindleFinance', () => {
+  it('FSRA Brokerage Licence #10530 is visible on /finance, the intro form and /finance/mortgages', () => {
     // Single source of truth: lib/finance-provider.ts holds '10530'.
     const provider = fs.readFileSync(PROVIDER_PATH, 'utf8');
     expect(provider).toContain("brokerageLicence: '10530'");
@@ -960,7 +960,7 @@ describe('licence display on all Finance public surfaces + delivery job', () => 
     expect(form).toContain('FSRA Brokerage Licence #10530');
     expect(form).toContain('PROVIDER_DISCLOSURE');
 
-    // /FindleFinance mortgage vertical names the provider + licence.
+    // /finance/mortgages vertical names the provider + licence (/FindleFinance 301s here).
     const vertical = fs.readFileSync(VERTICAL_PATH, 'utf8');
     expect(vertical).toContain('FINANCE_PROVIDER');
     expect(vertical).toContain('FSRA Mortgage Brokerage');

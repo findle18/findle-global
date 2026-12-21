@@ -9,8 +9,10 @@ describe('brokerage / owner identity (RECO + PropTx IDX/VOW)', () => {
   it('homepage top has no brokerage identity band (Sam, Dec 10 2026)', () => {
     const home = read('app/page.tsx');
     expect(home).not.toContain('BrokerageIdentity');
-    expect(home).toContain('<FuturisticHeader />');
-    expect(home).toContain('<CinematicHome />');
+    // Dec 2026 homepage: SharedNav + SimpleHome (Visual Doors);
+    // FuturisticHeader/CinematicHome no longer render on /.
+    expect(home).toContain('<SharedNav />');
+    expect(home).toContain('<SimpleHome />');
     expect(home).toContain('<FuturisticFooter />');
   });
 

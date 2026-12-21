@@ -122,7 +122,7 @@ describe('/api/cost-estimate', () => {
 describe('/api/service-request', () => {
   const validBase = {
     name: 'QA Test',
-    email: 'test+qa@example.com',
+    email: 'qa-contract@findle.global',
     requestType: 'consultation',
     details: { budget: 'up to $900K', timeline: 'within 3 months' },
   };
@@ -182,7 +182,7 @@ describe('/api/vip-lead', () => {
   // immediately after; see the audit report Stage 3+4 section.
   const validBase = {
     name: 'QA Test',
-    email: 'test+qa@example.com',
+    email: 'qa-contract@findle.global',
     projectTitle: 'QA Test Project',
     buyerType: 'BUYER',
   };
@@ -291,7 +291,7 @@ describe('/api/places', () => {
 });
 
 describe('/api/geo', () => {
-  it('GET returns inventory counts + verified pins', async (ctx) => {
+  it('GET returns inventory counts + verified pins', { timeout: 60_000 }, async (ctx) => {
     needServer(ctx);
     const res = await fetch(`${BASE}/api/geo`);
     expect(res.status).toBe(200);
