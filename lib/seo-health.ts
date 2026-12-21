@@ -1,9 +1,19 @@
-// lib/seo-health.ts — SEO monitoring checks (Principal SEO Batch 2,
-// Dec 21, 2026). Read-only HTTP assertions against the live site:
-// robots, sitemap index + parts, canonical/noindex on key routes, and
-// the admin gate. Used by /api/cron/seo-health (daily) and the
-// /admin/seo dashboard. It sends nothing and writes nothing; a failed
-// check is reported, never auto-fixed.
+// lib/seo-health.ts — SEO monitoring checks (Principal SEO Batch 2 +
+// SEO indexing system, Dec 21, 2026). Read-only HTTP assertions
+// against the live site: robots, sitemap index + parts, sitemap
+// counts vs the committed regression baseline (5% warn / 10% review /
+// 20% block per category), canonical/noindex on key routes incl. the
+// named verification projects and the Brampton city hub, MLS-derived
+// routes staying noindex, and the admin gate. Daily via
+// /api/cron/seo-health (11:15 UTC) and the /admin/seo dashboard;
+// extended sampled crawl Mondays UTC (weekly). It sends nothing and
+// writes nothing; a failed check is reported, never auto-fixed —
+// alerting is the cron response + dashboard (configurable external
+// notifications stay off until Sam approves a channel).
+
+import { compareIndexingCounts, SITEMAP_SPLIT_WARNING_AT, type SeoRegressionReport } from './seo-regression';
+import { SEO_BASELINE, SEO_BASELINE_CAPTURED_AT } from './sitemap-snapshot';
+import { evaluatePathIndexing } from './project-indexability';
 
 export interface SeoCheck {
   name: string;
@@ -31,6 +41,7 @@ export interface SeoHealthReport {
   ok: boolean;
   checks: SeoCheck[];
   sitemapCounts: Record<string, number | null>;
+  regression: SeoRegressionReport;
   weekly: SeoWeeklySummary;
 }
 
@@ -66,9 +77,16 @@ export function weeklySeoSummary(
 
 const SITEMAP_PARTS = ['projects', 'cities', 'landings', 'developers', 'guides', 'blog', 'tools', 'pages'] as const;
 const INDEXABLE_ROUTES = [
-  '/', '/cities', '/developers', '/guides',
+  '/', '/cities', '/cities/brampton', '/developers', '/guides',
   '/finance/monthly-payment', '/finance/investment-snapshot',
   '/specials', '/findle-score',
+  // Named verification projects (Sam's indexing prompt, Dec 21, 2026):
+  // these were noindex under the Truth-7 gate and must never regress.
+  '/projects/cornerstone-brampton',
+  '/projects/queensville-east-gwillimbury',
+  '/projects/elements-towns-milton',
+  '/projects/arbor-grove-brampton',
+  '/projects/navera-at-mayfield-village-brampton',
 ] as const;
 const NOINDEX_ROUTES = ['/mls', '/rentals', '/foreclosures'] as const;
 
@@ -168,6 +186,33 @@ export async function runSeoHealth(
     }
   }
 
+  // Regression vs last verified production baseline (5/10/20% per
+  // category). A block-level shrink fails the health run loudly.
+  const regression = compareIndexingCounts(SEO_BASELINE, sitemapCounts);
+  add(
+    'sitemap counts within regression thresholds',
+    !regression.blocked,
+    `baseline ${SEO_BASELINE_CAPTURED_AT}; level ${regression.level}; ${regression.summary}`,
+  );
+  for (const [part, count] of Object.entries(sitemapCounts)) {
+    if (count !== null && count >= SITEMAP_SPLIT_WARNING_AT) {
+      add(
+        `sitemap/${part} approaching 50,000-URL protocol limit`,
+        false,
+        `${count} URLs — split this part before it reaches 50,000 (lib/seo-regression chunkSitemapEntries).`,
+      );
+    }
+  }
+  // Centralized path policy sanity: private/restricted/duplicate map.
+  add(
+    'path policy: /crm private, /mls restricted, /truth duplicate',
+    evaluatePathIndexing('/crm').status === 'PRIVATE' &&
+      evaluatePathIndexing('/mls').status === 'RESTRICTED' &&
+      evaluatePathIndexing('/truth/x').status === 'DUPLICATE' &&
+      evaluatePathIndexing('/cities/brampton').status === 'INDEXABLE',
+    'lib/project-indexability evaluatePathIndexing',
+  );
+
   // Key indexable routes: 200 + canonical
   for (const path of INDEXABLE_ROUTES) {
     try {
@@ -213,15 +258,20 @@ export async function runSeoHealth(
     add('IndexNow key file hosted', false, e instanceof Error ? e.message : 'fetch failed');
   }
 
-  // Weekly extended crawl (Batch 3): evenly sample up to 40 pages-
-  // sitemap URLs for status, duplicate titles and stray noindex.
+  // Weekly extended crawl (Batch 3 + indexing system): evenly sample
+  // pages/projects/cities sitemap URLs for status, self-canonical,
+  // duplicate titles and stray noindex (sitemap/metadata agreement).
   // Read-only, bounded concurrency; failures become named checks.
   if (extendedRun) {
     try {
-      const pages = await fetchText(`${base}/sitemap/pages.xml`);
-      const urls = [...pages.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-      const step = Math.max(1, Math.floor(urls.length / 40));
-      const sample = urls.filter((_, i) => i % step === 0).slice(0, 40);
+      const urls: string[] = [];
+      for (const part of ['pages', 'projects', 'cities'] as const) {
+        const xml = await fetchText(`${base}/sitemap/${part}.xml`);
+        const partUrls = [...xml.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+        const step = Math.max(1, Math.floor(partUrls.length / 20));
+        urls.push(...partUrls.filter((_, i) => i % step === 0).slice(0, 20));
+      }
+      const sample = urls;
       const titles = new Map<string, string[]>();
       let bad = 0;
       for (let i = 0; i < sample.length; i += 8) {
@@ -232,12 +282,14 @@ export async function runSeoHealth(
         for (const r of batch) {
           const title = /<title[^>]*>([^<]*)<\/title>/i.exec(r.text)?.[1]?.trim() || '';
           if (title) titles.set(title, [...(titles.get(title) || []), r.u]);
-          if (r.status !== 200 || /name="robots"[^>]*noindex/.test(r.text)) bad += 1;
+          const canonical = /<link rel="canonical" href="([^"]+)"/.exec(r.text)?.[1] || '';
+          const selfCanonical = canonical === r.u || canonical === `${r.u}/` || `${canonical}/` === r.u;
+          if (r.status !== 200 || /name="robots"[^>]*noindex/.test(r.text) || !selfCanonical) bad += 1;
         }
       }
       const dupes = [...titles.entries()].filter(([, us]) => us.length > 1);
-      add('weekly crawl sample all 200 + indexable', bad === 0,
-        `${sample.length} sampled from ${urls.length} pages-sitemap URLs, ${bad} bad`);
+      add('weekly crawl sample all 200 + indexable + self-canonical', bad === 0,
+        `${sample.length} sampled from pages/projects/cities sitemaps, ${bad} bad`);
       add('weekly crawl sample no duplicate titles', dupes.length === 0,
         dupes.length ? dupes.map(([t]) => t).join('; ') : `${titles.size} unique titles`);
     } catch (e) {
@@ -251,6 +303,7 @@ export async function runSeoHealth(
     ok: checks.every((c) => c.ok),
     checks,
     sitemapCounts,
+    regression,
   };
   return { ...report, weekly: weeklySeoSummary(report, now, extendedRun) };
 }

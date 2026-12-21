@@ -47,8 +47,8 @@ describe('principal batch1', () => {
     expect(sm).toContain('ANSWER_PAGES.map');
     expect(sm).not.toContain('cards.length >= 3');
     const llms = read('public/llms.txt');
-    expect(llms).toContain('1,994 projects');
-    expect(llms).toContain('202 city');
+    expect(llms).toContain('2,017 projects');
+    expect(llms).toContain('1,037 city');
     expect(JSON.parse(read('package.json')).browserslist).toBeTruthy();
   });
 });

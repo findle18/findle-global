@@ -1,4 +1,8 @@
-// /admin/seo — SEO dashboard (Principal SEO Batch 2, Dec 21, 2026).
+// /admin/seo — SEO dashboard (Principal SEO Batch 2 + SEO indexing
+// system, Dec 21, 2026). Indexing statuses/reasons come from the
+// centralized evaluateProjectIndexing(); eligible-for-indexing is
+// always distinguished from actually-indexed-by-Google (unknown
+// until Search Console connects).
 // Admin-only: proxy.ts gates /admin/* on a session cookie, this page
 // checks app_metadata.role === 'admin', and /api/admin/seo verifies
 // the JWT server-side. Shows live catalogue/sitemap/health counts and
@@ -39,6 +43,35 @@ type SeoData = {
     contentOpportunityQueue: QueueItem[];
     note: string;
   };
+  indexing?: {
+    byStatus: Record<string, number>;
+    eligibleForIndexing: number;
+    actuallyIndexedByGoogle: number | null;
+    actuallyIndexedNote: string;
+    duplicateSlugs: { slug: string; count: number }[];
+    missingMetadata: Record<string, number>;
+    baseline: { capturedAt: string; counts: Record<string, number> };
+    snapshotGeneratedAt: string;
+    regression: { level: string; blocked: boolean; summary: string } | null;
+    lastAuditAt: string | null;
+  };
+  contentQueue?: {
+    items: {
+      slug: string | null; title: string; city: string | null;
+      status: string; completeness: number; missing: string[];
+      priority: string; improvements: string[]; href: string | null;
+    }[];
+    missingByField: { field: string; projects: number }[];
+    totalNeedingContent: number;
+    note: string;
+  };
+  projects?: {
+    slug: string | null; title: string | null; city: string | null;
+    developer: string | null; status: string; indexable: boolean;
+    reason: string; missing: string[]; completeness: number;
+    href: string | null;
+  }[];
+  projectsMatched?: number;
 };
 type QueueItem = {
   kind: string; priority: string; title: string; detail: string;
@@ -59,17 +92,59 @@ export default function AdminSeoPage() {
   const [data, setData] = useState<SeoData | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [rerunning, setRerunning] = useState(false);
+  const [fCity, setFCity] = useState('');
+  const [fBuilder, setFBuilder] = useState('');
+  const [fStatus, setFStatus] = useState('');
+  const [fReason, setFReason] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (filters?: { city: string; builder: string; status: string; reason: string }) => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.access_token) throw new Error('Not signed in.');
-    const res = await fetch('/api/admin/seo', {
+    const qs = new URLSearchParams();
+    if (filters?.city) qs.set('city', filters.city);
+    if (filters?.builder) qs.set('builder', filters.builder);
+    if (filters?.status) qs.set('status', filters.status);
+    if (filters?.reason) qs.set('reason', filters.reason);
+    const res = await fetch(`/api/admin/seo${qs.size ? `?${qs}` : ''}`, {
       headers: { Authorization: `Bearer ${session.access_token}` },
     });
     const json = (await res.json()) as SeoData & { error?: string };
     if (!res.ok) throw new Error(json.error || 'Could not load SEO data.');
     setData(json);
   }, []);
+
+  const rerun = useCallback(async () => {
+    setRerunning(true);
+    try {
+      await load({ city: fCity, builder: fBuilder, status: fStatus, reason: fReason });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not rerun validation.');
+    } finally {
+      setRerunning(false);
+    }
+  }, [load, fCity, fBuilder, fStatus, fReason]);
+
+  const exportCsv = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return;
+    const qs = new URLSearchParams({ export: 'csv' });
+    if (fCity) qs.set('city', fCity);
+    if (fBuilder) qs.set('builder', fBuilder);
+    if (fStatus) qs.set('status', fStatus);
+    if (fReason) qs.set('reason', fReason);
+    const res = await fetch(`/api/admin/seo?${qs}`, {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'findle-seo-indexing-report.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [fCity, fBuilder, fStatus, fReason]);
 
   useEffect(() => {
     (async () => {
@@ -96,11 +171,13 @@ export default function AdminSeoPage() {
   const stats: [string, number | string, string][] = [
     ['Catalogue projects', c.totalProjects, 'live rows'],
     ['Indexable projects', c.indexableProjects, 'in projects sitemap'],
-    ['Thin projects (noindex)', c.thinProjectsNoindex, 'index-everything: gate removed Dec 21, 2026'],
-    ['Sold out / cancelled', c.soldOutOrCancelled, 'out of sitemap'],
-    ['Cities', c.citiesTotal, `${c.citiesAtSitemapGate} at ≥6 sitemap gate`],
+    ['Excluded projects', c.thinProjectsNoindex, 'only empty/private/draft/duplicate/restricted — see status breakdown'],
+    ['Sold out / cancelled', c.soldOutOrCancelled, 'still indexable + in sitemap (Dec 21, 2026)'],
+    ['Cities', c.citiesTotal, `${c.citiesAtSitemapGate} city hubs in sitemap (every city with ≥1 project)`],
     ['Builder profiles', c.curatedBuilderProfiles + c.dynamicBuilderProfiles,
-      `${c.curatedBuilderProfiles} curated + ${c.dynamicBuilderProfiles} dynamic (≥3 projects)`],
+      `${c.curatedBuilderProfiles} curated + ${c.dynamicBuilderProfiles} dynamic (every builder with ≥1 project)`],
+    ['Actually indexed by Google', data.indexing?.actuallyIndexedByGoogle ?? 'Unknown',
+      data.indexing?.actuallyIndexedNote ?? 'Unknown until Search Console connects'], 
     ['Sitemap URLs', data.health
       ? Object.values(data.health.sitemapCounts).reduce((a: number, n) => a + (n ?? 0), 0)
       : '—',
@@ -145,7 +222,7 @@ export default function AdminSeoPage() {
       </section>
 
       <section style={{ ...card, marginBottom: 14 }} aria-label="Search-intent landings">
-        <h2 style={{ marginTop: 0 }}>Search-intent landings (indexable at ≥{data.landingGate} matches)</h2>
+        <h2 style={{ marginTop: 0 }}>Search-intent landings (all indexable since Dec 21, 2026)</h2>
         <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 14 }}>
           {data.landings.map((l) => (
             <li key={l.slug}>
@@ -157,14 +234,14 @@ export default function AdminSeoPage() {
       </section>
 
       <section style={{ ...card, marginBottom: 14 }} aria-label="Dynamic builder profiles">
-        <h2 style={{ marginTop: 0 }}>Dynamic builder profiles (≥3 projects)</h2>
+        <h2 style={{ marginTop: 0 }}>Dynamic builder profiles (every builder with ≥1 project)</h2>
         {c.dynamicBuilders.length ? (
           <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 14 }}>
             {c.dynamicBuilders.map((b) => (
               <li key={b.slug}><a href={`/developers/${b.slug}`}>{b.name}</a> — {b.projects} projects</li>
             ))}
           </ul>
-        ) : <p>No builder outside the curated profiles clears the ≥3-project gate right now.</p>}
+        ) : <p>No dynamic builder profiles right now.</p>}
       </section>
 
       {data.queues ? (
@@ -203,6 +280,79 @@ export default function AdminSeoPage() {
             ) : null}
           </section>
         </>
+      ) : null}
+
+      {data.indexing ? (
+        <section style={{ ...card, marginBottom: 14 }} aria-label="Indexing status breakdown">
+          <h2 style={{ marginTop: 0 }}>Indexing status breakdown (centralized decision)</h2>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.7, fontSize: 14 }}>
+            {Object.entries(data.indexing.byStatus).sort().map(([status, n]) => (
+              <li key={status}><strong>{status}</strong>: {n}</li>
+            ))}
+            <li>Eligible for indexing: {data.indexing.eligibleForIndexing} · Actually indexed by Google: {data.indexing.actuallyIndexedByGoogle ?? 'unknown (Search Console not connected)'}</li>
+            <li>Duplicate slugs: {data.indexing.duplicateSlugs.length
+              ? data.indexing.duplicateSlugs.map((d) => `${d.slug} x${d.count}`).join(', ')
+              : 'none'}</li>
+            <li>Missing metadata: {Object.entries(data.indexing.missingMetadata).map(([k, v]) => `${k} ${v}`).join(' · ')}</li>
+            <li>Baseline {data.indexing.baseline.capturedAt}: {Object.entries(data.indexing.baseline.counts).map(([k, v]) => `${k} ${v}`).join(' · ')} · last-known-good snapshot {data.indexing.snapshotGeneratedAt}</li>
+            <li>Regression vs baseline (5% warn / 10% review / 20% block): {data.indexing.regression
+              ? `${data.indexing.regression.level.toUpperCase()} — ${data.indexing.regression.summary}`
+              : 'health check unavailable'}</li>
+            <li>Last successful SEO audit: {data.indexing.lastAuditAt ? new Date(data.indexing.lastAuditAt).toLocaleString('en-CA') : '—'}</li>
+          </ul>
+          <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button type="button" onClick={rerun} disabled={rerunning}>
+              {rerunning ? 'Rerunning validation…' : 'Rerun validation'}
+            </button>
+            <button type="button" onClick={exportCsv}>Export indexing report (CSV)</button>
+          </p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 14 }}>
+            <label>City <input value={fCity} onChange={(e) => setFCity(e.target.value)} placeholder="brampton" /></label>
+            <label>Builder <input value={fBuilder} onChange={(e) => setFBuilder(e.target.value)} placeholder="Mattamy" /></label>
+            <label>Status{' '}
+              <select value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
+                <option value="">All</option>
+                {['INDEXABLE','NEEDS_CONTENT','DUPLICATE','PRIVATE','DRAFT','RESTRICTED','REMOVED','TEMPORARY_ERROR'].map((st) => (
+                  <option key={st} value={st}>{st}</option>
+                ))}
+              </select>
+            </label>
+            <label>Reason/missing <input value={fReason} onChange={(e) => setFReason(e.target.value)} placeholder="pricing" /></label>
+            <button type="button" onClick={rerun} disabled={rerunning}>Apply filters</button>
+          </div>
+          <p style={{ fontSize: 13, opacity: 0.85 }}>
+            {data.projectsMatched ?? 0} project(s) match — showing first {data.projects?.length ?? 0}.
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6, fontSize: 13 }}>
+            {(data.projects ?? []).slice(0, 50).map((pr) => (
+              <li key={`${pr.slug}-${pr.status}`}>
+                {pr.href ? <a href={pr.href}>{pr.title || pr.slug}</a> : (pr.title || pr.slug)}
+                {' '}— {pr.city || 'no city'} · {pr.developer || 'no builder'} · <strong>{pr.status}</strong>
+                {' '}({pr.completeness}% complete{pr.missing.length ? `; missing ${pr.missing.join(', ')}` : ''})
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {data.contentQueue ? (
+        <section style={{ ...card, marginBottom: 14 }} aria-label="Content improvement queue">
+          <h2 style={{ marginTop: 0 }}>Content improvement queue ({data.contentQueue.totalNeedingContent} projects)</h2>
+          <p style={{ fontSize: 13, opacity: 0.85 }}>{data.contentQueue.note}</p>
+          <p style={{ fontSize: 14 }}>
+            Missing by field: {data.contentQueue.missingByField.map((m) => `${m.field} ${m.projects}`).join(' · ') || 'nothing missing'}
+          </p>
+          <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6, fontSize: 13 }}>
+            {data.contentQueue.items.slice(0, 30).map((item) => (
+              <li key={`${item.slug}-${item.title}`}>
+                <strong>[{item.priority}]</strong>{' '}
+                {item.href ? <a href={item.href}>{item.title}</a> : item.title}
+                {' '}— {item.status}, {item.completeness}% complete; missing {item.missing.join(', ') || 'nothing'}
+                <div style={{ opacity: 0.8 }}>{item.improvements.join(' ')}</div>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
 
       <section style={card} aria-label="Integrations">

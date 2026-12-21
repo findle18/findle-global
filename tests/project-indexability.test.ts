@@ -13,11 +13,13 @@ describe('project indexability — index everything (Dec 21, 2026)', () => {
     expect(projectFactScore({ developer: 'Mattamy Homes' })).toBe(1);
     expect(projectFactScore({})).toBe(0);
   });
-  it('every project indexable, robots explicit index,follow', () => {
+  it('every legitimate project indexable, robots explicit index,follow', () => {
     expect(isProjectIndexable(rich)).toBe(true);
-    expect(isProjectIndexable({})).toBe(true);
-    expect(isProjectIndexable({ selling_status: 'Sold Out' })).toBe(true);
-    expect(isProjectIndexable({ selling_status: 'Cancelled' })).toBe(true);
+    // Genuinely empty shell is the one content exclusion (Dec 21, 2026
+    // indexing system): no name/builder/city/price/address/image/facts.
+    expect(isProjectIndexable({})).toBe(false);
+    expect(isProjectIndexable({ title: 'Cornerstone', slug: 'cornerstone-brampton', selling_status: 'Sold Out' })).toBe(true);
+    expect(isProjectIndexable({ title: 'Cornerstone', slug: 'cornerstone-brampton', selling_status: 'Cancelled' })).toBe(true);
     expect(projectRobots(rich)).toEqual({ index: true, follow: true });
     expect(projectRobots({ developer: 'X' })).toEqual({ index: true, follow: true });
   });

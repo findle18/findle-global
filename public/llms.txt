@@ -3,7 +3,7 @@
 > Four doors. One home. Findle. Canada's Pre-Con projects, Ontario Resale
 > MLS® homes, Rent and Mortgage Finance — four separate searches, one
 > intelligent place to begin. Findle lists new-build
-> condos, townhomes and detached homes across Canada (1,994 projects listed
+> condos, townhomes and detached homes across Canada (2,017 projects listed
 > as of Dec 21, 2026; live count on the directory — the directory
 > count is authoritative if it differs) with project facts sourced
 > from builder price lists, portals and public builder records. Resale MLS®
@@ -12,6 +12,12 @@
 > and should be verified against the builder before an offer.
 
 ## Main sections
+
+- [XML sitemap index](https://www.findle.global/sitemap.xml) — projects,
+  cities, landings, developers, guides, blog, tools and pages (4,016 URLs
+  as of Dec 21, 2026). Every legitimate public project, city, builder,
+  guide and tool page is indexable; private/account pages and
+  MLS-derived resale/rental surfaces are not.
 
 - [Pre-Construction Homes in Canada & Ontario MLS® | Findle](https://www.findle.global/)
 
@@ -39,7 +45,8 @@
 - [Findle Finance — plan deposits, closing cash and monthly costs](https://www.findle.global/finance)
 - [Finance readiness — can I afford this home?](https://www.findle.global/finance/readiness)
 - Compare projects side by side (price, deposit schedule, cash to close) from the directory: https://www.findle.global/directory
-- City guides: 202 city guide URLs are in the sitemap (city hubs plus
+- City guides: 1,037 city URLs are in the sitemap (every city hub with
+  at least one project, plus
   inventory-gated intent pages, Canada-wide); 16 Ontario city guides are
   listed in full in the City guides section below, and every city follows
   the /cities/<city-slug> pattern above.
@@ -117,7 +124,7 @@ resale and rentals are kept separate and are never mixed in one list.
   indicative range only when enough active comparables exist; not an
   appraisal.
 
-## City guides (16 Ontario city guides listed; 202 city URLs in the sitemap)
+## City guides (16 Ontario city guides listed; 1,037 city URLs in the sitemap)
 
 - [Brampton pre-construction homes](https://www.findle.global/cities/brampton)
 - [Mississauga pre-construction homes](https://www.findle.global/cities/mississauga)

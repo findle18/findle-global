@@ -116,7 +116,7 @@ describe('batch3 perf/a11y surfaces', () => {
 });
 
 describe('batch3 admin queues + weekly monitoring', () => {
-  it('queues derive from gates, closest first, no fabricated metrics', () => {
+  it('queues derive from centralized decisions, no fabricated metrics (index-everything Dec 21, 2026)', () => {
     const q = buildSeoQueues({
       totalProjects: 1994, thinProjectsNoindex: 317, soldOutOrCancelled: 10,
       citiesTotal: 79, citiesAtSitemapGate: 60,
@@ -130,9 +130,9 @@ describe('batch3 admin queues + weekly monitoring', () => {
       healthOk: false, healthFailures: ['/mls stays noindex'],
     });
     expect(q.actionQueue[0].title).toContain('Health check failing');
-    expect(q.actionQueue.some((i) => i.title.includes('317 thin'))).toBe(true);
-    expect(q.contentOpportunityQueue[0].href).toBe('/cities/ajax'); // gap 1 beats landing gap 2
-    expect(q.contentOpportunityQueue[1].href).toBe('/a');
+    expect(q.actionQueue.some((i) => i.title.includes('317 projects need content'))).toBe(true);
+    expect(q.contentOpportunityQueue.some((i) => i.href === '/cities/ajax')).toBe(true);
+    expect(q.contentOpportunityQueue.some((i) => i.href === '/a')).toBe(true);
     expect(q.note).toContain('No GSC/GA4/PageSpeed data');
     expect(JSON.stringify(q)).not.toMatch(/impressions|ranking position|traffic of/i);
   });
