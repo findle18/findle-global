@@ -1,0 +1,1392 @@
+/* Futuristic White homepage — Prompt 1 (2026-11-28).
+   Ported from finder-global-demo.html (approved homepage). EVERY selector
+   is scoped under .fw-home so nothing here can restyle other pages.
+   Do NOT import this file anywhere except the homepage route.
+   Global Night City styles (globals.css / design-tokens.css) are untouched. */
+
+.fw-home {
+  --fw-bg: #f6f8f9;
+  --fw-paper: #ffffff;
+  --fw-ink: #0b1533;
+  --fw-ink-2: #39425a;
+  --fw-ink-3: #6a7287;
+  --fw-soft: #a3aabb;
+  --fw-line: rgba(11, 21, 51, 0.08);
+  --fw-line-2: rgba(11, 21, 51, 0.14);
+  --fw-cyan: #42e5f7;
+  --fw-teal: #0a8ea3;
+  --fw-cyan-soft: rgba(66, 229, 247, 0.16);
+  --fw-glass-edge: rgba(255, 255, 255, 0.92);
+  --fw-shadow: 0 1px 1px rgba(11, 21, 51, 0.04), 0 8px 24px -8px rgba(11, 21, 51, 0.1),
+    0 30px 60px -30px rgba(11, 21, 51, 0.2);
+  --fw-sans: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --fw-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --fw-mono: var(--font-source-code-pro), ui-monospace, Menlo, monospace;
+  --fw-tech: var(--font-space-grotesk), "Inter Tight", sans-serif;
+  --fw-r: 22px;
+  /* Real rendered fixed-header height: 16px top padding + pill
+     (56px logo + 20px vertical padding + 2px border). Heroes pad
+     below this so headlines never slide under the pill. */
+  --header-h: 94px;
+
+  position: relative;
+  background: var(--fw-bg);
+  color: var(--fw-ink);
+  font-family: var(--fw-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Film grain, ~7% opacity, fixed, never moves (demo body::before).
+   NOTE: globals.css also adds its own ~4% site-wide grain (body::after),
+   so the homepage carries slightly more grain than the demo. */
+.fw-home::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.fw-home a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fw-home :focus-visible {
+  outline: 2px solid var(--fw-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.fw-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.fw-mono {
+  font-family: var(--fw-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fw-ink-3);
+}
+
+.fw-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fw-cyan);
+  vertical-align: middle;
+  margin-right: 8px;
+  box-shadow: 0 0 0 4px var(--fw-cyan-soft), 0 0 10px var(--fw-cyan);
+}
+
+.fw-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.44));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--fw-glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(11, 21, 51, 0.04),
+    var(--fw-shadow);
+  border-radius: var(--fw-r);
+}
+
+.fw-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--fw-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--fw-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  opacity: 0.7;
+}
+
+/* ---------- nav ---------- */
+.fw-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding-top: 16px;
+  /* Nov 28 fix round 3: round 2 painted only a 16px gradient strip over
+     the gap above the pill, but the pill's rounded ends leave small
+     notches beside them below y=16px, and a text fragment still peeked
+     through at the pill's left end (03/04 boundary, ~x=365 @1919px).
+     The nav bar now has a solid page-coloured background over its WHOLE
+     box — viewport top down to the pill's bottom edge, full width — so
+     no page text can show above (or beside the ends of) the pill at any
+     scroll position. The colour matches --fw-bg, the hero's base and
+     every section's background except the white globe section, where the
+     16px band reads as a hairline — the same as round 2's strip. */
+  background: #f6f8f9;
+}
+
+.fw-nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  /* Nov 28 fix round 2: the 0.94 -> 0.88 frosted fill still let faint
+     page text ghost through the pill between the links. The pill is now
+     solid white — the floating look survives via the pill shape, border
+     and shadow it inherits from .fw-glass, but nothing shows through it.
+     (Round 1's stronger blur was not enough; opacity is the fix.) */
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.fw-logo {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+/* Nov 28 fix round 3: the nav used to reconstruct the logo — the real
+   logo file masked to ring arcs only (.fw-logo-ring) plus a typed
+   "FINDLE" span and "GLOBAL" sup. Sam: the left-corner logo is wrong.
+   The nav now renders the actual logo file as the full lockup
+   (constellation ring + FINDLE wordmark together, as designed), exactly
+   as the footer does — never redrawn, re-typeset or altered. Sized to
+   fit the pill while keeping the wordmark legible (56px: the wordmark's
+   cap height is ~11% of the square file, ~6px here). */
+.fw-nav .fw-logo-full {
+  width: 56px;
+  height: 56px;
+}
+
+.fw-logo-full {
+  width: 96px;
+  height: 96px;
+  display: block;
+  mix-blend-mode: multiply; /* the logo file has a white background */
+}
+
+.fw-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  font-size: 14px;
+  color: var(--fw-ink-2);
+}
+
+.fw-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.fw-links a:hover {
+  color: var(--fw-ink);
+}
+
+.fw-nav-cta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.fw-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 11px 18px;
+  transition: transform 0.2s;
+  cursor: pointer;
+  border: 0;
+  font-family: var(--fw-sans);
+}
+
+.fw-btn-dark {
+  background: linear-gradient(180deg, #1e2a4d, #0b1533);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 10px 24px -10px rgba(11, 21, 51, 0.6);
+}
+
+.fw-btn-dark:hover,
+.fw-btn-cyan:hover {
+  transform: translateY(-1px);
+}
+
+.fw-btn-cyan {
+  background: linear-gradient(180deg, #7ceffb, var(--fw-cyan));
+  color: var(--fw-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 26px -10px rgba(66, 229, 247, 0.9);
+}
+
+.fw-btn-ghost {
+  color: var(--fw-ink-2);
+  background: none;
+}
+
+/* Nov 28 fix: `.fw-home a` (specificity 0,1,1) outranks `.fw-btn-dark`
+   (0,1,0), so every dark button link on the homepage rendered NAVY text
+   on its navy gradient — "Browse projects" was nearly invisible, and the
+   CTA's "Explore projects" the same. These rules restore the intended
+   button colours. */
+.fw-home a.fw-btn-dark {
+  color: #fff;
+}
+
+.fw-home a.fw-btn-cyan {
+  color: var(--fw-ink);
+}
+
+.fw-home a.fw-btn-ghost {
+  color: var(--fw-ink-2);
+}
+
+.fw-arr {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--fw-cyan);
+  color: var(--fw-ink);
+  font-size: 12px;
+  box-shadow: 0 0 14px rgba(66, 229, 247, 0.7);
+}
+
+/* Mobile menu button + sheet (brief §Components-2; the demo hid the
+   links below 980px with no menu — this adds the glass sheet). */
+.fw-menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px var(--fw-line-2);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: var(--fw-ink);
+}
+
+.fw-menu-sheet {
+  display: none;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  /* Nov 28 fix round 2: solid like the pill — no page text through the open sheet. */
+  background: #ffffff;
+}
+
+.fw-menu-sheet[data-open="true"] {
+  display: grid;
+  gap: 2px;
+}
+
+.fw-menu-sheet a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--fw-ink-2);
+}
+
+.fw-menu-sheet a:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--fw-ink);
+}
+
+/* ---------- hero ---------- */
+.fw-hero {
+  position: relative;
+  /* Nov 28 fix round 2: min-height: 100vh stretched the hero past its
+     content on tall desktop viewports, leaving a ~200px content-free
+     pale band below the hero-foot row. The hero is now content-height. */
+  min-height: 0;
+  padding-top: 140px;
+  overflow: hidden;
+  background: radial-gradient(900px 520px at 78% 30%, rgba(66, 229, 247, 0.12), transparent 60%),
+    radial-gradient(700px 500px at 10% 90%, rgba(11, 21, 51, 0.04), transparent 60%), var(--fw-bg);
+}
+
+.fw-silk {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fw-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+  /* No z-index here on purpose: a z-index would make the grid its own
+     stacking context, and the hero logo's mix-blend-mode: multiply would
+     then blend against a transparent backdrop instead of the hero
+     background + SilkCanvas — leaving the JPG's white as a visible box.
+     The grid still paints above the SilkCanvas by DOM order (canvas is
+     earlier in the header), so no z-index is needed. */
+}
+
+.fw-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  margin-bottom: 26px;
+}
+
+.fw-home h1 {
+  font-family: var(--fw-display);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+  font-size: clamp(42px, 5.2vw, 72px);
+}
+
+.fw-home h1 .fw-soft,
+.fw-home h2 .fw-soft {
+  color: var(--fw-soft);
+}
+
+.fw-home h1 .fw-acc {
+  color: var(--fw-teal);
+}
+
+.fw-lead {
+  margin-top: 24px;
+  max-width: 470px;
+  color: var(--fw-ink-2);
+  font-size: 16.5px;
+}
+
+.fw-ask {
+  margin-top: 34px;
+  max-width: 520px;
+  padding: 8px;
+  border-radius: 22px;
+}
+
+.fw-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 2px 2px 8px;
+}
+
+.fw-tab {
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: var(--fw-ink-3);
+  cursor: pointer;
+  border: 0;
+  background: none;
+  font-family: var(--fw-sans);
+}
+
+.fw-tab.on {
+  background: #fff;
+  color: var(--fw-ink);
+  box-shadow: 0 1px 2px rgba(11, 21, 51, 0.08), inset 0 0 0 1px var(--fw-line);
+}
+
+.fw-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 6px 6px 16px;
+  box-shadow: inset 0 0 0 1px var(--fw-line);
+}
+
+.fw-field input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--fw-ink);
+  outline: none;
+  min-width: 0;
+}
+
+.fw-field input::placeholder {
+  color: #8f96a8;
+}
+
+.fw-ic-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.fw-mic {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--fw-line-2);
+}
+
+.fw-go {
+  background: var(--fw-cyan);
+  color: var(--fw-ink);
+  font-size: 16px;
+  box-shadow: 0 0 18px rgba(66, 229, 247, 0.6);
+}
+
+.fw-try {
+  font-size: 12.5px;
+  color: var(--fw-ink-3);
+  padding: 10px 6px 2px;
+}
+
+.fw-try b {
+  font-weight: 500;
+  color: var(--fw-ink-2);
+}
+
+/* ---------- hero stage / logo ---------- */
+.fw-stage {
+  position: relative;
+  height: 600px;
+}
+
+.fw-mesh {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 560px;
+  height: 560px;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+/* Official Findle logo, centred in the hero stage inside the orbit rings.
+   The logo file is a white-background JPG — mix-blend-mode: multiply makes
+   the white disappear into the light hero background, so the mark + FINDLE
+   wordmark sit directly on the hero with no white card, border or shadow. */
+.fw-hero-logo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  height: auto;
+  aspect-ratio: 628 / 698;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  z-index: 2;
+  animation: fw-float 9s ease-in-out infinite;
+}
+
+.fw-orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 420px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 1) 0 6%, rgba(255, 255, 255, 0) 22%),
+    radial-gradient(circle at 70% 80%, rgba(66, 229, 247, 0.32), transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.35), rgba(224, 238, 243, 0.6) 70%, rgba(196, 218, 228, 0.8) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset -30px -40px 80px rgba(10, 142, 163, 0.16), inset 30px 30px 60px rgba(255, 255, 255, 0.9),
+    0 60px 120px -40px rgba(66, 229, 247, 0.55), 0 30px 60px -30px rgba(11, 21, 51, 0.25);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fw-float 9s ease-in-out infinite;
+  overflow: hidden;
+}
+
+.fw-orb::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: conic-gradient(from 0deg, transparent 0 18%, rgba(66, 229, 247, 0.6) 24%, rgba(180, 245, 252, 0.4) 30%, transparent 38% 62%, rgba(255, 255, 255, 0.9) 68%, transparent 76%);
+  filter: blur(22px);
+  animation: fw-spin 14s linear infinite;
+  mix-blend-mode: multiply;
+  opacity: 0.7;
+}
+
+.fw-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 120%, rgba(255, 255, 255, 0.9), transparent 45%);
+  mix-blend-mode: screen;
+}
+
+.fw-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(11, 21, 51, 0.08);
+  transform: translate(-50%, -50%);
+}
+
+.fw-ring.r1 {
+  width: 550px;
+  height: 550px;
+}
+
+.fw-ring.r2 {
+  width: 690px;
+  height: 690px;
+  border-style: dashed;
+  border-color: rgba(11, 21, 51, 0.07);
+  animation: fw-spin 80s linear infinite;
+}
+
+.fw-ring .fw-node {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fw-cyan);
+  top: -4px;
+  left: 50%;
+  box-shadow: 0 0 0 5px var(--fw-cyan-soft), 0 0 12px var(--fw-cyan);
+}
+
+@keyframes fw-float {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0); }
+  50% { transform: translate(-50%, -50%) translateY(-14px); }
+}
+
+@keyframes fw-spin {
+  to { transform: rotate(360deg); }
+}
+
+.fw-chip {
+  position: absolute;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  z-index: 3;
+  animation: fw-bob 7s ease-in-out infinite;
+}
+
+.fw-chip .k {
+  font-family: var(--fw-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fw-ink-3);
+}
+
+.fw-chip .v {
+  font-family: var(--fw-tech);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  margin-top: 2px;
+}
+
+.fw-chip .v small {
+  font-size: 11.5px;
+  color: var(--fw-teal);
+  margin-left: 6px;
+  font-family: var(--fw-mono);
+}
+
+.fw-chip.c1 { top: 50px; right: 0; width: 200px; }
+.fw-chip.c2 { bottom: 60px; left: 0; width: 250px; animation-delay: -2s; }
+.fw-chip.c3 { top: 200px; left: -10px; padding: 8px 12px; border-radius: 999px; font-size: 12.5px; color: var(--fw-ink-2); animation-delay: -4s; }
+.fw-chip.c4 { bottom: 180px; right: -6px; padding: 8px 12px; border-radius: 999px; font-size: 12.5px; color: var(--fw-ink-2); animation-delay: -1s; }
+
+.fw-mini {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+
+.fw-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex: none;
+  /* Positioned parent for the SafeImage (next/image fill) rendered
+     inside — the photo covers the gradient, which stays as the
+     loading backdrop. */
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(11, 21, 51, 0.08) 55%),
+    repeating-linear-gradient(90deg, #d9e6ec 0 9px, #c5d6de 9px 11px),
+    linear-gradient(180deg, #bdeff7, #e9f7fa);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+
+.fw-thumb img {
+  object-fit: cover;
+}
+
+.fw-mini b {
+  display: block;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.fw-mini span {
+  font-size: 12px;
+  color: var(--fw-ink-3);
+}
+
+.fw-chk {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--fw-cyan);
+  color: var(--fw-ink);
+  font-size: 10px;
+  margin-right: 6px;
+}
+
+@keyframes fw-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.fw-hero-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 24px;
+  /* Nov 28 fix round 2: 36px -> 16px, part of closing the hero band. */
+  padding-bottom: 16px;
+  gap: 20px;
+}
+
+.fw-cities {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.fw-cities .fw-mono {
+  margin-right: 6px;
+}
+
+.fw-city {
+  font-size: 13px;
+  color: var(--fw-ink-2);
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fw-line-2);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+a.fw-city:hover {
+  color: var(--fw-ink);
+  border-color: var(--fw-teal);
+}
+
+/* ---------- sections ---------- */
+.fw-section {
+  position: relative;
+  padding: 120px 0;
+}
+
+/* Nov 28 fix round 2: pull section 01 up under the hero — its 120px top
+   padding plus the hero's own bottom padding made the ~200px dead band.
+   With the hero-foot at 16px, 32px here leaves a ~48px hero-to-heading
+   gap. Other sections keep their 120px rhythm. */
+#ask.fw-section {
+  padding-top: 32px;
+}
+
+.fw-sec-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: end;
+  margin-bottom: 52px;
+}
+
+.fw-home h2 {
+  font-family: var(--fw-display);
+  font-weight: 400;
+  font-size: clamp(32px, 3.5vw, 48px);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.fw-sec-head p {
+  color: var(--fw-ink-2);
+  max-width: 440px;
+  justify-self: end;
+}
+
+.fw-sec-head .fw-mono {
+  display: block;
+  margin-bottom: 18px;
+}
+
+.fw-bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+
+.fw-card {
+  position: relative;
+  padding: 28px;
+  overflow: hidden;
+}
+
+.fw-card h3 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  margin: 12px 0 8px;
+}
+
+.fw-card p {
+  color: var(--fw-ink-2);
+  font-size: 14.5px;
+  max-width: 380px;
+}
+
+.fw-card .fw-idx {
+  font-family: var(--fw-mono);
+  font-size: 11px;
+  color: var(--fw-ink-3);
+  letter-spacing: 0.04em;
+}
+
+.fw-card .fw-more {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--fw-ink);
+}
+
+.fw-card .fw-more:hover {
+  color: var(--fw-teal);
+}
+
+.fw-b1 { grid-column: span 7; grid-row: span 2; min-height: 470px; }
+.fw-b2, .fw-b3 { grid-column: span 5; }
+.fw-b4, .fw-b5, .fw-b6 { grid-column: span 4; }
+
+.fw-tex-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.6;
+  background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(11, 21, 51, 0.03) 14px 15px);
+}
+
+.fw-lens {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 255, 255, 0.2) 40%, rgba(66, 229, 247, 0.22) 75%, rgba(10, 142, 163, 0.3));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset -20px -30px 50px rgba(66, 229, 247, 0.25), 0 40px 80px -30px rgba(66, 229, 247, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.fw-b1 .fw-lens {
+  width: 300px;
+  height: 300px;
+  right: -70px;
+  bottom: -90px;
+}
+
+.fw-projects {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 28px;
+  display: grid;
+  gap: 8px;
+  max-width: 440px;
+}
+
+.fw-proj {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 14px 10px 10px;
+  border-radius: 14px;
+  font-size: 13.5px;
+}
+
+.fw-proj .fw-thumb {
+  width: 40px;
+  height: 40px;
+}
+
+.fw-proj b {
+  display: block;
+  font-weight: 500;
+}
+
+.fw-proj span {
+  font-size: 12px;
+  color: var(--fw-ink-3);
+}
+
+.fw-proj .fw-price {
+  font-family: var(--fw-tech);
+  font-size: 15px;
+  text-align: right;
+  letter-spacing: -0.01em;
+}
+
+.fw-proj .fw-price small {
+  display: block;
+  font-family: var(--fw-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  color: var(--fw-ink-3);
+  text-transform: uppercase;
+}
+
+.fw-proj.hl {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 0 1px rgba(66, 229, 247, 0.7), 0 12px 30px -16px rgba(66, 229, 247, 0.8);
+}
+
+.fw-rent {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 14px;
+}
+
+.fw-rent .fw-amt {
+  font-family: var(--fw-tech);
+  font-size: 30px;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.fw-rent .fw-amt small {
+  font-size: 13px;
+  color: var(--fw-ink-3);
+}
+
+.fw-tag {
+  font-family: var(--fw-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(11, 21, 51, 0.06);
+  color: var(--fw-ink-3);
+}
+
+/* Finance calc: demo showed price / down / big total only. Extended to
+   list every engine line item (task requirement + brief §Prompt 6):
+   price, down, LTT, HST, legal, closing costs, then the big total. */
+.fw-calc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--fw-line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 18px;
+  border: 1px solid var(--fw-line);
+}
+
+.fw-calc > div {
+  background: rgba(255, 255, 255, 0.85);
+  padding: 12px 14px;
+}
+
+.fw-calc .k {
+  font-family: var(--fw-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fw-ink-3);
+}
+
+.fw-calc .v {
+  font-family: var(--fw-tech);
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.fw-calc .big {
+  grid-column: span 2;
+  background: linear-gradient(90deg, rgba(66, 229, 247, 0.16), rgba(255, 255, 255, 0.9));
+}
+
+.fw-calc .big .v {
+  font-size: 28px;
+}
+
+.fw-calc-note {
+  font-size: 12px;
+  color: var(--fw-ink-3);
+  margin-top: 10px;
+}
+
+/* ---------- problem / timeline ---------- */
+.fw-problem {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.fw-prob-card {
+  padding: 40px;
+}
+
+.fw-prob-card h2 {
+  margin-top: 18px;
+}
+
+.fw-prob-card p {
+  color: var(--fw-ink-2);
+  margin-top: 18px;
+  max-width: 460px;
+}
+
+.fw-timeline {
+  position: relative;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.fw-tl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.fw-tl .fw-mono {
+  font-size: 10.5px;
+}
+
+.fw-bar {
+  height: 34px;
+  border-radius: 10px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: var(--fw-ink-2);
+}
+
+.fw-bar.insider {
+  background: linear-gradient(90deg, rgba(11, 21, 51, 0.12), rgba(11, 21, 51, 0.04));
+  width: 100%;
+}
+
+.fw-bar.public {
+  background: rgba(11, 21, 51, 0.04);
+  width: 42%;
+  margin-left: 58%;
+  color: var(--fw-ink-3);
+}
+
+.fw-bar.findle {
+  background: linear-gradient(90deg, rgba(66, 229, 247, 0.55), rgba(66, 229, 247, 0.12));
+  width: 100%;
+  color: var(--fw-ink);
+  box-shadow: 0 10px 24px -14px rgba(66, 229, 247, 0.9);
+}
+
+/* ---------- globe ---------- */
+.fw-globe-sec {
+  background: var(--fw-paper);
+  border-top: 1px solid var(--fw-line);
+  border-bottom: 1px solid var(--fw-line);
+}
+
+.fw-globe-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 60px;
+  align-items: center;
+}
+
+.fw-globe-wrap {
+  position: relative;
+}
+
+.fw-globe {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 560px;
+  display: block;
+  /* Nov 29 fix (globe off-centre on phones): margin-left: auto alone
+     right-aligned the 560px-capped canvas whenever its grid cell was
+     wider than 560px — in the stacked ≤980px layout (landscape phones)
+     that left a large empty band on the left and the globe flush to the
+     right edge. Centred in its cell at every width instead; on desktop
+     this moves the globe ~27px left inside its column, negligible. */
+  margin: 0 auto;
+}
+
+.fw-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  background: var(--fw-line);
+  border: 1px solid var(--fw-line);
+  border-radius: 18px;
+  overflow: hidden;
+  margin-top: 40px;
+}
+
+.fw-stat {
+  background: var(--fw-paper);
+  padding: 22px;
+}
+
+.fw-stat b {
+  display: block;
+  font-family: var(--fw-tech);
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: -0.03em;
+}
+
+.fw-stat span {
+  font-size: 13.5px;
+  color: var(--fw-ink-3);
+}
+
+.fw-markets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.fw-mk {
+  font-size: 12.5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--fw-line-2);
+  color: var(--fw-ink-3);
+}
+
+.fw-mk.live {
+  border-color: rgba(10, 142, 163, 0.4);
+  color: var(--fw-ink);
+  background: var(--fw-cyan-soft);
+}
+
+/* ---------- principles ---------- */
+.fw-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.fw-step {
+  padding: 26px;
+  min-height: 250px;
+  display: flex;
+  flex-direction: column;
+}
+
+.fw-step .fw-num {
+  font-family: var(--fw-mono);
+  font-size: 11px;
+  color: var(--fw-ink-3);
+}
+
+.fw-step h3 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin-top: auto;
+}
+
+.fw-step p {
+  color: var(--fw-ink-2);
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.fw-glyph {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  margin: 24px 0 28px;
+  /* Nov 28 fix: the lens orb alone read as a plain pale-cyan blob. Each
+     step now carries a distinct teal line icon centred inside the orb. */
+  display: grid;
+  place-items: center;
+}
+
+.fw-glyph svg {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- vision quote ---------- */
+.fw-quote {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 48px;
+  align-items: start;
+  padding: 52px;
+}
+
+.fw-quote blockquote {
+  font-family: var(--fw-display);
+  font-size: clamp(26px, 3vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 400;
+}
+
+.fw-quote blockquote em {
+  font-style: normal;
+  color: var(--fw-teal);
+}
+
+.fw-quote p {
+  color: var(--fw-ink-2);
+  margin-top: 20px;
+  max-width: 560px;
+}
+
+/* ---------- CTA ---------- */
+.fw-cta {
+  position: relative;
+  border-radius: 32px;
+  overflow: hidden;
+  padding: 90px 60px;
+  text-align: center;
+  background: radial-gradient(800px 400px at 50% 120%, rgba(66, 229, 247, 0.28), transparent 60%), #fbfcfc;
+  border: 1px solid var(--fw-line);
+}
+
+.fw-cta h2 {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.fw-cta p {
+  color: var(--fw-ink-2);
+  margin: 18px auto 34px;
+  max-width: 460px;
+}
+
+.fw-cta-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* ---------- footer ---------- */
+.fw-footer {
+  padding: 60px 0 40px;
+  font-size: 13.5px;
+  color: var(--fw-ink-3);
+}
+
+.fw-foot {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 30px;
+  border-top: 1px solid var(--fw-line);
+  padding-top: 40px;
+}
+
+.fw-foot h2 {
+  font-family: var(--fw-mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fw-ink);
+  margin-bottom: 14px;
+}
+
+.fw-foot ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.fw-foot a:hover {
+  color: var(--fw-ink);
+}
+
+.fw-disclaimer {
+  margin-top: 40px;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+.fw-wordmark {
+  font-family: var(--fw-display);
+  font-size: clamp(70px, 15vw, 220px);
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  margin-top: 50px;
+  background: linear-gradient(180deg, rgba(11, 21, 51, 0.12), rgba(11, 21, 51, 0) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+.fw-foot-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Footer social links (Dec 1, 2026): under 768px the bottom bar stacks
+   vertically and centres, icons first, then copyright, then tagline. */
+@media (max-width: 767px) {
+  .fw-foot-base {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .fw-foot-base .fw-footer-social {
+    order: -1;
+  }
+}
+
+/* ---------- scroll reveal ---------- */
+.fw-rv {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.fw-rv.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .fw-links { display: none; }
+  .fw-menu-btn { display: inline-flex; }
+  /* Nov 28 fix: min-height: 100vh forced a dead band at the hero's foot
+     whenever the stacked content was shorter than the viewport. */
+  .fw-hero { min-height: 0; }
+  .fw-hero-grid,
+  .fw-globe-grid,
+  .fw-sec-head,
+  .fw-problem { grid-template-columns: 1fr; }
+  .fw-sec-head p { justify-self: start; }
+  /* Nov 28 fix: without this, the Ask Findle tabs' no-wrap flex row
+     (min-content ~387px) forced the 1fr track to ~405px at 375px wide,
+     pushing the H1, lead, search box and sphere 50px past the right edge
+     (the send button was cut off). Grid children may now shrink to the
+     track; the tabs shrink to fit instead. */
+  .fw-hero-grid > * { min-width: 0; }
+  .fw-stage { height: 480px; }
+  .fw-mesh { width: 420px; height: 420px; }
+  .fw-hero-logo { width: 300px; }
+  .fw-ring.r1 { width: 400px; height: 400px; }
+  .fw-ring.r2 { width: 500px; height: 500px; }
+  .fw-bento > * { grid-column: span 12 !important; }
+  .fw-b1 { min-height: 520px; }
+  .fw-steps { grid-template-columns: 1fr 1fr; }
+  .fw-quote { grid-template-columns: 1fr; padding: 30px; }
+  .fw-foot { grid-template-columns: 1fr 1fr; }
+  .fw-hero-foot .fw-scroll { display: none; }
+}
+
+@media (max-width: 560px) {
+  .fw-wrap { padding: 0 20px; }
+  .fw-section { padding: 64px 0; }
+  .fw-steps { grid-template-columns: 1fr; }
+  .fw-chip.c3,
+  .fw-chip.c4 { display: none; }
+  .fw-cta { padding: 64px 24px; }
+  .fw-cta-actions { flex-direction: column; align-items: center; }
+  /* Nov 28 fix: at ~500px the hero felt very tall with a long, mostly
+     empty pale band below the search card. Tighten the stacked hero's
+     vertical rhythm and shrink the sphere stage so the dead space goes. */
+  .fw-hero { padding-top: 104px; }
+  .fw-hero-grid { gap: 12px; }
+  .fw-eyebrow { margin-bottom: 18px; }
+  .fw-lead { margin-top: 16px; }
+  .fw-ask { margin-top: 22px; }
+  .fw-stage { height: 400px; }
+  .fw-mesh { width: 360px; height: 360px; }
+  .fw-hero-logo { width: 250px; }
+  .fw-ring.r1 { width: 340px; height: 340px; }
+  .fw-ring.r2 { width: 420px; height: 420px; }
+  .fw-chip.c2 { bottom: 24px; }
+  .fw-hero-foot { margin-top: 0; padding-bottom: 24px; }
+  /* Nov 28 fix (375px): the eyebrow (341px) and the nav (logo + full-size
+     Browse button + menu ≈ 390px) both overflowed the 335px content width.
+     Shrink the eyebrow type so it fits, and compact the nav pill. */
+  .fw-eyebrow { font-size: 10.5px; letter-spacing: 0.06em; }
+  .fw-nav-in { padding: 8px 8px 8px 14px; }
+  /* Nov 28 fix round 3: the full logo lockup shrinks with the pill on
+     narrow screens (44px) so logo + Browse button + menu still fit 375px. */
+  .fw-nav .fw-logo-full { width: 44px; height: 44px; }
+  .fw-nav-cta .fw-btn-dark { padding: 9px 12px; font-size: 13px; white-space: nowrap; }
+  .fw-menu-btn { width: 44px; height: 44px; flex: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-home *,
+  .fw-home *::before,
+  .fw-home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .fw-rv {
+    opacity: 1;
+    transform: none;
+  }
+}

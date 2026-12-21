@@ -1,0 +1,1261 @@
+/* ==========================================================================
+   Nova kit — shared design system for the Findle mortgage CRM
+   (and later the Findle CRM). Visual spec: nova-design-reference.md
+   (Nov 27, 2026). Light grey-blue page, white cards, dark navy sidebar,
+   royal-blue primary, green success, red/orange alerts. Sans-serif
+   throughout — Inter via the repo's --font-inter.
+   All classes are prefixed `nova-` so nothing leaks into the Findle
+   site styles. Imported once from app/mortgage/layout.tsx.
+   ========================================================================== */
+
+.nova-shell {
+  --nova-bg: #f5f7fa;
+  --nova-card: #ffffff;
+  --nova-border: #e6e9f0;
+  --nova-border-strong: #d7dce6;
+  --nova-ink: #0f1e3d;
+  --nova-ink-soft: #33415e;
+  /* Muted body/secondary text. #5b6b80 (was #64748b) so it passes WCAG AA
+     4.5:1 on BOTH white cards (5.44:1) and the #f5f7fa page bg (5.07:1);
+     #64748b failed on the page bg at 4.43:1. */
+  --nova-muted: #5b6b80;
+  --nova-faint: #94a3b8;
+  --nova-navy: #0b1220;
+  --nova-navy-2: #111a2e;
+  --nova-navy-text: #c3cede;
+  --nova-blue: #2563eb;
+  --nova-blue-dark: #1d4ed8;
+  --nova-blue-tint: #eaf1fe;
+  /* Solid green fills (active stage pill). #15803d (was #16a34a) so white
+     text on it passes AA: 5.02:1 (was 3.30:1). */
+  --nova-green: #15803d;
+  --nova-green-tint: #e7f6ec;
+  /* Green TEXT on light tints / white. #166534: 6.38:1 on the green tint,
+     5.02:1 on white. #16a34a failed both (2.95:1 / 3.30:1). */
+  --nova-green-text: #166534;
+  --nova-red: #dc2626;
+  --nova-red-tint: #fdecec;
+  /* Red text on light tints. #b91c1c: 5.66:1 on the red tint (was 4.23:1). */
+  --nova-red-text: #b91c1c;
+  --nova-orange: #ea580c;
+  --nova-orange-tint: #fff1e7;
+  /* Orange text on light tints. #c2410c: 4.68:1 on the orange tint (was 3.22:1). */
+  --nova-orange-text: #c2410c;
+  --nova-amber: #d97706;
+  --nova-amber-tint: #fef3c7;
+  /* Amber text on light tints. #92400e: 6.37:1 on the amber tint (was 2.86:1). */
+  --nova-amber-text: #92400e;
+  --nova-teal: #0d9488;
+  --nova-purple: #7c3aed;
+  --nova-pink: #db2777;
+  --nova-radius: 12px;
+  --nova-radius-lg: 16px;
+  --nova-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px -8px rgba(15, 23, 42, 0.08);
+
+  display: flex;
+  min-height: 100vh;
+  background: var(--nova-bg);
+  color: var(--nova-ink);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Buttons keep their own colours: the generic link rule must not win over
+   .nova-btn--* colours. `.nova-shell a` (0,1,1) used to beat
+   `.nova-btn--primary` (0,1,0), so every Link-rendered primary button
+   ("Add client", "Go to clients", "Back to dashboard") showed blue text
+   on a blue pill — a blank pill at every width, phone and desktop. Same
+   bug made secondary link buttons blue-on-white instead of ink, and danger
+   link buttons blue-on-red. */
+.nova-shell a:not(.nova-btn) {
+  color: var(--nova-blue);
+  text-decoration: none;
+}
+
+.nova-shell a:not(.nova-btn):hover {
+  text-decoration: underline;
+}
+
+/* --- Sidebar ---------------------------------------------------------- */
+.nova-sidebar {
+  width: 232px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--nova-navy);
+  color: var(--nova-navy-text);
+  overflow-y: auto;
+}
+
+.nova-sidebar--collapsed {
+  width: 68px;
+}
+
+.nova-sidebar__logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 18px 16px;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.nova-sidebar__logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: var(--nova-blue);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.nova-sidebar--collapsed .nova-sidebar__logo-text,
+.nova-sidebar--collapsed .nova-nav-link__label,
+.nova-sidebar--collapsed .nova-nav-group,
+.nova-sidebar--collapsed .nova-sidebar__user-meta,
+.nova-sidebar--collapsed .nova-sidebar__collapse-label,
+.nova-sidebar--collapsed .nova-sidebar__back-label {
+  display: none;
+}
+
+.nova-sidebar__nav {
+  flex: 1;
+  padding: 4px 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nova-nav-group {
+  margin: 14px 8px 6px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  /* Was #5b6b85 on navy: 3.47:1. #8fa0b8 passes AA at 7.03:1. */
+  color: #8fa0b8;
+}
+
+.nova-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--nova-navy-text);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nova-nav-link:hover {
+  background: var(--nova-navy-2);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.nova-nav-link--active {
+  background: var(--nova-blue);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.nova-nav-link--active:hover {
+  background: var(--nova-blue-dark);
+}
+
+.nova-nav-link__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.nova-sidebar__foot {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nova-sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px;
+  min-width: 0;
+}
+
+.nova-sidebar__user-meta {
+  min-width: 0;
+}
+
+.nova-sidebar__user-name {
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-sidebar__user-role {
+  color: #7c8aa5;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-sidebar__collapse {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #7c8aa5;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.nova-sidebar__collapse:hover {
+  background: var(--nova-navy-2);
+  color: #ffffff;
+}
+
+/* "Back to Findle" — the way out of a workspace shell, back to the homepage. */
+.nova-sidebar__back {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  color: #7c8aa5;
+  font-size: 12.5px;
+  text-decoration: none;
+}
+
+.nova-sidebar__back:hover {
+  background: var(--nova-navy-2);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+/* --- Avatar ----------------------------------------------------------- */
+.nova-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--nova-blue);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.nova-avatar--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+/* --- Main column + topbar ---------------------------------------------- */
+.nova-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 520px;
+  padding: 0 14px;
+  height: 40px;
+  border: 1px solid var(--nova-border);
+  border-radius: 999px;
+  background: var(--nova-bg);
+  color: var(--nova-muted);
+}
+
+.nova-search:focus-within {
+  border-color: var(--nova-blue);
+  background: #ffffff;
+}
+
+.nova-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--nova-ink);
+}
+
+.nova-search input::placeholder {
+  /* Was --nova-faint (#94a3b8): 2.39:1 on the search bg. Muted passes (5.07:1). */
+  color: var(--nova-muted);
+  opacity: 1;
+}
+
+.nova-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.nova-topbar__user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 4px;
+}
+
+.nova-topbar__user-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nova-topbar__user-role {
+  font-size: 11.5px;
+  color: var(--nova-muted);
+  white-space: nowrap;
+}
+
+/* Pastel square icon buttons (Nova top bar) */
+.nova-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--nova-blue-tint);
+  color: var(--nova-blue);
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.nova-icon-btn:hover {
+  filter: brightness(0.97);
+  text-decoration: none;
+}
+
+.nova-icon-btn--green {
+  background: var(--nova-green-tint);
+  color: var(--nova-green-text);
+}
+
+.nova-icon-btn--orange {
+  background: var(--nova-orange-tint);
+  color: var(--nova-orange-text);
+}
+
+/* Gradient AI pill — the ONLY gradient in the kit (Nova rule) */
+.nova-ai-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  /* Gradient ends darkened so white text passes AA across the whole pill:
+     #6d28d9 = 7.10:1, #c2410c = 5.18:1, midpoint ≈ 6.84:1.
+     The old orange end #f97316 was 2.80:1. */
+  background: linear-gradient(90deg, #6d28d9, #c2410c);
+  color: #ffffff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nova-ai-pill:hover {
+  filter: brightness(1.06);
+}
+
+/* --- Content / page head ------------------------------------------------ */
+.nova-content {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.nova-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.nova-page-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--nova-ink);
+}
+
+.nova-page-sub {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--nova-muted);
+}
+
+.nova-page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* --- Cards -------------------------------------------------------------- */
+.nova-card {
+  background: var(--nova-card);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: var(--nova-shadow);
+  padding: 20px;
+}
+
+.nova-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.nova-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nova-ink);
+}
+
+.nova-card__sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--nova-muted);
+}
+
+.nova-card__link {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* --- KPI cards ------------------------------------------------------------ */
+.nova-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.nova-kpi {
+  background: var(--nova-card);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: var(--nova-shadow);
+  padding: 18px 20px;
+}
+
+.nova-kpi__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--nova-muted);
+}
+
+.nova-kpi__row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.nova-kpi__value {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--nova-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-kpi__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--nova-blue-tint);
+  color: var(--nova-blue);
+  font-size: 17px;
+}
+
+.nova-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nova-trend--up {
+  background: var(--nova-green-tint);
+  color: var(--nova-green-text);
+}
+
+.nova-trend--down {
+  background: var(--nova-red-tint);
+  color: var(--nova-red-text);
+}
+
+.nova-trend--flat {
+  background: var(--nova-bg);
+  color: #475569;
+}
+
+/* --- Chart grid ----------------------------------------------------------- */
+.nova-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.nova-grid-2 > * {
+  min-width: 0;
+}
+
+.nova-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+}
+
+.nova-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--nova-ink-soft);
+}
+
+.nova-legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.nova-chart-svg text {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.nova-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  /* Was --nova-faint (#94a3b8) on white: 2.56:1. Muted passes at 5.44:1. */
+  color: var(--nova-muted);
+  font-size: 13px;
+}
+
+/* --- Buttons -------------------------------------------------------------- */
+.nova-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  /* Never squeeze below content width: in the topbar flex row the Add-client
+     pill used to shrink to ~87px on a 390px phone, clipping its label. */
+  flex-shrink: 0;
+}
+
+.nova-btn:hover {
+  text-decoration: none;
+}
+
+.nova-btn--primary {
+  background: var(--nova-blue);
+  color: #ffffff;
+}
+
+.nova-btn--primary:hover {
+  background: var(--nova-blue-dark);
+}
+
+.nova-btn--secondary {
+  background: #ffffff;
+  border-color: var(--nova-border-strong);
+  color: var(--nova-ink);
+}
+
+.nova-btn--secondary:hover {
+  background: var(--nova-bg);
+}
+
+.nova-btn--danger {
+  background: var(--nova-red);
+  color: #ffffff;
+}
+
+.nova-btn--danger:hover {
+  background: #b91c1c;
+}
+
+.nova-btn--ghost {
+  background: transparent;
+  color: var(--nova-blue);
+  padding: 9px 10px;
+}
+
+.nova-btn--ghost:hover {
+  background: var(--nova-blue-tint);
+}
+
+.nova-btn--sm {
+  padding: 6px 13px;
+  font-size: 12.5px;
+}
+
+/* --- Disabled buttons ---------------------------------------------------
+   The kit previously had NO :disabled styling at all: a disabled NovaButton
+   kept full colour (indistinguishable from enabled) while the browser's UA
+   stylesheet could grey the text unreadably. Disabled buttons now read as
+   disabled AND stay legible — every pair below passes WCAG AA 4.5:1.
+   (NovaButton gained a `disabled` prop to go with this; see NovaKit.tsx.) */
+.nova-btn:disabled,
+.nova-btn--disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #475569; /* 6.15:1 on #e2e8f0 */
+}
+
+.nova-btn--primary:disabled,
+.nova-btn--primary.nova-btn--disabled {
+  background: #dbeafe;
+  border-color: transparent;
+  color: #1e3a5f; /* 9.43:1 on #dbeafe */
+}
+
+.nova-btn--secondary:disabled,
+.nova-btn--secondary.nova-btn--disabled {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569; /* 6.92:1 on #f1f5f9 */
+}
+
+.nova-btn--danger:disabled,
+.nova-btn--danger.nova-btn--disabled {
+  background: #fecaca;
+  border-color: transparent;
+  color: #7f1d1d; /* 6.93:1 on #fecaca */
+}
+
+.nova-btn--ghost:disabled,
+.nova-btn--ghost.nova-btn--disabled {
+  background: transparent;
+  color: #475569; /* 7.58:1 on white */
+}
+
+.nova-btn:focus-visible,
+.nova-stage-pill:focus-visible,
+.nova-icon-btn:focus-visible,
+.nova-ai-pill:focus-visible {
+  outline: 2px solid var(--nova-blue-dark);
+  outline-offset: 2px;
+}
+
+.nova-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* --- Stage pills / chips ---------------------------------------------------- */
+.nova-stage-pills {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.nova-stage-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--nova-border-strong);
+  background: #ffffff;
+  color: var(--nova-ink-soft);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nova-stage-pill:hover {
+  border-color: var(--nova-blue);
+  color: var(--nova-blue);
+}
+
+.nova-stage-pill--active {
+  background: var(--nova-green);
+  border-color: var(--nova-green);
+  color: #ffffff;
+}
+
+.nova-stage-pill--active:hover {
+  color: #ffffff;
+}
+
+.nova-stage-pill__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 0 6px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nova-stage-pill--active .nova-stage-pill__count {
+  /* Solid dark backing: white count stays readable (8.12:1). The old
+     translucent-white backing was 2.43:1 — white on light green. */
+  background: rgba(0, 0, 0, 0.28);
+}
+
+/* Small stage chip used inside tables */
+.nova-stage-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nova-stage-chip--blue { background: var(--nova-blue-tint); color: var(--nova-blue-dark); }
+.nova-stage-chip--green { background: var(--nova-green-tint); color: var(--nova-green-text); }
+.nova-stage-chip--amber { background: var(--nova-amber-tint); color: var(--nova-amber-text); }
+.nova-stage-chip--red { background: var(--nova-red-tint); color: var(--nova-red-text); }
+.nova-stage-chip--orange { background: var(--nova-orange-tint); color: var(--nova-orange-text); }
+.nova-stage-chip--purple { background: #f1eafe; color: var(--nova-purple); }
+/* Grey chip: #475569 on #f5f7fa = 7.06:1 (was #64748b at 4.43:1). */
+.nova-stage-chip--grey { background: var(--nova-bg); color: #475569; }
+
+/* --- Dense table ------------------------------------------------------------ */
+.nova-table-wrap {
+  overflow-x: auto;
+  margin: 0 -20px;
+  padding: 0 20px;
+}
+
+.nova-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.nova-table th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--nova-muted);
+  border-bottom: 1px solid var(--nova-border);
+  white-space: nowrap;
+}
+
+.nova-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--nova-border);
+  color: var(--nova-ink);
+  vertical-align: middle;
+}
+
+.nova-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.nova-table tbody tr:hover td {
+  background: var(--nova-blue-tint);
+}
+
+.nova-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.nova-table__secondary {
+  color: var(--nova-muted);
+  font-size: 12px;
+}
+
+.nova-table--right {
+  text-align: right;
+}
+
+/* --- Empty state -------------------------------------------------------------- */
+.nova-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 44px 24px;
+  border: 1.5px dashed var(--nova-border-strong);
+  border-radius: var(--nova-radius-lg);
+  background: #fbfcfe;
+  text-align: center;
+}
+
+.nova-empty__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--nova-bg);
+  /* Was --nova-faint (#94a3b8) on #f5f7fa: 2.39:1. Muted passes at 5.07:1. */
+  color: var(--nova-muted);
+  font-size: 22px;
+}
+
+.nova-empty__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--nova-ink);
+}
+
+.nova-empty__desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--nova-muted);
+  max-width: 420px;
+}
+
+.nova-empty__action {
+  margin-top: 12px;
+}
+
+/* --- Skeleton ------------------------------------------------------------------- */
+@keyframes nova-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+.nova-skeleton-bar {
+  border-radius: 8px;
+  background: linear-gradient(90deg, #e8ecf2 25%, #f4f6f9 50%, #e8ecf2 75%);
+  background-size: 200% 100%;
+  animation: nova-shimmer 1.4s ease infinite;
+}
+
+.nova-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: var(--nova-card);
+  border: 1px solid var(--nova-border);
+  border-radius: var(--nova-radius-lg);
+  box-shadow: var(--nova-shadow);
+}
+
+.nova-skeleton--row {
+  flex-direction: row;
+  align-items: center;
+  padding: 14px 20px;
+}
+
+/* --- Score gauge ------------------------------------------------------------------ */
+.nova-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.nova-gauge__value {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  fill: var(--nova-ink);
+}
+
+.nova-gauge__label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--nova-ink);
+}
+
+.nova-gauge__sub {
+  font-size: 12px;
+  color: var(--nova-muted);
+}
+
+/* --- Conditions list ---------------------------------------------------------------- */
+.nova-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.nova-list__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--nova-border);
+}
+
+.nova-list__item:last-child {
+  border-bottom: 0;
+}
+
+.nova-list__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-list__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--nova-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-list__title a {
+  color: var(--nova-ink);
+}
+
+.nova-list__title a:hover {
+  color: var(--nova-blue);
+}
+
+.nova-list__sub {
+  font-size: 12.5px;
+  color: var(--nova-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nova-due {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--nova-orange-tint);
+  color: var(--nova-orange-text);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.nova-due--overdue {
+  background: var(--nova-red-tint);
+  color: var(--nova-red-text);
+}
+
+/* --- Task toggle button (was inline-styled in task-toggle.tsx) ------------
+   Same pill look, now in the kit so the fix applies everywhere it is used.
+   Disabled (busy) state keeps full legibility instead of greying out. */
+.nova-toggle-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--nova-border-strong);
+  background: #ffffff;
+  color: var(--nova-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.nova-toggle-btn--done {
+  background: #dcfce7;
+  border-color: #bbf7d0;
+  color: #166534; /* 6.49:1 on #dcfce7 */
+}
+
+.nova-toggle-btn:disabled {
+  cursor: wait;
+  opacity: 1;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #475569; /* 6.92:1 on #f1f5f9 */
+}
+
+/* --- Two-column split layout (content + sidebar) -------------------------
+   Pages used inline `display:flex` rows with a fixed-width aside (360px on
+   the client file, 220px on the client list) that overflowed a 390px phone.
+   Use .nova-split on the row and .nova-split__aside on the aside: the aside
+   stacks full-width below 900px instead of squeezing/clipping the content. */
+.nova-split {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.nova-split__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.nova-split__aside {
+  flex-shrink: 0;
+}
+
+/* --- Responsive form grids (client-file TaskForm / DetailsEditor) ---------
+   The 3-col task grid and 2-col details grid squeezed to unreadable widths
+   at 390px. Single column below 560px. */
+.nova-form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.nova-form-grid-3 {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 900px) {
+  .nova-split {
+    flex-direction: column;
+  }
+
+  .nova-split__aside {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .nova-form-grid-2,
+  .nova-form-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Shorter button padding so labels like "Create a new plan from this
+     file" fit a 390px card without clipping; text stays on one line. */
+  .nova-btn {
+    padding: 9px 14px;
+  }
+
+  .nova-topbar__actions {
+    flex-wrap: wrap;
+  }
+
+  /* Stack the topbar on a narrow phone: search on its own row, actions on
+     the next, so the Add-client pill and the avatar can never be squeezed
+     or pushed past the right edge. */
+  .nova-topbar {
+    gap: 10px;
+  }
+
+  .nova-search {
+    flex: 1 1 100%;
+  }
+
+  .nova-topbar__actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
+
+/* --- Mobile nav (small screens) ------------------------------------------------------- */
+.nova-mobilebar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .nova-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nova-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .nova-sidebar {
+    display: none;
+  }
+
+  .nova-mobilebar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 16px;
+    background: var(--nova-navy);
+    scrollbar-width: none;
+  }
+
+  .nova-mobilebar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nova-mobilebar a {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    color: var(--nova-navy-text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .nova-mobilebar a:hover {
+    text-decoration: none;
+    background: var(--nova-navy-2);
+    color: #ffffff;
+  }
+
+  .nova-topbar {
+    padding: 10px 16px;
+    flex-wrap: wrap;
+  }
+
+  .nova-topbar__user-meta {
+    display: none;
+  }
+
+  .nova-content {
+    padding: 16px;
+  }
+
+  .nova-page-title {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 560px) {
+  .nova-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nova-search {
+    max-width: none;
+  }
+
+  /* Stack the page head so header actions (e.g. "View clients") can never
+     be pushed past the right edge on a narrow phone. */
+  .nova-page-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .nova-page-actions {
+    width: 100%;
+  }
+
+  /* Tighter mobile nav so more items fit, with a right-edge fade so the
+     strip reads as scrollable instead of cut off. */
+  .nova-mobilebar {
+    gap: 4px;
+    padding: 10px 12px;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+
+  .nova-mobilebar a {
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+}

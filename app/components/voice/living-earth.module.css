@@ -1,0 +1,50 @@
+/* Living Earth avatar — stage chrome only. All globe painting is
+   canvas-side (LivingEarthAvatar.tsx); colours bind to the site's
+   navy/cyan tokens and the prompt's brand table (Electric Cyan
+   #42E5F7, Denim #466BA4, page #060D36, reference surface #040A18). */
+
+.stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.22; /* the reference stage's proportions */
+  border-radius: 26px;
+  overflow: hidden;
+  background: #040a18;
+  border: 1px solid rgba(70, 107, 164, 0.5);
+  cursor: pointer;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage:focus-visible {
+  outline: 2px solid #42e5f7;
+  outline-offset: 3px;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* No-2D-context fallback: the NASA day texture as a plain circular
+   image over the space gradient — attractive, on-brand, and every
+   surrounding control stays usable. */
+.fallbackWrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 38% 38%, #0b2342 0%, #081426 55%, #040a18 100%);
+}
+
+.fallbackImg {
+  width: 52%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 32% 50%;
+  box-shadow: 0 0 60px rgba(66, 229, 247, 0.35);
+}

@@ -1,0 +1,400 @@
+/* Findle Journal — blog-only styles (Phase 1, 2026-12-01).
+   The homepage's own classes (fw-wrap, fw-card, fw-glass, fw-mono,
+   fw-nav, fw-footer, fw-grid-bg…) come from
+   app/futuristic-home/futuristic-home.css, imported by
+   app/blogs/layout.tsx alongside this file. Every rule here is scoped
+   under .fw-journal so it cannot restyle any other page. Tokens only —
+   no new colours or fonts (design-spec.md). */
+
+.fw-home.fw-journal {
+  background: #fff;
+}
+
+/* The pill nav's solid band matches the page background (white here,
+   #f6f8f9 on the homepage). */
+.fw-home.fw-journal .fw-nav {
+  background: #fff;
+}
+
+/* Active "Blog" link in the pill header (header takes an active prop;
+   the homepage never sets it, so it renders exactly as before). */
+.fw-journal .fw-links a.on {
+  color: var(--fw-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--fw-cyan);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.fw-journal .fw-menu-sheet a.on {
+  color: var(--fw-ink);
+  font-weight: 500;
+  background: rgba(11, 21, 51, 0.04);
+}
+
+/* Fixed pill header clearance. */
+.fw-journal .journal-page {
+  padding-top: 136px;
+  padding-bottom: 72px;
+}
+
+/* ---------- index ---------- */
+.fw-journal .journal-title-block {
+  position: relative;
+  padding: 8px 0 36px;
+}
+
+.fw-journal h1.journal-h1 {
+  font-family: var(--fw-display);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  font-size: clamp(30px, 4vw, 42px);
+  color: var(--fw-ink);
+  margin: 16px 0 0;
+}
+
+.fw-journal .journal-intro {
+  margin-top: 16px;
+  max-width: 560px;
+  color: var(--fw-ink-2);
+  font-size: 16.5px;
+  line-height: 1.6;
+}
+
+.fw-journal .journal-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 28px 0;
+}
+
+.fw-journal .journal-chip {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--fw-line-2);
+  font-size: 13.5px;
+  color: var(--fw-ink-2);
+  background: #fff;
+}
+
+.fw-journal .journal-chip:hover {
+  color: var(--fw-ink);
+  border-color: var(--fw-teal);
+}
+
+.fw-journal .journal-chip.on {
+  background: var(--fw-ink);
+  border-color: var(--fw-ink);
+  color: #fff;
+}
+
+.fw-journal .journal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.fw-journal .journal-featured {
+  grid-column: 1 / -1;
+}
+
+.fw-journal .journal-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.fw-journal .journal-card h2 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--fw-ink);
+  margin: 12px 0 8px;
+}
+
+.fw-journal .journal-featured h2 {
+  font-size: 26px;
+}
+
+/* Related-post cards use h3 (the section heading is the h2). */
+.fw-journal .journal-card h3 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: var(--fw-ink);
+  margin: 12px 0 8px;
+}
+
+.fw-journal .journal-card .journal-excerpt {
+  color: var(--fw-ink-2);
+  font-size: 14.5px;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.fw-journal .journal-card .journal-meta {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--fw-line);
+  font-family: var(--fw-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fw-ink-3);
+}
+
+.fw-journal a.journal-card-link {
+  display: block;
+  height: 100%;
+  border-radius: var(--fw-r);
+}
+
+.fw-journal a.journal-card-link:hover h2 {
+  color: var(--fw-teal);
+}
+
+/* ---------- article ---------- */
+.fw-journal .journal-crumb {
+  font-size: 13px;
+  color: var(--fw-ink-3);
+  margin-bottom: 24px;
+}
+
+.fw-journal .journal-crumb a:hover {
+  color: var(--fw-ink);
+}
+
+.fw-journal .journal-byline {
+  font-style: italic;
+  color: var(--fw-ink-3);
+  font-size: 14px;
+  margin-top: 18px;
+}
+
+.fw-journal .journal-article {
+  max-width: 720px;
+  margin: 0 auto;
+  color: rgb(57, 66, 90);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.fw-journal .journal-article p {
+  margin: 0 0 20px;
+}
+
+.fw-journal .journal-article h2 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 27px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--fw-ink);
+  margin: 44px 0 16px;
+}
+
+.fw-journal .journal-article h3 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--fw-ink);
+  margin: 32px 0 12px;
+}
+
+.fw-journal .journal-article a {
+  color: var(--fw-teal);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fw-journal .journal-article a:hover {
+  color: var(--fw-ink);
+}
+
+.fw-journal .journal-article strong {
+  color: var(--fw-ink);
+  font-weight: 600;
+}
+
+.fw-journal .journal-article ul,
+.fw-journal .journal-article ol {
+  margin: 0 0 20px;
+  padding-left: 24px;
+}
+
+/* Tailwind preflight strips list markers; restore them for articles. */
+.fw-journal .journal-article ul {
+  list-style: disc;
+}
+
+.fw-journal .journal-article ol {
+  list-style: decimal;
+}
+
+.fw-journal .journal-article li {
+  margin-bottom: 8px;
+}
+
+.fw-journal .journal-article li::marker {
+  color: var(--fw-teal);
+}
+
+.fw-journal .journal-article blockquote {
+  border-left: 3px solid var(--fw-cyan);
+  background: rgba(66, 229, 247, 0.08);
+  padding: 16px 20px;
+  margin: 0 0 20px;
+  border-radius: 0 12px 12px 0;
+}
+
+.fw-journal .journal-article blockquote p {
+  margin: 0 0 8px;
+}
+
+.fw-journal .journal-article blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.fw-journal .journal-article hr {
+  border: 0;
+  border-top: 1px solid var(--fw-line);
+  margin: 32px 0;
+}
+
+.fw-journal .journal-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 24px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.fw-journal .journal-article table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.fw-journal .journal-article th,
+.fw-journal .journal-article td {
+  border: 1px solid #e5e7eb;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.fw-journal .journal-article th {
+  background: #f6f8f9;
+  color: var(--fw-ink);
+  font-weight: 600;
+}
+
+.fw-journal .journal-article td {
+  color: rgb(57, 66, 90);
+}
+
+/* Short answer callout + Next step CTA (both fw-card fw-glass). */
+.fw-journal .short-answer {
+  margin: 28px 0 32px;
+}
+
+.fw-journal .short-answer p {
+  margin: 0;
+}
+
+.fw-journal .journal-next-step {
+  margin: 40px 0;
+}
+
+.fw-journal .journal-next-step h3 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--fw-ink);
+  margin: 0 0 12px;
+}
+
+.fw-journal .journal-next-step p {
+  margin: 0 0 12px;
+}
+
+.fw-journal .journal-next-step p:last-child {
+  margin-bottom: 0;
+}
+
+/* Sources + disclaimer: small but legible (13px minimum). */
+.fw-journal .journal-sources {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #667085;
+  border-top: 1px solid var(--fw-line);
+  padding-top: 24px;
+  margin-top: 48px;
+}
+
+.fw-journal .journal-sources h2 {
+  font-family: var(--fw-display);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--fw-ink);
+  margin: 0 0 12px;
+}
+
+.fw-journal .journal-sources p {
+  margin: 0 0 10px;
+}
+
+.fw-journal .journal-sources strong {
+  color: var(--fw-ink-2);
+}
+
+/* Related posts. */
+.fw-journal .journal-related {
+  margin-top: 64px;
+}
+
+.fw-journal .journal-related > h2 {
+  font-family: var(--fw-display);
+  font-weight: 400;
+  font-size: 27px;
+  letter-spacing: -0.02em;
+  color: var(--fw-ink);
+  margin: 0 0 24px;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .fw-journal .journal-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .fw-journal .journal-page {
+    padding-top: 112px;
+  }
+
+  .fw-journal .journal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .fw-journal .journal-article {
+    font-size: 16px;
+  }
+
+  .fw-journal .journal-article h2 {
+    font-size: 24px;
+  }
+}

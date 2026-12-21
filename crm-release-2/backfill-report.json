@@ -1,0 +1,20 @@
+{
+  "total_leads": 12,
+  "rows_updated": 8,
+  "per_column": {
+    "follow_up_task": 8,
+    "requested_action": 2
+  },
+  "flagged": [],
+  "updated_ids": [
+    "248be954-4069-4d8b-a8a5-24de4e05e062",
+    "7739b450-5476-487d-b6f7-159d76d75540",
+    "85417c3d-1add-46bc-aec5-8949137a842a",
+    "3d739202-f321-4d6a-a9e2-a6f1057a7620",
+    "096c672e-eb8d-4aa8-a020-477128fdba31",
+    "1c99b2be-ac02-41ac-8e22-50883e68eb72",
+    "1e51ebc2-f10b-4ada-9865-7ad422a14ea1",
+    "96c2a742-67ef-4a60-8994-13680fb37561"
+  ],
+  "notes_changed": []
+}

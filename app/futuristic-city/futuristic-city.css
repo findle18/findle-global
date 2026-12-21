@@ -1,0 +1,1021 @@
+/* Futuristic White — City landing page (/cities/[city]).
+   Brampton Week 1 (Flood Ontario, Tier 1). Scoped under .fw-city.
+   Tokens, nav/footer/glass/button rules are duplicated from the
+   compare page (app/futuristic-compare/futuristic-compare.css) with a
+   city- prefix — the compare stylesheet is NOT imported here, because
+   its variables live on .fw-cmp. Nothing in this file touches other
+   pages. The shared ListingCard used for the project grid is NOT
+   edited — it is already a white card and renders correctly on the
+   light background. */
+
+.fw-city {
+  --city-bg: #f6f8f9;
+  --city-paper: #ffffff;
+  --city-ink: #0b1533;
+  --city-ink-2: #39425a;
+  --city-ink-3: #6a7287;
+  --city-soft: #a3aabb;
+  --city-line: rgba(11, 21, 51, 0.08);
+  --city-line-2: rgba(11, 21, 51, 0.14);
+  --city-cyan: #42e5f7;
+  --city-teal: #0a8ea3;
+  --city-cyan-soft: rgba(66, 229, 247, 0.16);
+  --city-glass-edge: rgba(255, 255, 255, 0.92);
+  --city-shadow: 0 1px 1px rgba(11, 21, 51, 0.04), 0 8px 24px -8px rgba(11, 21, 51, 0.1),
+    0 30px 60px -30px rgba(11, 21, 51, 0.2);
+  --city-sans: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --city-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --city-mono: var(--font-source-code-pro), ui-monospace, Menlo, monospace;
+  --city-tech: var(--font-space-grotesk), "Inter Tight", sans-serif;
+
+  position: relative;
+  background: var(--city-bg);
+  color: var(--city-ink);
+  font-family: var(--city-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Film grain, ~7% opacity, fixed, never moves. */
+.fw-city::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.fw-city a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fw-city :focus-visible {
+  outline: 2px solid var(--city-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.fw-city h1,
+.fw-city h2,
+.fw-city h3 {
+  font-family: var(--city-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.fw-city h1 {
+  font-size: clamp(42px, 5.2vw, 72px);
+}
+
+.fw-city h2 {
+  font-size: clamp(32px, 3.5vw, 48px);
+}
+
+.fw-city h3 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.fw-city p {
+  margin: 0;
+}
+
+.city-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.city-mono {
+  font-family: var(--city-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink-3);
+}
+
+.city-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--city-cyan);
+  vertical-align: middle;
+  margin-right: 8px;
+  box-shadow: 0 0 0 4px var(--city-cyan-soft), 0 0 10px var(--city-cyan);
+}
+
+.city-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.44));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--city-glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(11, 21, 51, 0.04),
+    var(--city-shadow);
+  border-radius: 22px;
+}
+
+.city-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--city-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--city-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  opacity: 0.7;
+}
+
+/* ---------- buttons ---------- */
+.city-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 11px 18px;
+  transition: transform 0.2s;
+  cursor: pointer;
+  border: 0;
+  font-family: var(--city-sans);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.city-btn-dark {
+  background: linear-gradient(180deg, #1e2a4d, #0b1533);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 10px 24px -10px rgba(11, 21, 51, 0.6);
+}
+
+.fw-city a.city-btn-dark {
+  color: #fff;
+}
+
+.city-btn-dark:hover {
+  transform: translateY(-1px);
+}
+
+.city-btn-ghost {
+  color: var(--city-ink-2);
+  background: none;
+}
+
+.fw-city a.city-btn-ghost {
+  color: var(--city-ink-2);
+}
+
+.city-btn-ghost:hover {
+  color: var(--city-ink);
+}
+
+.city-arr {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--city-cyan);
+  color: var(--city-ink);
+  font-size: 12px;
+  box-shadow: 0 0 14px rgba(66, 229, 247, 0.7);
+}
+
+.city-text-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--city-ink);
+}
+
+.city-text-link:hover {
+  text-decoration: underline;
+}
+
+.city-text-link-teal {
+  color: var(--city-teal);
+}
+
+/* ---------- nav (floating glass pill, real logo) ---------- */
+.city-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding-top: 16px;
+  background: #f6f8f9;
+}
+
+.city-nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.city-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.city-logo-full {
+  width: 56px;
+  height: 56px;
+  display: block;
+  mix-blend-mode: multiply; /* the logo file has a white background */
+}
+
+.city-links {
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+  color: var(--city-ink-2);
+}
+
+.city-links a:hover {
+  color: var(--city-ink);
+}
+
+.city-nav-cta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* Mobile menu: <details> — no JS, works in a server component. */
+.city-menu {
+  display: none;
+}
+
+.city-menu-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px var(--city-line-2);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: var(--city-ink);
+  list-style: none;
+  display: flex;
+}
+
+.city-menu-btn::-webkit-details-marker {
+  display: none;
+}
+
+.city-menu-sheet {
+  display: none;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.city-menu[open] .city-menu-sheet {
+  display: grid;
+  gap: 2px;
+}
+
+.city-menu-sheet a {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--city-ink-2);
+}
+
+.city-menu-sheet a:hover {
+  background: rgba(11, 21, 51, 0.04);
+  color: var(--city-ink);
+}
+
+/* ---------- main ---------- */
+.city-main {
+  padding-top: 128px;
+}
+
+.city-crumb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.city-crumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.city-crumb a:hover {
+  color: var(--city-ink);
+}
+
+.city-crumb [aria-current="page"] {
+  color: var(--city-ink);
+}
+
+/* ---------- hero ---------- */
+.city-hero {
+  position: relative;
+  padding: 40px 0 8px;
+}
+
+.city-hero h1 {
+  margin-top: 12px;
+  max-width: 900px;
+}
+
+.city-lede {
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--city-ink-2);
+  max-width: 760px;
+  margin-top: 20px;
+}
+
+.city-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1px solid var(--city-line);
+}
+
+.city-stat dt {
+  font-family: var(--city-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink-3);
+}
+
+.city-stat dd {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--city-ink);
+}
+
+.city-stat dd small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--city-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+  color: var(--city-ink-3);
+  text-transform: none;
+}
+
+.city-num {
+  font-family: var(--city-tech);
+  font-variant-numeric: tabular-nums;
+}
+
+/* C3 — answer block: the direct answer under the hero lede. */
+.city-answer {
+  margin-top: 28px;
+  padding: 24px 28px;
+  background: var(--city-paper);
+  border: 1px solid var(--city-line);
+  border-left: 3px solid var(--city-teal);
+  border-radius: 18px;
+  box-shadow: var(--city-shadow);
+  max-width: 800px;
+}
+
+.city-answer h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
+  margin-bottom: 10px;
+}
+
+.city-answer p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--city-ink-2);
+  margin: 0;
+}
+
+/* ---------- sections ---------- */
+.city-section {
+  margin-top: 72px;
+}
+
+.city-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.city-section-head h2 {
+  max-width: 640px;
+}
+
+.city-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--city-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink-3);
+  margin-bottom: 12px;
+}
+
+.city-kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--city-cyan);
+  box-shadow: 0 0 0 4px var(--city-cyan-soft), 0 0 10px var(--city-cyan);
+}
+
+/* About card (curated sourced copy) */
+.city-about {
+  padding: 32px;
+}
+
+.city-about p {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--city-ink-2);
+  max-width: 760px;
+  margin-top: 12px;
+}
+
+.city-about p:first-of-type {
+  margin-top: 0;
+}
+
+.city-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 48px;
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--city-line);
+}
+
+.city-facts dt {
+  font-family: var(--city-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink-3);
+}
+
+.city-facts dd {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--city-ink);
+}
+
+.city-facts dd small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--city-mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  font-weight: 400;
+  color: var(--city-ink-3);
+  text-transform: none;
+}
+
+/* Verified anchors */
+.city-anchors {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.city-anchor {
+  background: var(--city-paper);
+  border: 1px solid var(--city-line);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--city-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.city-anchor-wide {
+  grid-column: 1 / -1;
+}
+
+.city-anchor-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.city-anchor-top h3 a:hover {
+  color: var(--city-teal);
+}
+
+.city-anchor-dev {
+  font-family: var(--city-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink-3);
+  white-space: nowrap;
+}
+
+.city-anchor-line {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--city-ink-2);
+}
+
+.city-anchor-flag {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--city-ink-3);
+  border-top: 1px solid var(--city-line);
+  padding-top: 10px;
+}
+
+.city-anchor-flag strong {
+  color: var(--city-ink-2);
+  font-weight: 600;
+}
+
+.city-anchor-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--city-teal);
+}
+
+.city-anchor-link:hover {
+  text-decoration: underline;
+}
+
+.city-note {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--city-ink-3);
+  margin-top: 16px;
+  max-width: 760px;
+}
+
+/* C3 — data table: real <table> for the city's figures. */
+.city-data-table {
+  width: 100%;
+  max-width: 800px;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--city-paper);
+  border: 1px solid var(--city-line);
+  border-radius: 18px;
+  box-shadow: var(--city-shadow);
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.city-data-table th,
+.city-data-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 14px 20px;
+  border-top: 1px solid var(--city-line);
+}
+
+.city-data-table tr:first-child th,
+.city-data-table tr:first-child td {
+  border-top: 0;
+}
+
+.city-data-table th {
+  width: 200px;
+  font-family: var(--city-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink-3);
+  font-weight: 400;
+  padding-top: 17px;
+}
+
+.city-data-table td {
+  color: var(--city-ink-2);
+}
+
+/* C3 — links row under the local-context section. */
+.city-links-row {
+  margin-top: 24px;
+  font-size: 15px;
+  color: var(--city-ink-2);
+}
+
+.city-links-row a {
+  color: var(--city-teal);
+  font-weight: 700;
+}
+
+.city-links-row a:hover {
+  text-decoration: underline;
+}
+
+/* Neighbourhoods */
+.city-hoods {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.city-hood {
+  background: var(--city-paper);
+  border: 1px solid var(--city-line);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--city-shadow);
+}
+
+.city-hood h3 {
+  margin-bottom: 8px;
+}
+
+.city-hood p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--city-ink-2);
+}
+
+/* Project grid */
+.city-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.city-grid-more {
+  margin-top: 32px;
+  text-align: center;
+}
+
+/* Nearby cities */
+.city-nearby {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.city-nearby a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--city-paper);
+  border: 1px solid var(--city-line);
+  border-radius: 999px;
+  padding: 11px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--city-ink);
+  box-shadow: var(--city-shadow);
+  transition: transform 0.2s;
+}
+
+.city-nearby a:hover {
+  transform: translateY(-1px);
+  color: var(--city-teal);
+}
+
+.city-nearby a span {
+  color: var(--city-ink-3);
+  font-size: 13px;
+}
+
+/* FAQ */
+.city-faq {
+  display: grid;
+  gap: 16px;
+  max-width: 800px;
+}
+
+.city-faq-item {
+  background: var(--city-paper);
+  border: 1px solid var(--city-line);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: var(--city-shadow);
+}
+
+.city-faq-item h3 {
+  margin-bottom: 8px;
+}
+
+.city-faq-item p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--city-ink-2);
+}
+
+/* CTA band */
+.city-cta {
+  margin-top: 72px;
+  background: linear-gradient(180deg, #1e2a4d, #0b1533);
+  border-radius: 28px;
+  padding: 48px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.city-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 80% 90% at 20% 50%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 20% 50%, #000 20%, transparent 75%);
+}
+
+.city-cta h2 {
+  color: #fff;
+  position: relative;
+  z-index: 1;
+}
+
+.city-cta p {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 560px;
+  margin-top: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.city-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+  position: relative;
+  z-index: 1;
+}
+
+.city-cta .city-btn-cyan {
+  background: linear-gradient(180deg, #7ceffb, var(--city-cyan));
+  color: var(--city-ink);
+  box-shadow: 0 0 18px rgba(66, 229, 247, 0.55);
+}
+
+.fw-city a.city-btn-cyan {
+  color: var(--city-ink);
+}
+
+.city-cta .city-btn-cyan:hover {
+  transform: translateY(-1px);
+}
+
+.city-cta .city-btn-outline {
+  color: #fff;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+
+.fw-city a.city-btn-outline {
+  color: #fff;
+}
+
+.city-cta .city-btn-outline:hover {
+  transform: translateY(-1px);
+}
+
+.city-eoe {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--city-ink-3);
+  max-width: 760px;
+  margin-top: 40px;
+}
+
+/* ---------- footer ---------- */
+.city-footer {
+  padding: 60px 0 40px;
+  font-size: 13.5px;
+  color: var(--city-ink-3);
+  margin-top: 80px;
+}
+
+.city-foot {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 30px;
+  border-top: 1px solid var(--city-line);
+  padding-top: 40px;
+}
+
+.city-foot h4 {
+  font-family: var(--city-mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--city-ink);
+  margin-bottom: 14px;
+}
+
+.city-foot ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.city-foot a:hover {
+  color: var(--city-ink);
+}
+
+.city-disclaimer {
+  margin-top: 40px;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+.city-disclaimer + .city-disclaimer {
+  margin-top: 12px;
+}
+
+.city-wordmark {
+  font-family: var(--city-display);
+  font-size: clamp(70px, 15vw, 220px);
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  margin-top: 50px;
+  background: linear-gradient(180deg, rgba(11, 21, 51, 0.12), rgba(11, 21, 51, 0) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+.city-foot-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Footer social links (Dec 1, 2026): under 768px the bottom bar stacks
+   vertically and centres, icons first, then copyright, then tagline. */
+@media (max-width: 767px) {
+  .city-foot-base {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .city-foot-base .fw-footer-social {
+    order: -1;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 1020px) {
+  .city-hoods {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .city-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .city-links {
+    display: none;
+  }
+
+  .city-menu {
+    display: block;
+  }
+
+  .city-nav-cta .city-btn-ghost {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .city-wrap {
+    padding: 0 20px;
+  }
+
+  .city-main {
+    padding-top: 112px;
+  }
+
+  .city-anchors {
+    /* minmax(0, 1fr): the track must shrink below the card's min-content
+       (the nowrap developer label) or the card blows out to ~440px at
+       375px width and its text clips. Found on Toronto, Dec 2, 2026 —
+       affects every city page, since the anchors are shared. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .city-anchor-top {
+    flex-wrap: wrap;
+  }
+
+  .city-anchor-dev {
+    white-space: normal;
+  }
+
+  .city-hoods {
+    grid-template-columns: 1fr;
+  }
+
+  .city-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .city-about,
+  .city-cta {
+    padding: 24px;
+  }
+
+  /* C3 — data table stacks (label above value) so the long deposit row
+     never forces horizontal scroll at phone width. */
+  .city-answer {
+    padding: 20px;
+  }
+
+  .city-data-table,
+  .city-data-table tbody,
+  .city-data-table tr,
+  .city-data-table th,
+  .city-data-table td {
+    display: block;
+    width: auto;
+  }
+
+  .city-data-table tr {
+    padding: 12px 16px;
+  }
+
+  .city-data-table tr + tr {
+    border-top: 1px solid var(--city-line);
+  }
+
+  .city-data-table th,
+  .city-data-table td {
+    border-top: 0;
+    padding: 0;
+  }
+
+  .city-data-table td {
+    margin-top: 4px;
+  }
+
+  .city-foot {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .city-section {
+    margin-top: 56px;
+  }
+}
+
+/* Alignment pass phone header */
+@media(max-width:640px){.city-nav-cta .city-btn-dark{display:none}.city-nav-cta{min-width:0}.city-nav-in{gap:8px}}

@@ -1,0 +1,1816 @@
+/* Futuristic White — Prompt 2 (New Projects listing).
+   Scoped under .fw-np. Nav/footer/glass/button rules are duplicated
+   from the homepage (app/futuristic-home/futuristic-home.css) with an
+   np- prefix — the homepage stylesheet is NOT imported here, because
+   its variables live on .fw-home and several of its selectors are
+   nested under it. Nothing in this file touches other pages. */
+
+.fw-np {
+  --np-bg: #f6f8f9;
+  --np-paper: #ffffff;
+  --np-ink: #0b1533;
+  --np-ink-2: #39425a;
+  --np-ink-3: #6a7287;
+  --np-soft: #5f7089;
+  --np-line: rgba(11, 21, 51, 0.08);
+  --np-line-2: rgba(11, 21, 51, 0.14);
+  --np-cyan: #42e5f7;
+  --np-teal: #0a8ea3;
+  --np-cyan-soft: rgba(66, 229, 247, 0.16);
+  --np-glass-edge: rgba(255, 255, 255, 0.92);
+  --np-shadow: 0 1px 1px rgba(11, 21, 51, 0.04), 0 8px 24px -8px rgba(11, 21, 51, 0.1),
+    0 30px 60px -30px rgba(11, 21, 51, 0.2);
+  --np-sans: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --np-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --np-mono: var(--font-source-code-pro), ui-monospace, Menlo, monospace;
+  --np-tech: var(--font-space-grotesk), "Inter Tight", sans-serif;
+
+  position: relative;
+  background: var(--np-bg);
+  color: var(--np-ink);
+  font-family: var(--np-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Film grain, ~7% opacity, fixed, never moves. */
+.fw-np::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.fw-np a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fw-np :focus-visible {
+  outline: 2px solid var(--np-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.np-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.np-mono {
+  font-family: var(--np-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--np-ink-3);
+}
+
+.np-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--np-cyan);
+  vertical-align: middle;
+  margin-right: 8px;
+  box-shadow: 0 0 0 4px var(--np-cyan-soft), 0 0 10px var(--np-cyan);
+}
+
+.np-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.44));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--np-glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(11, 21, 51, 0.04),
+    var(--np-shadow);
+  border-radius: 22px;
+}
+
+.np-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--np-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--np-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  opacity: 0.7;
+}
+
+/* ---------- nav (same as homepage: solid page-coloured bar, 78px pill, real logo lockup) ---------- */
+.np-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding-top: 16px;
+  background: #f6f8f9;
+}
+
+.np-nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.np-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.np-logo-full {
+  width: 56px;
+  height: 56px;
+  display: block;
+  mix-blend-mode: multiply; /* the logo file has a white background */
+}
+
+.np-links {
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+  color: var(--np-ink-2);
+}
+
+.np-links a:hover {
+  color: var(--np-ink);
+}
+
+.np-links a[aria-current="page"] {
+  color: var(--np-ink);
+  font-weight: 500;
+}
+
+.np-nav-cta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.np-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 11px 18px;
+  transition: transform 0.2s;
+  cursor: pointer;
+  border: 0;
+  font-family: var(--np-sans);
+  white-space: nowrap;
+}
+
+.np-btn-dark {
+  background: linear-gradient(180deg, #1e2a4d, #0b1533);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 10px 24px -10px rgba(11, 21, 51, 0.6);
+}
+
+.fw-np a.np-btn-dark {
+  color: #fff;
+}
+
+.np-btn-dark:hover {
+  transform: translateY(-1px);
+}
+
+.np-btn-ghost {
+  color: var(--np-ink-2);
+  background: none;
+}
+
+.fw-np a.np-btn-ghost {
+  color: var(--np-ink-2);
+}
+
+.np-arr {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--np-cyan);
+  color: var(--np-ink);
+  font-size: 12px;
+  box-shadow: 0 0 14px rgba(66, 229, 247, 0.7);
+}
+
+.np-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px var(--np-line-2);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: var(--np-ink);
+}
+
+.np-menu-sheet {
+  display: none;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.np-menu-sheet[data-open="true"] {
+  display: grid;
+  gap: 2px;
+}
+
+.np-menu-sheet a {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--np-ink-2);
+}
+
+.np-menu-sheet a:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--np-ink);
+}
+
+/* ---------- compact hero (~360px) ---------- */
+.np-hero {
+  position: relative;
+  padding-top: 128px;
+  padding-bottom: 32px;
+  overflow: hidden;
+  background: radial-gradient(900px 520px at 78% 30%, rgba(66, 229, 247, 0.12), transparent 60%),
+    radial-gradient(700px 500px at 10% 90%, rgba(11, 21, 51, 0.04), transparent 60%), var(--np-bg);
+}
+
+.np-hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+  z-index: 2;
+}
+
+.np-hero-grid > * {
+  min-width: 0;
+}
+
+.np-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  margin-bottom: 20px;
+}
+
+.fw-np h1 {
+  font-family: var(--np-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  /* Page H1, styled H2-size per Prompt 2. */
+  font-size: clamp(32px, 3.5vw, 48px);
+}
+
+.fw-np h1 .np-soft {
+  color: var(--np-soft);
+}
+
+.np-lead {
+  margin-top: 16px;
+  max-width: 470px;
+  color: var(--np-ink-2);
+  font-size: 16.5px;
+}
+
+/* Ask Findle box, locked to the New Projects tab. */
+.np-ask {
+  margin-top: 24px;
+  max-width: 520px;
+  padding: 8px;
+  border-radius: 22px;
+}
+
+.np-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 2px 2px 8px;
+}
+
+.np-tab {
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  color: var(--np-ink);
+  cursor: default;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(11, 21, 51, 0.08), inset 0 0 0 1px var(--np-line);
+  font-family: var(--np-sans);
+}
+
+.np-field {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 6px 6px 6px 16px;
+  box-shadow: inset 0 0 0 1px var(--np-line);
+}
+
+.np-field input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  color: var(--np-ink);
+  outline: none;
+  min-width: 0;
+}
+
+.np-field input::placeholder {
+  color: #8f96a8;
+}
+
+.np-ic-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+  flex: none;
+}
+
+.np-mic {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--np-line-2);
+}
+
+.np-go {
+  background: var(--np-cyan);
+  color: var(--np-ink);
+  font-size: 16px;
+  box-shadow: 0 0 18px rgba(66, 229, 247, 0.6);
+}
+
+.np-try {
+  font-size: 12.5px;
+  color: var(--np-ink-3);
+  padding: 10px 6px 2px;
+}
+
+.np-try b {
+  font-weight: 500;
+  color: var(--np-ink-2);
+}
+
+/* Directory hero logo: transparent Findle logo directly on the hero
+   background (no white card, no sphere). Replaces the flat SVG globe
+   ring (np-ring / np-ring-core). Nov 29, 2026. */
+.np-logo-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+}
+
+.np-logo-hero {
+  width: 120px;
+  height: 120px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* ---------- sticky filter bar ---------- */
+.np-filters {
+  position: sticky;
+  /* Nov 28 fix round 1, defect 3 (gap): the nav box ends at 92px
+     (16px pad + 76px pill), so top: 110px left an 18px strip of
+     scrolling card images between the fixed nav and the sticky bar.
+     top: 94px tucks the bar 2px under the nav — no scrolling content
+     can show in the gap. */
+  top: 94px;
+  z-index: 40;
+  padding: 12px 0;
+  /* Nov 28 fix round 1, defect 3: the wrapper is sticky, so its 12px
+     padding bands above/below the pill showed scrolling cards through
+     them. Solid page colour over the whole box, same as the homepage
+     nav fix (rounds 2–3): nothing can show through the bands. */
+  background: #f6f8f9;
+}
+
+.np-filterbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  /* Nov 28 fix round 1, defect 3: the frosted .np-glass fill (0.8 ->
+     0.44 white + blur) let card images/text ghost through the pill
+     when scrolled. Solid white, no blur — same fix as the homepage
+     nav pill. The floating look survives via shape, border, shadow. */
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Nov 28 fix round 1, defect 2: the chips lane is the only scrollable
+   part of the bar. flex: 1 + min-width: 0 lets it shrink beside the
+   fixed List/Map toggle instead of pushing the toggle off the bar. */
+.np-filter-scroll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.np-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.np-chip {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: var(--np-sans);
+  /* Nov 28 fix round 1, defect 2 (fit): 13.5px/190px let the lane
+     overflow by ~144px at desktop, cutting the Sort chip to a single
+     "S". Tighter type, padding and cap so all seven chips + the fixed
+     toggle fit the 1240px wrap. */
+  font-size: 13px;
+  color: var(--np-ink-2);
+  background-color: rgba(255, 255, 255, 0.7);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%236A7287' stroke-width='1.5' stroke-linecap='round'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  /* Nov 28 fix round 1, defect 2 (fit, second pass): 150px still left
+     the lane 42px over at desktop, cutting the Sort chip's chevron and
+     right edge. 140px cap + tighter padding + tighter label/seg
+     padding frees ~55px so all seven chips fit the 1037px lane. */
+  padding: 9px 30px 9px 10px;
+  cursor: pointer;
+  max-width: 152px;
+  text-overflow: ellipsis;
+}
+
+/* The occupancy chip's default label ("Any occupancy year") needs the
+   extra width to render in full; the other chips' selected values are
+   short, so only this one gets the wider cap. */
+.np-chip-wide {
+  max-width: 188px;
+}
+
+.np-chip:hover {
+  color: var(--np-ink);
+  border-color: var(--np-teal);
+}
+
+.np-chip.on {
+  background-color: var(--np-cyan-soft);
+  border-color: rgba(10, 142, 163, 0.4);
+  color: var(--np-ink);
+  font-weight: 500;
+}
+
+.np-chip-label {
+  flex: none;
+  font-family: var(--np-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--np-ink-3);
+  padding: 0 2px 0 4px;
+}
+
+.np-seg {
+  flex: none;
+  display: flex;
+  /* Nov 28 fix round 1, defect 2: no margin-left: auto — the toggle is
+     a fixed sibling of the chips lane, so it can never be pushed off
+     the bar by overflow. */
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--np-line-2);
+  background: rgba(255, 255, 255, 0.6);
+}
+
+.np-seg button {
+  font-family: var(--np-sans);
+  font-size: 13px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: none;
+  color: var(--np-ink-3);
+  cursor: pointer;
+}
+
+.np-seg button.on {
+  background: #fff;
+  color: var(--np-ink);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(11, 21, 51, 0.08), inset 0 0 0 1px var(--np-line);
+}
+
+/* ---------- results count ---------- */
+.np-count {
+  margin: 22px 0 18px;
+  font-size: 13.5px;
+  color: var(--np-ink-3);
+}
+
+.np-count b {
+  font-family: var(--np-tech);
+  font-weight: 400;
+  color: var(--np-ink-2);
+}
+
+/* Map fallback note: shown under the count line in list view after
+   the map could not open (auth rejection on a preview link, or a
+   loader failure). Same glass treatment as the filter bar, quiet
+   ink-2 text — a note, not an error box. */
+.np-map-notice {
+  margin: -6px 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: var(--np-ink-2);
+}
+
+/* ---------- project grid + cards ---------- */
+.np-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.np-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.np-card-img {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: #e8edf0;
+}
+
+.np-card-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.np-price {
+  margin-top: 16px;
+}
+
+.np-price .np-from {
+  font-family: var(--np-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--np-ink-3);
+}
+
+.np-price .np-amt {
+  font-family: var(--np-tech);
+  font-size: 26px;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.np-price .np-amt.tba {
+  font-size: 20px;
+  color: var(--np-ink-3);
+}
+
+.np-price .np-basis {
+  font-size: 12.5px;
+  color: var(--np-ink-3);
+  margin-left: 8px;
+}
+
+.np-verify {
+  margin-top: 6px;
+}
+
+.fw-np h3,
+.np-card h3 {
+  font-family: var(--np-display);
+  font-weight: 500;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 14px 0 0;
+}
+
+.np-card h3 a:hover {
+  color: var(--np-teal);
+}
+
+.np-meta {
+  font-size: 13.5px;
+  color: var(--np-ink-3);
+  margin-top: 4px;
+}
+
+.np-specs {
+  font-size: 13.5px;
+  color: var(--np-ink-2);
+  margin-top: 8px;
+}
+
+.np-lines {
+  margin-top: 12px;
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--np-line);
+  padding-top: 12px;
+}
+
+.np-line-row {
+  display: grid;
+  grid-template-columns: 82px 1fr;
+  gap: 10px;
+  font-size: 13.5px;
+  align-items: baseline;
+}
+
+.np-line-row .k {
+  font-family: var(--np-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--np-ink-3);
+}
+
+.np-line-row .v {
+  color: var(--np-ink-2);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.np-line-row .v.missing {
+  color: var(--np-ink-3);
+}
+
+.np-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.np-btn-sm {
+  padding: 9px 14px;
+  font-size: 13.5px;
+}
+
+.np-save {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--np-line-2);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--np-ink-2);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.np-save:hover {
+  color: var(--np-ink);
+  border-color: var(--np-teal);
+}
+
+.np-save.on {
+  color: var(--np-teal);
+  border-color: rgba(10, 142, 163, 0.4);
+  background: var(--np-cyan-soft);
+}
+
+.np-save.on svg {
+  fill: currentColor;
+}
+
+.np-compare {
+  margin-left: auto;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--np-ink-2);
+  border: 1px solid var(--np-line-2);
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.np-compare input {
+  accent-color: var(--np-teal);
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.np-compare.on {
+  background: var(--np-cyan-soft);
+  border-color: rgba(10, 142, 163, 0.4);
+  color: var(--np-ink);
+}
+
+.np-compare.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- floating compare bar ---------- */
+.np-comparebar {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%) translateY(16px);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 20px;
+  border-radius: 999px;
+  /* Nov 28 fix round 1, defect 3: same bleed-through as the filter
+     bar — the frosted .np-glass fill let card text ghost through the
+     floating bar. Solid white, no blur. */
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: np-rise 0.35s ease forwards;
+  max-width: calc(100vw - 32px);
+}
+
+@keyframes np-rise {
+  to {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.np-comparebar .np-cb-count {
+  font-family: var(--np-tech);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.np-comparebar .np-cb-names {
+  font-size: 13px;
+  color: var(--np-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 340px;
+}
+
+/* ---------- empty state + load more ---------- */
+.np-empty {
+  text-align: center;
+  padding: 72px 20px;
+}
+
+.np-lens {
+  width: 120px;
+  height: 120px;
+  margin: 0 auto 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, rgba(255, 255, 255, 0.2) 40%, rgba(66, 229, 247, 0.22) 75%, rgba(10, 142, 163, 0.3));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9),
+    inset -20px -30px 50px rgba(66, 229, 247, 0.25), 0 40px 80px -30px rgba(66, 229, 247, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.np-empty h3 {
+  font-size: 22px;
+  margin: 0;
+}
+
+.np-empty p {
+  color: var(--np-ink-3);
+  font-size: 14px;
+  margin: 10px 0 22px;
+}
+
+.np-more {
+  text-align: center;
+  margin: 36px 0 8px;
+}
+
+.np-showing {
+  text-align: center;
+  margin-top: 14px;
+}
+
+/* Crawlable pagination links (real ?page=N anchors, SSR). */
+.np-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 28px 0 8px;
+}
+
+.np-pagination a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 13.5px;
+  color: var(--np-ink-2);
+}
+
+.np-pagination a:hover {
+  color: var(--np-ink);
+  border-color: var(--np-teal);
+}
+
+.np-pagination a[aria-current='page'] {
+  background: var(--np-ink);
+  border-color: var(--np-ink);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- map view ---------- */
+.np-map-wrap {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid var(--np-line);
+  height: 520px;
+  background: #eef2f3;
+}
+
+/* Higher specificity (0,2,0) beats MapLibre's own .maplibregl-map
+   (0,1,0), which loads later and would otherwise flip this box to
+   position:relative — collapsing it to 0px tall because every
+   MapLibre child is absolutely positioned. */
+.np-map-wrap > .np-map-el {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Muted look lives on the canvas only, so controls stay unfiltered. */
+.np-map-wrap > .np-map-el > .maplibregl-canvas-container > canvas {
+  filter: grayscale(0.55) saturate(0.45) brightness(1.06);
+}
+
+.np-map-el > div {
+  background: #f4f7f8;
+}
+
+.np-map-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  text-align: center;
+  background: #fbfcfc;
+}
+
+.np-map-fallback p {
+  color: var(--np-ink-2);
+  max-width: 420px;
+  margin: 10px auto 18px;
+}
+
+/* Loading state for the map view (map-paint fix, Nov 29): the box
+   never sits as an empty grey rectangle while the chunk, style or
+   tiles load — it carries a spinner + "Loading map…". z-index 4:
+   above the canvas, below the legend (5) and the pin card (5), so
+   the legend stays put through the loading -> painted transition.
+   Background matches the wrap (#eef2f3) so the swap is seamless.
+   Top-anchored (not vertically centred): the box starts below the
+   fold on a 900px viewport, so a centred spinner would be invisible
+   until the user scrolls — 72px down sits inside the visible slice
+   and clear of the top-left legend. */
+.np-map-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+  padding-top: 72px;
+  background: #eef2f3;
+}
+
+.np-map-loading-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--np-ink-2);
+}
+
+/* Dot pins: small cyan dots with a navy centre. */
+.np-pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--np-cyan);
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 0 1px rgba(11, 21, 51, 0.14), 0 2px 8px rgba(11, 21, 51, 0.25);
+  cursor: pointer;
+  position: relative;
+}
+
+.np-pin::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--np-ink);
+  transform: translate(-50%, -50%);
+}
+
+.np-pin.is-selected {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 3px var(--np-cyan-soft), 0 0 0 1px rgba(11, 21, 51, 0.14),
+    0 2px 8px rgba(11, 21, 51, 0.25);
+}
+
+.np-pin.is-tba {
+  opacity: 0.75;
+}
+
+.np-map-card {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 300px;
+  max-width: calc(100% - 32px);
+  padding: 18px;
+  z-index: 5;
+}
+
+.np-map-card h3 {
+  margin-top: 6px;
+}
+
+.np-map-card .np-map-price {
+  font-family: var(--np-tech);
+  font-size: 20px;
+  margin-top: 8px;
+}
+
+.np-map-card .np-map-price.tba {
+  color: var(--np-ink-3);
+  font-size: 16px;
+}
+
+.np-map-card .np-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  align-items: center;
+}
+
+.np-map-note {
+  margin-top: 12px;
+  font-size: 12.5px;
+  color: var(--np-ink-3);
+}
+
+/* ---------- footer ---------- */
+.np-footer {
+  padding: 60px 0 40px;
+  font-size: 13.5px;
+  color: var(--np-ink-3);
+  margin-top: 80px;
+}
+
+.np-foot {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 30px;
+  border-top: 1px solid var(--np-line);
+  padding-top: 40px;
+}
+
+.np-foot h4 {
+  font-family: var(--np-mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--np-ink);
+  margin-bottom: 14px;
+}
+
+.np-foot ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.np-foot a:hover {
+  color: var(--np-ink);
+}
+
+.np-disclaimer {
+  margin-top: 40px;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+.np-disclaimer + .np-disclaimer {
+  margin-top: 12px;
+}
+
+.np-wordmark {
+  font-family: var(--np-display);
+  font-size: clamp(70px, 15vw, 220px);
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  margin-top: 50px;
+  background: linear-gradient(180deg, rgba(11, 21, 51, 0.12), rgba(11, 21, 51, 0) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+.np-foot-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Footer social links (Dec 1, 2026): under 768px the bottom bar stacks
+   vertically and centres, icons first, then copyright, then tagline. */
+@media (max-width: 767px) {
+  .np-foot-base {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .np-foot-base .fw-footer-social {
+    order: -1;
+  }
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .np-links {
+    display: none;
+  }
+
+  .np-menu-btn {
+    display: inline-flex;
+  }
+
+  .np-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .np-logo-wrap {
+    min-height: 0;
+    order: 2;
+  }
+
+  .np-logo-hero {
+    width: 96px;
+    height: 96px;
+  }
+
+  .np-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .np-filters {
+    /* Nav is still 92px tall at this width (logo 56px); 96px leaves a
+       4px gap, same as desktop. */
+    top: 96px;
+  }
+
+  .np-foot {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .np-wrap {
+    padding: 0 20px;
+  }
+
+  .np-hero {
+    padding-top: 104px;
+  }
+
+  .np-eyebrow {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+  }
+
+  .np-nav-in {
+    padding: 8px 8px 8px 14px;
+  }
+
+  .np-logo-full {
+    width: 44px;
+    height: 44px;
+  }
+
+  .np-nav-cta .np-btn-dark {
+    padding: 9px 12px;
+    font-size: 13px;
+  }
+
+  .np-nav-cta .np-btn-ghost {
+    display: none;
+  }
+
+  .np-menu-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .np-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .np-filters {
+    /* Nav is 76px tall at this width (16px pad + 60px pill with the
+       44px logo); 80px leaves a 4px gap. */
+    top: 80px;
+  }
+
+  .np-map-wrap {
+    height: 440px;
+  }
+
+  /* Nov 29 map-features fix round, 375px defect: with a VERIFIED pin
+     card open, the taller card (extra Directions row) reached up to
+     ~y170 and covered the fullscreen button's centre, so the tap
+     timed out; approximate cards are shorter and did not. The card
+     is bottom-anchored and its height varies with content, so no
+     height cap can guarantee clearance. Instead the card is kept
+     out of the right-hand control lane entirely at phone width:
+     MapLibre's top-right stack (zoom / compass / locate / fullscreen)
+     is 29px-wide buttons with a 10px right margin, i.e. its left
+     edge is 39px from the wrap's right edge. The card's right edge
+     is capped at wrap-width − 49px (10px clear of the buttons), so
+     fullscreen, compass, zoom and locate stay tappable with ANY pin
+     card open, however tall it gets. Desktop is untouched (this
+     rule lives in the ≤560px block only). */
+  .np-map-card {
+    left: 12px;
+    width: calc(100% - 61px);
+    max-width: calc(100% - 61px);
+  }
+
+  .np-comparebar .np-cb-names {
+    display: none;
+  }
+
+  .np-footer {
+    margin-top: 56px;
+  }
+
+  /* Touch targets: 44px minimum height on mobile (QA checklist).
+     min-height only — same padding rhythm, same pill shapes, no font
+     changes. Tailwind preflight sets border-box, so min-height is the
+     total rendered height. */
+  .np-btn {
+    min-height: 44px;
+  }
+
+  .np-btn-sm {
+    min-height: 44px;
+  }
+
+  .np-chip {
+    min-height: 44px;
+  }
+
+  .np-seg button {
+    min-height: 44px;
+  }
+
+  .np-save {
+    width: 44px;
+    height: 44px;
+  }
+
+  .np-ic-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .np-compare {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-np *,
+  .fw-np *::before,
+  .fw-np *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .np-comparebar {
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* ---------- map features round (Nov 29) ---------- */
+
+/* Gold pin colour for Coming Soon projects. Added as its own rule so no
+   existing rule is touched. */
+.fw-np {
+  --np-gold: #C79A3B;
+}
+
+/* 1. Hover tooltip inside the map. Position (left/top) is set inline by
+   the map. The box never captures drags; only its link is clickable. */
+.np-hover-tip {
+  position: absolute;
+  z-index: 6;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0.72));
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid var(--np-glass-edge);
+  box-shadow: var(--np-shadow);
+  pointer-events: none;
+}
+
+.np-hover-tip .np-ht-name,
+.np-hover-tip h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--np-ink);
+}
+
+.np-hover-tip .np-ht-meta,
+.np-hover-tip p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--np-ink-3);
+}
+
+.np-hover-tip .np-ht-price {
+  margin-top: 6px;
+  font-family: var(--np-tech);
+  font-size: 15px;
+  color: var(--np-ink);
+}
+
+.np-hover-tip a,
+.np-hover-tip .np-ht-link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--np-teal);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.np-hover-tip a:hover,
+.np-hover-tip .np-ht-link:hover {
+  text-decoration: underline;
+}
+
+/* 2. "Search this area" pill over the map, top-centre. */
+.np-search-area {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  color: var(--np-ink);
+  background: #ffffff;
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  padding: 10px 16px;
+  box-shadow: var(--np-shadow);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-search-area:hover {
+  border-color: var(--np-teal);
+}
+
+/* 3. Quiet legend, top-left of the map. */
+.np-legend {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.88), rgba(255, 255, 255, 0.66));
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  border: 1px solid var(--np-glass-edge);
+  box-shadow: var(--np-shadow);
+  font-size: 12px;
+  color: var(--np-ink-2);
+  white-space: nowrap;
+}
+
+.np-legend .lg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.np-legend .lg-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.np-legend .lg-dot.lg-cyan {
+  background: var(--np-cyan);
+}
+
+.np-legend .lg-dot.lg-gold {
+  background: var(--np-gold);
+}
+
+.np-legend .lg-dot.lg-approx {
+  background: var(--np-gold);
+  border: 1.5px dashed rgba(11, 21, 51, 0.45);
+}
+
+/* 4. Approximate-location line inside the pin card. It sits on its
+   own line above the actions row (not inside the flex row, where it
+   was squeezed word-by-word and overlapped "View details"). */
+.np-approx-note {
+  margin-top: 10px;
+  font-family: var(--np-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--np-teal);
+}
+
+/* 5. Near-me chip for the filter bar: same shape as .np-chip, with a
+   crosshair icon gap. No chevron background (unlike .np-chip). */
+.np-near-btn {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  color: var(--np-ink-2);
+  background-color: rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  padding: 9px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-near-btn:hover {
+  color: var(--np-ink);
+  border-color: var(--np-teal);
+}
+
+.np-near-btn.on {
+  background-color: var(--np-cyan-soft);
+  border-color: rgba(10, 142, 163, 0.4);
+  color: var(--np-ink);
+  font-weight: 500;
+}
+
+/* 6. Near-me status line under the count. Base = the quiet glass
+   treatment of .np-map-notice (error/notice use); add .plain for the
+   informational plain-text use. */
+.np-near-note {
+  margin: 10px 0 18px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  color: var(--np-ink-2);
+}
+
+.np-near-note.plain {
+  padding: 0;
+  border-radius: 0;
+}
+
+/* 7. Near-me results. */
+.np-near-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.np-near-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: var(--np-paper);
+  border: 1px solid var(--np-line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+
+.np-near-row .np-nr-left {
+  min-width: 0;
+}
+
+.np-near-row .np-nr-name {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--np-ink);
+}
+
+.np-near-row .np-nr-meta {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--np-ink-3);
+}
+
+.np-near-row .np-nr-right {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.np-near-row .np-nr-price {
+  font-family: var(--np-tech);
+  font-size: 16px;
+  color: var(--np-ink);
+  text-align: right;
+}
+
+.np-near-row .np-nr-dist {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--np-mono);
+  font-size: 12px;
+  color: var(--np-teal);
+}
+
+.np-near-row .np-nr-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.np-near-row .np-nr-view {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  background: linear-gradient(180deg, #1e2a4d, #0b1533);
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-near-row .np-nr-map {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  color: var(--np-ink-2);
+  background: none;
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  padding: 8px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-near-row .np-nr-map:hover {
+  color: var(--np-ink);
+  border-color: var(--np-teal);
+}
+
+/* 8. Horizontal scrollable strip below the map. Scrollbar hidden like
+   .np-filter-scroll. */
+.np-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 12px 2px;
+}
+
+.np-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.np-strip-item {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  color: var(--np-ink-2);
+  background: #ffffff;
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-strip-item .np-si-price {
+  font-family: var(--np-tech);
+  color: var(--np-ink);
+}
+
+.np-strip-item .np-si-sep {
+  color: var(--np-soft);
+}
+
+.np-strip-item:hover,
+.np-strip-item.on {
+  background-color: var(--np-cyan-soft);
+  border-color: rgba(10, 142, 163, 0.4);
+  color: var(--np-ink);
+}
+
+/* 9. Small ghost "Show on map" button in the card actions row. */
+.np-show-map {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  color: var(--np-ink-2);
+  background: none;
+  border: 1px solid var(--np-line-2);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-show-map:hover {
+  color: var(--np-ink);
+  border-color: var(--np-teal);
+}
+
+/* 10. Active-filter chip for a map-bounds filter: same shape as
+   .np-chip.on. The "✕" affordance is text inside the chip.
+   Nov 29 map-features fix round, defect 2: the chip is a FIXED
+   sibling of the .np-seg toggle, a direct child of .np-filterbar
+   OUTSIDE .np-filter-scroll — never inside the scrollable lane,
+   where it was scrolled out of view at desktop width. flex: none
+   so the lane shrinks beside it instead of pushing it off the bar. */
+.np-bounds-chip {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--np-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--np-ink);
+  background-color: var(--np-cyan-soft);
+  border: 1px solid rgba(10, 142, 163, 0.4);
+  border-radius: 999px;
+  padding: 9px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.np-bounds-chip:hover {
+  border-color: var(--np-teal);
+}
+
+/* 11. Fullscreen map: the wrap (and the pin card inside it) fills the
+   screen. */
+.np-map-wrap:fullscreen {
+  height: 100%;
+  border-radius: 0;
+  border: 0;
+}
+
+.np-map-wrap:fullscreen > .np-map-el {
+  height: 100%;
+}
+
+/* CSS pseudo-fullscreen fallback (Nov 29 fix round, NpMap.tsx): used
+   when native requestFullscreen() is unavailable or rejects (e.g.
+   the page is framed without allowfullscreen). The wrap — map +
+   pin card + legend — fills the viewport, above the nav/compare
+   bar; the map is resized on entry/exit by the toggle handler. */
+.np-map-wrap.np-map-pseudo-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  width: 100vw;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+}
+
+.np-map-wrap.np-map-pseudo-fullscreen > .np-map-el {
+  height: 100%;
+}
+
+/* Map-features mobile: 44px touch targets, near rows stack, and the
+   legend drops below the centred search pill so they cannot overlap. */
+@media (max-width: 980px) {
+  .np-search-area,
+  .np-near-btn,
+  .np-strip-item,
+  .np-show-map,
+  .np-bounds-chip {
+    min-height: 44px;
+  }
+
+  .np-near-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .np-near-row .np-nr-right {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .np-near-row .np-nr-view,
+  .np-near-row .np-nr-map {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .np-legend {
+    top: 64px;
+  }
+
+  /* Nov 29 map-features fix round, 375px defect (sibling of the pin
+     card issue): the legend pill is white-space: nowrap with three
+     items, so at 375px it stretched ~340px wide from left: 12px and
+     covered the compass button (top-right stack, left edge 39px
+     from the wrap's right edge, compass at ~y78–107 vs the pill at
+     y64–~100). Same lane reservation as the pin card: let the items
+     wrap and cap the pill at wrap-width − 49px, so its right edge
+     stays 10px clear of the compass/zoom buttons at any width in
+     this range. It grows to two rows instead of overlapping. */
+  .np-legend {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    white-space: normal;
+    max-width: calc(100% - 61px);
+  }
+}
+
+/* ---------- match labels (F01: plan-verified / confirmed / possible) ---------- */
+.np-match-summary {
+  margin: -8px 0 18px;
+  font-size: 13.5px;
+  color: var(--np-ink-2);
+}
+.np-match-summary b {
+  font-family: var(--np-tech);
+  font-weight: 400;
+  color: var(--np-ink);
+}
+.np-match-group + .np-match-group {
+  margin-top: 28px;
+}
+.np-match-heading {
+  font-family: var(--np-display);
+  font-weight: 500;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  margin: 0 0 14px;
+}
+.np-match {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--np-ink-2);
+  border: 1px solid var(--np-line);
+}
+.np-match strong {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.np-match-plan-verified {
+  background: var(--np-cyan-soft);
+  border-color: rgba(10, 142, 163, 0.4);
+  color: var(--np-ink);
+}
+.np-match-plan-verified strong {
+  color: var(--np-teal);
+}
+.np-match-possible {
+  background: rgba(11, 21, 51, 0.04);
+}
+.np-match-possible strong {
+  color: var(--np-ink-3);
+}
+
+/* Repair3 Dec 18: hover tip name/city were inline and ran together
+   ("Arbor GroveBrampton"); stack them. */
+.np-hover-tip strong{display:block}
+.np-hover-tip>span{display:block;margin-top:2px}

@@ -1,0 +1,6 @@
+{
+  "crons": [
+    { "path": "/api/cron/mls-alerts", "schedule": "*/30 * * * *" },
+    { "path": "/api/cron/seo-health", "schedule": "15 11 * * *" }
+  ]
+}

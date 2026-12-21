@@ -1,0 +1,16 @@
+== Phase D geo inventory — c21_portal_listings ==
+project ref: dtmgulknjiogxnrcutgl
+total rows: [{'n': 758}]
+by geo_status: [{'s': 'missing', 'n': 708}, {'s': 'unverified', 'n': 30}, {'s': 'verified', 'n': 18}, {'s': 'failed', 'n': 2}]
+by geo_status x has-coords: [{'s': 'failed', 'has_coords': False, 'n': 2}, {'s': 'missing', 'has_coords': False, 'n': 708}, {'s': 'unverified', 'has_coords': False, 'n': 30}, {'s': 'verified', 'has_coords': True, 'n': 18}]
+by geo_status x has-address_text: [{'s': 'failed', 'has_addr': False, 'n': 2}, {'s': 'missing', 'has_addr': False, 'n': 708}, {'s': 'unverified', 'has_addr': False, 'n': 30}, {'s': 'verified', 'has_addr': True, 'n': 18}]
+address-only (address on file, no coords) — geocode candidates: [{'n': 0}]
+no address on file at all: [{'n': 740}]
+coords outside Ontario bbox (41.6..56.9, -95.2..-74.3) — defects: [{'n': 0}]
+verified but no coords — inconsistent state: [{'n': 0}]
+coords present but geo_status not verified — inconsistent state: [{'n': 0}]
+by geocode_source: [{'s': '(null)', 'n': 738}, {'s': 'nominatim', 'n': 20}]
+verified rows missing geocode_verified_at: [{'n': 0}]
+columns on c21_portal_listings (geo-relevant): [{'column_name': 'address_text', 'data_type': 'text'}, {'column_name': 'city', 'data_type': 'text'}, {'column_name': 'geo_status', 'data_type': 'text'}, {'column_name': 'geocode_source', 'data_type': 'text'}, {'column_name': 'geocode_verified_at', 'data_type': 'timestamp with time zone'}, {'column_name': 'latitude', 'data_type': 'double precision'}, {'column_name': 'longitude', 'data_type': 'double precision'}, {'column_name': 'selling_status', 'data_type': 'text'}, {'column_name': 'slug', 'data_type': 'text'}, {'column_name': 'title', 'data_type': 'text'}]
+sample: address-only rows (first 10): []
+sample: verified rows (first 5): [{'title': '10 Prince Arthur Condos', 'city': 'Toronto', 'latitude': 43.6700851, 'longitude': -79.395813, 'geocode_source': 'nominatim', 'geocode_verified_at': '2026-11-05 07:27:09.406+00'}, {'title': '101 Spadina', 'city': 'Toronto', 'latitude': 43.646362, 'longitude': -79.395163, 'geocode_source': 'nominatim', 'geocode_verified_at': '2026-11-05 07:27:09.406+00'}, {'title': '123 Portland Condos', 'city': 'Toronto', 'latitude': 43.6460036, 'longitude': -79.4003871, 'geocode_source': 'nominatim', 'geocode_verified_at': '2026-11-05 07:27:09.406+00'}, {'title': '134 Parliament', 'city': 'Toronto', 'latitude': 43.6542771, 'longitude': -79.3640898, 'geocode_source': 'nominatim', 'geocode_verified_at': '2026-11-05 07:27:09.406+00'}, {'title': '136 Broadway Avenue Condos', 'city': 'Toronto', 'latitude': 43.7112771, 'longitude': -79.3919979, 'geocode_source': 'nominatim', 'geocode_verified_at': '2026-11-05 07:27:09.406+00'}]

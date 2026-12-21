@@ -1,0 +1,67 @@
+/* Futuristic White batch (2026-12-02, Sam: all remaining pages at one
+   time). Scoped override layer for public segments still on the old
+   dark-navy theme: segment layouts wrap SiteChrome + page in
+   .fw-public and import this file. Styling only — no logic, copy,
+   data or form changes. Tokens: bg #F6F8F9, paper #FFF, ink #0B1533,
+   cyan #42E5F7 (fills only), teal #0A8EA3 (readable text). */
+
+.fw-public {
+  background: #f6f8f9;
+  color: #0b1533;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+}
+.fw-public h1, .fw-public h2, .fw-public h3, .fw-public h4 {
+  font-family: var(--font-inter-tight), "Inter Tight", "Helvetica Neue", sans-serif;
+  color: #0b1533;
+  letter-spacing: -0.01em;
+}
+/* Old dark page/card grounds -> FW grounds */
+.fw-public [class*="bg-[#060D36]"],
+.fw-public [class*="bg-[#0C0C12]"],
+.fw-public [class*="bg-[#08090D]"],
+.fw-public [class*="bg-[#030305]"],
+.fw-public [class*="bg-indigo-950"],
+.fw-public [class*="bg-indigo-900"] { background-color: #f6f8f9 !important; }
+.fw-public [class*="bg-[#0E144E]"],
+.fw-public [class*="bg-[#151C67]"],
+.fw-public [class*="bg-[#141B52]"],
+.fw-public [class*="bg-[#12385D]"],
+.fw-public [class*="bg-[#0D274D]"] { background-color: #ffffff !important; }
+/* Bordered panels read as paper cards */
+.fw-public [class*="border-[#263C6D]"] { border-color: #e2e8f0 !important; }
+.fw-public [class*="263C6D"] { border-color: #e2e8f0 !important; }
+.fw-public [class*="divide-[#263C6D]"] > * { border-color: #e2e8f0 !important; }
+/* Text palette */
+.fw-public [class*="text-[#FFFFFF]"],
+.fw-public [class*="text-white"] { color: #0b1533 !important; }
+.fw-public [class*="text-[#D9D9D9]"] { color: #475467 !important; }
+.fw-public [class*="text-[#9A9CA8]"],
+.fw-public [class*="text-indigo-200"] { color: #667085 !important; }
+.fw-public [class*="text-[#42E5F7]"],
+.fw-public [class*="text-purple-400"],
+.fw-public [class*="text-[#7DEEF9]"] { color: #0a8ea3 !important; }
+.fw-public [class*="text-[#466BA4]"] { color: #0a8ea3 !important; }
+/* Cyan fills keep cyan, ink text on top (FW pattern) */
+.fw-public [class*="bg-[#42E5F7]"] { background-color: #42e5f7 !important; color: #0b1533 !important; }
+.fw-public [class*="bg-[#42E5F7]"] * { color: #0b1533 !important; }
+/* Decorative dark gradients -> soft cyan wash */
+.fw-public [class*="radial-gradient"] {
+  background: radial-gradient(circle at 50% 0%, rgba(66, 229, 247, 0.14), transparent 70%) !important;
+}
+.fw-public [class*="bg-gradient"] { background-image: none !important; }
+/* Forms */
+.fw-public input, .fw-public select, .fw-public textarea {
+  background-color: #ffffff !important;
+  color: #0b1533 !important;
+  border-color: #d0d5dd !important;
+}
+.fw-public input::placeholder, .fw-public textarea::placeholder { color: #98a2b3 !important; }
+/* Hover states that pointed at dark grounds */
+.fw-public [class*="hover:bg-"]:hover { background-color: #e6f7fa !important; }
+.fw-public [class*="hover:text-"]:hover { color: #0a8ea3 !important; }
+.fw-public [class*="hover:border-"]:hover { border-color: #42e5f7 !important; }
+/* Mono eyebrow labels */
+.fw-public [class*="uppercase"][class*="tracking-"] {
+  font-family: var(--font-source-code-pro), "Source Code Pro", monospace;
+}

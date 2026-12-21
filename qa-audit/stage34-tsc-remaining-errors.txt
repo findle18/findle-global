@@ -1,0 +1,17 @@
+app/blogs/page.tsx(125,29): error TS2339: Property 'disabled' does not exist on type '{ title: string; description: string; category: string; readTime: string; date: string; href: string; image: string; accent: string; }'.
+app/blogs/page.tsx(132,22): error TS2339: Property 'disabled' does not exist on type '{ title: string; description: string; category: string; readTime: string; date: string; href: string; image: string; accent: string; }'.
+e2e/a11y.spec.ts(1,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+e2e/a11y.spec.ts(42,72): error TS7031: Binding element 'page' implicitly has an 'any' type.
+e2e/a11y.spec.ts(54,11): error TS2322: Type '{ id: string; impact: ImpactValue | undefined; description: string; nodes: number; sampleTargets: string[]; }[]' is not assignable to type '{ id: string; impact: string | undefined; description: string; nodes: number; sampleTargets: string[]; }[]'.
+  Type '{ id: string; impact: axe.ImpactValue | undefined; description: string; nodes: number; sampleTargets: string[]; }' is not assignable to type '{ id: string; impact: string | undefined; description: string; nodes: number; sampleTargets: string[]; }'.
+    Types of property 'impact' are incompatible.
+      Type 'ImpactValue | undefined' is not assignable to type 'string | undefined'.
+        Type 'null' is not assignable to type 'string | undefined'.
+e2e/journey-a.spec.ts(1,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+e2e/journey-a.spec.ts(22,5): error TS7031: Binding element 'page' implicitly has an 'any' type.
+e2e/journey-c.spec.ts(1,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+e2e/journey-c.spec.ts(20,5): error TS7031: Binding element 'page' implicitly has an 'any' type.
+e2e/journey-d.spec.ts(1,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.
+e2e/journey-d.spec.ts(15,74): error TS7031: Binding element 'page' implicitly has an 'any' type.
+e2e/journey-d.spec.ts(37,5): error TS7031: Binding element 'page' implicitly has an 'any' type.
+playwright.config.ts(1,30): error TS2307: Cannot find module '@playwright/test' or its corresponding type declarations.

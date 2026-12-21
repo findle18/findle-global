@@ -1,0 +1,46 @@
+# Ontario Pre-Construction Deposit Tracker — aggregate data
+# Snapshot: November 6, 2026 | Source: Findle's c21_portal_listings (755 rows)
+# This is a sample from Findle's records, not the Ontario market.
+# Definitions: row deposit total = smallest dollar total stated in the row's deposit_list.
+# Bands are half-open. See https://www.findle.global/research/ontario-deposit-tracker for the full methodology.
+section,metric,rows,share_of_all_rows_pct,share_of_subset_pct,notes
+coverage,total_listings,755,100.0,,Eligible records: all rows in c21_portal_listings as of Nov 6 2026
+coverage,rows_with_any_deposit_info,19,2.5,,deposit_list non-empty
+coverage,rows_with_a_stated_deposit_total,11,1.5,57.9,"of the 19 with deposit info"
+coverage,rows_with_milestones_only_no_total,2,0.3,10.5,"of the 19 with deposit info"
+coverage,rows_with_percentage_only_deposit,3,0.4,15.8,"of the 19 with deposit info"
+coverage,rows_with_payee_only_deposit_info,0,0.0,0.0,"of the 19 with deposit info"
+coverage,rows_with_other_deposit_text_only,3,0.4,15.8,"of the 19 with deposit info"
+coverage,rows_with_no_deposit_info,736,97.5,,"deposit_list empty"
+coverage,rows_showing_a_staged_structure,13,1.7,68.4,"of the 19 with deposit info"
+coverage,rows_stating_a_single_lump_sum_payment,0,0.0,0.0,"of the 19 with deposit info"
+bands,under_50000,0,0.0,0.0,"of the 11 rows with a stated total"
+bands,50000_to_under_100000,5,0.7,45.5,"of the 11 rows with a stated total"
+bands,100000_to_under_150000,5,0.7,45.5,"of the 11 rows with a stated total"
+bands,150000_to_under_200000,1,0.1,9.1,"of the 11 rows with a stated total"
+bands,200000_and_over,0,0.0,0.0,"of the 11 rows with a stated total"
+bands,minimum_row_total_dollars,70000,,,"smallest stated total (North Gate Trails)"
+bands,median_row_total_dollars,100000,,,"median of the 11 row minimums"
+bands,maximum_row_total_dollars,180000,,,"largest stated total (Abacot Hill)"
+city,Toronto,132,17.5,,"0 rows with deposit info; 0 with a stated total"
+city,Brampton,50,6.6,,"2 rows with deposit info; 2 with a stated total"
+city,Oakville,43,5.7,,"1 row with deposit info; 1 with a stated total"
+city,Mississauga,38,5.0,,"4 rows with deposit info; 3 with a stated total"
+city,Vaughan,35,4.6,,"1 row with deposit info; 1 with a stated total"
+city,Markham,29,3.8,,"0 rows with deposit info; 0 with a stated total"
+city,Whitby,24,3.2,,"0 rows with deposit info; 0 with a stated total"
+city,Richmond Hill,24,3.2,,"0 rows with deposit info; 0 with a stated total"
+city,Pickering,22,2.9,,"0 rows with deposit info; 0 with a stated total"
+city,Milton,20,2.6,,"0 rows with deposit info; 0 with a stated total"
+city,all_other_cities_89_cities,338,44.8,,"11 rows with deposit info across the remaining cities"
+home_type,Unclassifiable,362,47.9,,"10 of these rows have a stated total"
+home_type,Condos,215,28.5,,"0 of these rows have a stated total"
+home_type,Townhomes,157,20.8,,"1 of these rows has a stated total"
+home_type,Mixed_more_than_one_type,15,2.0,,"0 of these rows have a stated total"
+home_type,Detached,5,0.7,,"0 of these rows have a stated total"
+home_type,Semi-detached,1,0.1,,"0 of these rows have a stated total"
+unknown_rates,deposit_field_empty,736,97.5,,"deposit_list empty"
+unknown_rates,price_no_dollar_figure,86,11.4,,"no $ figure in price_text"
+unknown_rates,beds_no_digit,226,29.9,,"no digit in beds_text"
+unknown_rates,size_no_digit,181,24.0,,"no digit in sqft_text"
+unknown_rates,developer_blank_or_placeholder,0,0.0,,"developer blank or 'See builder portal'"

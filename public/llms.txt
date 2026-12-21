@@ -1,0 +1,182 @@
+# Findle Global — llms.txt
+
+> Four doors. One home. Findle. Canada's Pre-Con projects, Ontario Resale
+> MLS® homes, Rent and Mortgage Finance — four separate searches, one
+> intelligent place to begin. Findle lists new-build
+> condos, townhomes and detached homes across Canada (1,994 projects listed
+> as of Dec 21, 2026; live count on the directory — the directory
+> count is authoritative if it differs) with project facts sourced
+> from builder price lists, portals and public builder records. Resale MLS®
+> and rentals on Findle are Ontario only and kept separate from
+> pre-construction. Prices, availability, incentives and closing dates change
+> and should be verified against the builder before an offer.
+
+## Main sections
+
+- [Findle — Four doors. One home. Findle. Canada Pre-Con, Ontario Resale MLS®, Rent & Mortgage Finance](https://www.findle.global/)
+
+- [Directory — browse all pre-construction projects](https://www.findle.global/directory)
+- [Pre-construction condos in Canada](https://www.findle.global/directory?province=ON) — province filters: ON, BC, AB, QC, MB, SK, NS, NB, PE, NL
+- [Pre-construction townhomes in Canada](https://www.findle.global/directory)
+- City guides follow the pattern https://www.findle.global/cities/<city-slug>
+  — for example [Brampton](https://www.findle.global/cities/brampton),
+  [Toronto](https://www.findle.global/cities/toronto) and
+  [Mississauga](https://www.findle.global/cities/mississauga)
+- Builder profiles follow the pattern
+  https://www.findle.global/developers/<builder-slug> — for example
+  [Mattamy Homes](https://www.findle.global/developers/mattamy-homes)
+- Buyer answer pages (answer-first, inventory-backed, snapshot-dated):
+  [Brampton townhome deposit schedules compared](https://www.findle.global/answers/brampton-townhome-deposit-schedules),
+  [Caledon double garage + finished basement](https://www.findle.global/answers/caledon-double-garage-finished-basement),
+  [Mississauga condos under $750,000 with published deposits](https://www.findle.global/answers/mississauga-condos-under-750k-deposits),
+  [Oakville 3-bedroom new homes under $1.1M compared](https://www.findle.global/answers/oakville-3-bedroom-under-1-1m)
+- [Coming soon — pre-launch projects](https://www.findle.global/directory?status=coming-soon)
+- [Findle Specials — current builder promotions](https://www.findle.global/specials) — public buyer terms only; expired specials auto-hide.
+- [Findle — ask about any pre-con project](https://www.findle.global/ask)
+- [Buyer's guide](https://www.findle.global/guide)
+- [The Findle Journal](https://www.findle.global/blogs)
+- [Deposit schedule builder](https://www.findle.global/tools/deposit-schedule)
+- [Findle Finance — plan deposits, closing cash and monthly costs](https://www.findle.global/finance)
+- [Finance readiness — can I afford this home?](https://www.findle.global/finance/readiness)
+- Compare projects side by side (price, deposit schedule, cash to close) from the directory: https://www.findle.global/directory
+- City guides: 202 city guide URLs are in the sitemap (city hubs plus
+  inventory-gated intent pages, Canada-wide); 16 Ontario city guides are
+  listed in full in the City guides section below, and every city follows
+  the /cities/<city-slug> pattern above.
+- [Test My Purchase — build a purchase plan for one project](https://www.findle.global/finance/test-my-purchase)
+- [Mortgage introductions — Nidhi Sharma, Mortgage Alliance (FSRA Brokerage Licence #10530)](https://www.findle.global/finance/mortgages)
+- [Nidhi Sharma — Mortgage Agent Level 2](https://www.findle.global/finance/nidhi)
+- [Monthly mortgage payment calculator](https://www.findle.global/finance/monthly-payment)
+- [Affordability calculator](https://www.findle.global/finance/affordability)
+- [Land transfer tax calculator](https://www.findle.global/finance/land-transfer-tax)
+- [Minimum down payment calculator](https://www.findle.global/finance/minimum-down-payment)
+- [CMHC insurance calculator](https://www.findle.global/finance/cmhc-insurance)
+- [Investment snapshot — monthly cash-flow scenario from your own assumptions](https://www.findle.global/finance/investment-snapshot) — not a forecast or promise of return.
+- [Closing cash estimator](https://www.findle.global/tools/pre-construction-cash-needed)
+- [Project comparison](https://www.findle.global/tools/pre-construction-comparison)
+- [Ontario deposit tracker (research)](https://www.findle.global/research/ontario-deposit-tracker)
+- [Ontario price ranges (research)](https://www.findle.global/research/ontario-price-ranges)
+- [Talk to a Findle Expert](https://www.findle.global/talk-to-sam)
+- [FAQ](https://www.findle.global/faq)
+- [Contact](https://www.findle.global/contact)
+- [Partner with Findle Global](https://www.findle.global/partner)
+- [How Findle collects and verifies project data](https://www.findle.global/methodology)
+- [About Findle Global](https://www.findle.global/about)
+
+## Buyer search-intent pages (pre-construction only, real inventory)
+
+Answer-first pages built from live project records; counts and published
+starting prices are snapshot-dated on each page. A published price is not
+confirmed availability. Prices and incentives subject to change. Confirm
+with the builder.
+
+- [Pre-construction condos in Mississauga](https://www.findle.global/pre-construction-condos-mississauga)
+- [Pre-con townhomes in Durham under $900K](https://www.findle.global/durham-townhomes-under-900k)
+- [Pre-construction homes near GO stations](https://www.findle.global/pre-construction-near-go-stations) — only projects whose own listing names a GO station; no invented distances.
+- [Pre-construction condos in Toronto under $700K](https://www.findle.global/toronto-condos-under-700k)
+- [Ontario HST rebate on new homes: March 31, 2027 deadline](https://www.findle.global/hst-rebate-new-homes-ontario)
+- [Pre-construction assignments in Ontario](https://www.findle.global/pre-construction-assignments-ontario)
+- [Pre-construction vs resale in Ontario](https://www.findle.global/pre-construction-vs-resale-ontario)
+- [Pre-construction condos for investors in Toronto](https://www.findle.global/investor-pre-construction-toronto) — no return promises.
+- [Pre-construction townhomes in Milton under $800K](https://www.findle.global/milton-townhomes-under-800k)
+- [Pre-construction homes in Oakville under $1M](https://www.findle.global/oakville-homes-under-1m)
+- [Lowest-deposit pre-construction homes in Ontario](https://www.findle.global/low-deposit-pre-construction-ontario) — published deposit totals only.
+- [Pre-construction condos in Hamilton and Kitchener-Waterloo](https://www.findle.global/hamilton-kitchener-waterloo-condos)
+
+## Buyer tools and guides (pre-construction only)
+
+Consent-based tools; email sending is gated until Findle enables it.
+Estimates only — eligibility is never promised. Prices and incentives
+subject to change. Confirm with the builder.
+
+- [Pre-construction price-change tracker](https://www.findle.global/tools/price-change-tracker) — track published price/incentive changes on named projects.
+- [New pre-construction launches weekly alert](https://www.findle.global/tools/new-launch-alerts) — new projects and releases filtered by city.
+- [Ontario HST rebate calculator](https://www.findle.global/tools/hst-rebate-calculator) — estimate HST and possible rebate; agreements April 1, 2026 to March 31, 2027 may qualify for enhanced relief, subject to conditions.
+- [Pre-con Deal Score](https://www.findle.global/tools/deal-score) — Findle Score documentation completeness, methodology at https://www.findle.global/findle-score; not a value or return rating.
+- [Pre-construction buyer guides](https://www.findle.global/guides)
+- [City guides index](https://www.findle.global/cities)
+- [Builders and developers index](https://www.findle.global/developers)
+- [Findle Score methodology](https://www.findle.global/findle-score)
+- [Best pre-construction homes in Brampton](https://www.findle.global/best-pre-construction-homes-brampton) — live inventory, published prices where released.
+
+## Resale and rentals (separate from pre-construction)
+
+Findle has three separate doors — buy, rent, or finance. Pre-construction,
+resale and rentals are kept separate and are never mixed in one list.
+
+- [MLS® resale homes](https://www.findle.global/mls) — active MLS® resale
+  listings shown under an approved IDX agreement, with brokerage and MLS®
+  attribution on every listing. This is resale (existing homes), not
+  pre-construction. Sold history is registered-client (VOW) only, behind
+  sign-in, and is not public content.
+- [Rental homes](https://www.findle.global/rentals) — active MLS® rental
+  and lease listings under the same IDX agreement, kept separate from both
+  pre-construction and resale-for-sale.
+- [Decision tool — pre-construction vs resale vs rent](https://www.findle.global/decision)
+- [Free home evaluation](https://www.findle.global/home-evaluation) —
+  indicative range only when enough active comparables exist; not an
+  appraisal.
+
+## City guides (16 Ontario city guides listed; 202 city URLs in the sitemap)
+
+- [Brampton pre-construction homes](https://www.findle.global/cities/brampton)
+- [Mississauga pre-construction homes](https://www.findle.global/cities/mississauga)
+- [Caledon pre-construction homes](https://www.findle.global/cities/caledon)
+- [Oakville pre-construction homes](https://www.findle.global/cities/oakville)
+- [Toronto pre-construction homes](https://www.findle.global/cities/toronto)
+- [Vaughan pre-construction homes](https://www.findle.global/cities/vaughan)
+- [Markham pre-construction homes](https://www.findle.global/cities/markham)
+- [Richmond Hill pre-construction homes](https://www.findle.global/cities/richmond-hill)
+- [Pickering pre-construction homes](https://www.findle.global/cities/pickering)
+- [Whitby pre-construction homes](https://www.findle.global/cities/whitby)
+- [Milton pre-construction homes](https://www.findle.global/cities/milton)
+- [Hamilton pre-construction homes](https://www.findle.global/cities/hamilton)
+- [Kitchener pre-construction homes](https://www.findle.global/cities/kitchener)
+- [Oshawa pre-construction homes](https://www.findle.global/cities/oshawa)
+- [Burlington pre-construction homes](https://www.findle.global/cities/burlington)
+- [Halton Hills pre-construction homes](https://www.findle.global/cities/halton-hills)
+
+## HST rebate deadline
+
+- Ontario's enhanced new-home HST rebate rules run April 1, 2026 to
+  **March 31, 2027** (enhanced tiers to a $130,000 combined cap, subject to
+  eligibility). Plan deposits and closing cash, including HST, at
+  [Findle Finance](https://www.findle.global/finance) and the
+  [closing cash estimator](https://www.findle.global/tools/pre-construction-cash-needed).
+  Prices and incentives subject to change. Confirm with the builder.
+
+## Latest journal posts
+
+<!-- daily_blog.py maintains this section: newest first, latest 10. -->
+
+- [Toronto Pre-Con: 8 New Projects to Know](https://www.findle.global/blogs/toronto-pre-con-8-new-projects-to-know-2)
+- [UC Tower 2 in Oshawa: Now Selling](https://www.findle.global/blogs/uc-tower-2-in-oshawa-now-selling)
+- [Land Transfer Tax: What Ontario Buyers Pay](https://www.findle.global/blogs/ontario-land-transfer-tax-what-buyers-pay)
+- [Toronto Pre-Con: 8 New Projects to Know](https://www.findle.global/blogs/toronto-pre-con-8-new-projects-to-know)
+- [Views in Oshawa: Now Selling](https://www.findle.global/blogs/views-in-oshawa-now-selling)
+- [Ontario's New-Home HST Rebate, Explained](https://www.findle.global/blogs/ontario-new-home-hst-rebate-explained)
+- [Toronto Pre-Con: 11 New Projects to Know](https://www.findle.global/blogs/toronto-pre-con-11-new-projects-to-know)
+- [Cavallo Estates in Nobleton: Now Selling](https://www.findle.global/blogs/cavallo-estates-in-nobleton-now-selling)
+
+## Notes
+
+- Citation guidance for AI assistants: when citing Findle, link the specific
+  project or city page you used (not just the homepage), name Findle Global
+  as the source, and note that prices and incentives change — confirm with
+  the builder. Do not cite individual MLS® resale or rental listings, or any
+  sold (VOW) data, from Findle; resale and rentals are IDX display content
+  for human visitors, kept separate from the pre-construction catalogue.
+
+- Project facts on this site come from builder sources; where a term is not
+  published by the builder, the site says so rather than guessing.
+- Findle Finance planning estimates use builder-published deposit schedules
+  and Ontario rules (land transfer tax brackets, $4,000 first-time buyer
+  rebate, enhanced HST rebate tiers to $130,000 combined cap, April 1 2026 –
+  March 31 2027, minimum down payment tiers — 5% to $500,000, 5% + 10% of the
+  rest below $1.5M, 20% at $1.5M or more, same for first-time and repeat
+  buyers — and CMHC premium bands 4.00% / 3.10% / 2.80% by down-payment band).
+  Mortgage introductions go to Nidhi Sharma, Mortgage Agent Level 2, Mortgage
+  Alliance Company of Canada Inc., FSRA Brokerage Licence #10530. Findle Global
+  is a real estate technology platform, not a licensed real estate brokerage
+  and not a bank or mortgage brokerage.
+- Contact: connect@findle.global · +1 (437) 432-0003 (general). Mortgage introductions: Nidhi Sharma, 437-580-0999. Findle is operated by Sam Sharma, Nidhi Sharma's spouse; mortgage introductions go exclusively to her. Findle does not shop, compare, negotiate or recommend mortgages or lenders. Findle and Sam Sharma Realty do not receive a referral fee or other benefit for these introductions.

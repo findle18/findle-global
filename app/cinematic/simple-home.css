@@ -1,0 +1,186 @@
+/* Simplified homepage (Sam Dec 15, 2026) — Futuristic White, one screen. */
+/* PR1: nav is sticky in-flow; 118px top padding was a ~120px empty
+   gap above the hero on mobile. */
+.sh-main{max-width:880px;margin:0 auto;padding:16px 16px 40px}
+.sh-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:22px 0 14px}
+.sh-tab{background:#fff;border:1px solid #e3e9ee;border-radius:16px;padding:14px 12px;text-decoration:none;color:#0b1533;display:flex;flex-direction:column;gap:2px}
+.sh-tab strong{font-size:17px}
+.sh-tab small{color:#5b6b7c;font-size:12px;line-height:1.35}
+.sh-tab:hover{border-color:#42e5f7}
+.sh-more{background:#fff;border:1px solid #e3e9ee;border-radius:16px;padding:6px 16px}
+.sh-more summary{cursor:pointer;font-weight:600;color:#0b1533;padding:10px 0;list-style:none}
+.sh-more summary::-webkit-details-marker{display:none}
+.sh-more summary::after{content:" +";color:#0e7490}
+.sh-more[open] summary::after{content:" −"}
+.sh-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:2px 0 14px}
+.sh-more-grid a{color:#0e7490;text-decoration:none;padding:7px 0;font-size:15px}
+.sh-note{text-align:center;color:#5b6b7c;font-size:14px;margin:18px 0 0}
+@media(max-width:640px){.sh-tabs{grid-template-columns:1fr 1fr}.sh-more-grid{grid-template-columns:1fr}}
+/* Hero sat over video before; on Futuristic White it needs dark text. */
+.fw-cinematic .sh-main .td-hero .gf-hero-title{color:#0b1533;text-shadow:none}
+.fw-cinematic .sh-main .td-hero .gf-hero-title em{color:#0a8ea3}
+.fw-cinematic .sh-main .td-hero .gf-hero-eyebrow{color:#0a8ea3;text-shadow:none}
+.fw-cinematic .sh-main .td-hero .gf-hero-supporting{color:#40536b;text-shadow:none}
+.fw-cinematic .sh-main .td-hint{color:#40536b;text-shadow:none}
+.fw-cinematic .sh-main .td-sub{color:#0b1533}
+.fw-cinematic .sh-main .td-panel{background:rgba(255,255,255,.72)}
+
+/* More info + all sections (Sam Dec 16, 2026) — creative, engaging,
+   Futuristic White. Info lives BELOW the one clear start. */
+.sh-main{max-width:1080px}
+.sh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 8px}
+.sh-stats a{background:linear-gradient(135deg,#0b1533,#123a5c);border-radius:18px;padding:18px 16px;text-decoration:none;color:#fff;display:flex;flex-direction:column;gap:2px;transition:transform .18s ease,box-shadow .18s ease}
+.sh-stats a:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(11,21,51,.22)}
+.sh-stats strong{font-size:30px;letter-spacing:-.02em;color:#42e5f7}
+.sh-stats small{font-size:13px;color:#dbe7f3}
+.sh-stats p{grid-column:1/-1;text-align:center;color:#5b6b7c;font-size:13px;margin:4px 0 0}
+/* Home valuation highlight (Sam, Dec 19, 2026) — prominent card, not
+   a small link. Stacks on phone, copy + actions side by side wider. */
+.sh-valuation{margin:18px 0 4px;background:linear-gradient(135deg,#0b1533,#0d3b4c);border:2px solid #42e5f7;border-radius:24px;padding:26px;display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:center;box-shadow:0 18px 38px rgba(11,21,51,.22)}
+.sh-valuation-tag{display:inline-block;background:#42e5f7;color:#0b1533;font-weight:900;font-size:12px;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:5px 11px}
+.sh-valuation h2{color:#fff;font-size:clamp(24px,4vw,34px);letter-spacing:-.02em;line-height:1.12;margin:12px 0 10px}
+.sh-valuation p{color:#dbe7f3;font-size:15.5px;line-height:1.65;margin:0}
+.sh-valuation p strong{color:#fff}
+.sh-valuation-actions{display:grid;gap:10px}
+.sh-valuation-cta{background:#42e5f7;color:#0b1533;font-weight:900;font-size:17px;text-align:center;text-decoration:none;border-radius:999px;padding:16px 20px;min-height:52px;display:flex;align-items:center;justify-content:center}
+.sh-valuation-cta:hover{background:#fff}
+.sh-valuation-call{color:#fff;font-weight:800;font-size:14.5px;text-align:center;text-decoration:underline;text-underline-offset:3px;padding:6px}
+/* Beat the .fw-home link colour (dark on dark without this). */
+.fw-home .sh-valuation-cta{color:#0b1533}
+.fw-home .sh-valuation-call{color:#fff}
+@media(max-width:760px){
+  .sh-valuation{grid-template-columns:1fr;padding:22px 18px;gap:16px}
+  .sh-valuation-cta{width:100%;box-sizing:border-box}
+}
+.sh-section{margin:38px 0 0}
+.sh-section h2,.sh-trust h2{font-size:28px;letter-spacing:-.02em;color:#0b1533;margin:0 0 6px}
+.sh-lead{color:#40536b;font-size:16px;margin:0 0 16px}
+.sh-ways{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.sh-way{position:relative;overflow:hidden;background:#fff;border:1px solid #e3e9ee;border-radius:22px;padding:22px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.sh-way::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,#42e5f7,#0a8ea3)}
+.sh-way:nth-child(2)::before{background:linear-gradient(90deg,#0a8ea3,#0b1533)}
+.sh-way:nth-child(3)::before{background:linear-gradient(90deg,#7ef0c9,#0a8ea3)}
+.sh-way:nth-child(4)::before{background:linear-gradient(90deg,#ffd98a,#0a8ea3)}
+.sh-way:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(11,21,51,.14);border-color:#bfeef7}
+.sh-tag{display:inline-block;background:#e8fbfe;color:#0e7490;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:5px 10px}
+.sh-way h3{font-size:21px;color:#0b1533;margin:12px 0 6px;letter-spacing:-.01em}
+.sh-way p{color:#40536b;line-height:1.55;margin:0 0 12px;font-size:15px}
+.sh-way ul{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:7px}
+.sh-way li{background:#f2f7fa;border:1px solid #e3e9ee;color:#0b1533;border-radius:999px;padding:6px 11px;font-size:13px;font-weight:600}
+.sh-cta{display:inline-block;background:#0b1533;color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 18px;font-size:15px;transition:background .18s ease,transform .18s ease}
+.sh-cta:hover{background:#0a8ea3;transform:translateY(-1px)}
+.sh-cities{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.sh-cities a{background:#fff;border:1px solid #d7e5ec;color:#0b1533;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 18px;transition:all .18s ease}
+.sh-cities a:hover{background:#0b1533;color:#42e5f7;border-color:#0b1533;transform:translateY(-2px)}
+.sh-steps{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.sh-steps li{background:linear-gradient(160deg,#fff,#eefbfd);border:1px solid #d9f2f8;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:7px}
+.sh-steps strong{color:#0b1533;font-size:17px}
+.sh-steps span{color:#40536b;line-height:1.5;font-size:14px}
+.sh-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.sh-tool{background:#fff;border:1px solid #e3e9ee;border-radius:18px;padding:17px;text-decoration:none;color:#0b1533;display:flex;flex-direction:column;gap:3px;transition:all .18s ease}
+.sh-tool:hover{border-color:#42e5f7;transform:translateY(-3px);box-shadow:0 12px 26px rgba(11,21,51,.12)}
+.sh-tool strong{font-size:16px}
+.sh-tool small{color:#5b6b7c;font-size:13px}
+.sh-trust{margin:38px 0 18px;background:linear-gradient(135deg,#0b1533,#0d3b4c);border-radius:24px;padding:28px;color:#fff}
+.sh-trust h2{color:#fff}
+.sh-trust ul{margin:12px 0 20px;padding-left:20px;line-height:1.75;color:#dbe7f3;font-size:15px}
+.sh-trust .sh-cta{background:#42e5f7;color:#0b1533}
+.sh-trust .sh-cta:hover{background:#fff}
+@media(max-width:760px){
+  .sh-ways,.sh-steps{grid-template-columns:1fr}
+  .sh-tools{grid-template-columns:1fr 1fr}
+  .sh-stats{grid-template-columns:1fr 1fr 1fr;gap:7px}
+  .sh-stats a{padding:13px 10px;border-radius:14px}
+  .sh-stats strong{font-size:20px}
+  .sh-stats small{font-size:11px;line-height:1.3}
+  .sh-section h2,.sh-trust h2{font-size:23px}
+  .sh-trust{padding:22px}
+}
+@media(max-width:430px){.sh-tools{grid-template-columns:1fr}}
+
+/* City cards + hot selling projects (Sam, Dec 16, 2026) */
+.sh-carousel{display:flex;gap:14px;margin-top:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px;max-width:100%}
+.sh-carousel::-webkit-scrollbar{display:none}
+.sh-carousel>*{scroll-snap-align:start;flex:0 0 auto}
+.sh-hot-card{flex-basis:calc((100% - 28px)/3)}
+.sh-hot-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e9ee;border-radius:20px;overflow:hidden;text-decoration:none;color:#0b1533;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.sh-hot-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(11,21,51,.14);border-color:#bfeef7}
+.sh-hot-card img{width:100%;height:132px;object-fit:cover;display:block;background:#eef4f8}
+.sh-hot-badge{position:absolute;top:12px;left:12px;background:#0b1533;color:#42e5f7;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:5px 10px}
+.sh-hot-body{display:flex;flex-direction:column;gap:3px;padding:16px}
+.sh-hot-body strong{font-size:18px;letter-spacing:-.01em;line-height:1.25}
+.sh-hot-body small{color:#5b6b7c;font-size:13px;line-height:1.4}
+.sh-hot-price{font-size:17px;font-weight:800;color:#0e7490;margin-top:5px}
+.sh-hot-price em{font-style:normal;font-size:12px;font-weight:600;color:#5b6b7c}
+.sh-hot-cta{margin-top:9px;font-weight:700;font-size:14px;color:#0b1533}
+.sh-city-card,.sh-listing-card{flex-basis:calc((100% - 42px)/4)}
+.sh-city-card{display:flex;flex-direction:column;background:#fff;border:1px solid #e3e9ee;border-radius:20px;overflow:hidden;text-decoration:none;color:#0b1533;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.sh-city-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(11,21,51,.14);border-color:#bfeef7}
+.sh-city-card img{width:100%;height:118px;object-fit:cover;display:block;background:#eef4f8}
+.sh-city-body{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.sh-city-body strong{font-size:19px;letter-spacing:-.01em}
+.sh-city-body small{color:#5b6b7c;font-size:13px;line-height:1.4}
+.sh-city-price{font-weight:800;color:#0e7490;font-size:15px;margin-top:4px}
+.sh-city-cta{margin-top:8px;font-weight:700;font-size:14px;color:#0b1533}
+.sh-section-link{margin:14px 0 0}
+.sh-section-link a{color:#0e7490;font-weight:700;text-decoration:none}
+.sh-section-link a:hover{text-decoration:underline}
+@media(max-width:900px){.sh-hot-card{flex-basis:calc((100% - 14px)/2)}.sh-city-card,.sh-listing-card{flex-basis:calc((100% - 14px)/2)}}
+@media(max-width:560px){.sh-hot-card{flex-basis:82%}.sh-city-card,.sh-listing-card{flex-basis:72%}.sh-hot-card img{height:120px}.sh-city-card img{height:96px}}
+
+/* My Listings carousel cards (Sam, Dec 16, 2026) */
+.sh-listing-card{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e3e9ee;border-radius:20px;overflow:hidden;text-decoration:none;color:#0b1533}
+.sh-listing-card img{width:100%;height:118px;object-fit:cover;display:block;background:#eef4f8}
+.sh-listing-body{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px}
+.sh-listing-price{font-size:17px;font-weight:800;color:#0e7490}
+.sh-listing-price em{font-style:normal;font-size:12px;font-weight:600;color:#5b6b7c}
+.sh-listing-body strong{font-size:15px;line-height:1.3}
+.sh-listing-body small{color:#5b6b7c;font-size:12.5px;line-height:1.4}
+.sh-listing-credit{color:#5b6b7c;font-size:11.5px;line-height:1.4;margin-top:4px}
+
+/* Button-text contrast fix (Sam screenshot, Dec 16, 2026): the global
+   .fw-home a{color:inherit} rule outranks .sh-cta's white text, leaving
+   dark text on the dark-navy pill — black boxes with invisible labels.
+   Scope every homepage CTA/link colour above that rule. */
+.fw-home .sh-cta{color:#fff}
+.fw-home .sh-cta:hover{color:#fff}
+.fw-home .sh-trust .sh-cta{color:#0b1533}
+.fw-home .sh-trust .sh-cta:hover{color:#0b1533}
+.fw-home .sh-stats a{color:#fff}
+.fw-home .sh-section-link a{color:#0e7490}
+.fw-home .sh-more-grid a{color:#0e7490}
+.fw-home .sh-cities a{color:#0b1533}
+.fw-home .sh-cities a:hover{color:#42e5f7}
+.fw-home .sh-tab,.fw-home .sh-tool,.fw-home .sh-hot-card,.fw-home .sh-city-card,.fw-home .sh-listing-card{color:#0b1533}
+
+/* Moved from cinematic.css (speed Dec 16: 1,363-line sheet dropped from
+   homepage; only these two rules touched the live simplified home). */
+.fw-cinematic { overflow-x: clip; max-width: 100%; }
+.fw-cinematic h2 {
+  font-family: var(--fw-display);
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 16px;
+}
+
+/* ALL homepage carousel cards exact same size (Sam, Dec 18, 2026):
+   Hot selling, Specials, Power of Sale, Cities only (Sam scope) —
+   320x540 desktop, min(320px,82vw)x540 mobile. Photo 200px,
+   body flexes, CTA pinned bottom. Speeds: Hot 3s, Specials 4s,
+   Power 5s, Cities 6s (pause touch/hover). */
+.sh-section .sh-hot-card,.sh-section .sh-city-card{
+  flex:0 0 min(320px,82vw);width:min(320px,82vw);height:540px;box-sizing:border-box}
+.sh-section .sh-hot-card>img,.sh-section .sh-city-card>img{
+  flex:0 0 200px;width:100%;height:200px;object-fit:cover}
+.sh-section .sh-hot-body,.sh-section .sh-city-body{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.sh-section .sh-hot-cta,.sh-section .sh-city-cta{margin-top:auto;padding-top:6px}
+@media(max-width:900px){
+ .sh-section .sh-hot-card,.sh-section .sh-city-card{flex-basis:min(320px,82vw)}
+}
+@media(max-width:560px){
+ .sh-section .sh-hot-card,.sh-section .sh-city-card{flex-basis:min(320px,82vw)}
+ .sh-section .sh-hot-card>img,.sh-section .sh-city-card>img{height:200px}
+}

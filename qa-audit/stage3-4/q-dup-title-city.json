@@ -1,0 +1,66 @@
+[
+  {
+    "ntitle": "joshuacreekmontage",
+    "ncity": "oakville",
+    "n": 2,
+    "devs": "hallett homes | rare developments",
+    "ids": "81505d27-4f9c-40e0-a511-9db50293d485,d8878e51-299a-4c85-9e53-7663a2a55a41",
+    "prices": "$859000 || $926,008"
+  },
+  {
+    "ntitle": "mayfieldvillagerp",
+    "ncity": "brampton",
+    "n": 2,
+    "devs": "royal pine homes",
+    "ids": "ec4f5259-c720-4649-a717-caa59ae664cb,d5ebc965-f967-46e9-b132-2b384a238100",
+    "prices": "$800000 || $750000"
+  },
+  {
+    "ntitle": "miltonvillage",
+    "ncity": "milton",
+    "n": 2,
+    "devs": "great gulf",
+    "ids": "11168deb-fdb2-4dc5-b1ea-fd6c3f21e61e,ba7c650e-f3b0-441d-a6a7-b98293e317f2",
+    "prices": "$974990 || $900000"
+  },
+  {
+    "ntitle": "nomiurbantowns",
+    "ncity": "kitchener",
+    "n": 2,
+    "devs": "fusion homes",
+    "ids": "4a7b55bf-be9e-459a-93d7-c9597779857a,5fafec7c-1570-4fd9-981c-5fece2d56824",
+    "prices": "$500000 || $549,990"
+  },
+  {
+    "ntitle": "orchardsouth",
+    "ncity": "bowmanville",
+    "n": 2,
+    "devs": "treasure hill",
+    "ids": "08fceeaa-da0b-4a13-a812-ad70dbfe09ab,9dded125-a0f7-4ef1-9174-c1eff475b44a",
+    "prices": "$600000 || $769000"
+  },
+  {
+    "ntitle": "tidra",
+    "ncity": "woodstock",
+    "n": 2,
+    "devs": "fusion homes",
+    "ids": "3a7e82e0-7d7c-4984-b09e-4fad9aa53197,5a58aac9-ed4a-4714-b6a3-f7f90a1f2528",
+    "prices": "From $594,990 (incl. HST) || $589,990"
+  },
+  {
+    "ntitle": "whitbymeadows",
+    "ncity": "whitby",
+    "n": 2,
+    "devs": "fieldgate homes | great gulf",
+    "ids": "296fb716-dcce-4a65-a4ba-00ce58116ee5,06d65eba-49c0-4c84-aff2-972290ed01ca",
+    "prices": "$1,200,000 || $839,990"
+  },
+  {
+    "ntitle": "whitehornwoods",
+    "ncity": "mississauga",
+    "n": 2,
+    "devs": "national homes",
+    "ids": "3711d43d-c1d2-4458-9f1f-486275ed9f49,4f6b6c6f-0403-4ee9-b85e-8b99a990e902",
+    "prices": "$900000 || $999,990"
+  }
+]

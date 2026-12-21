@@ -1,0 +1,35 @@
+[
+  {
+    "id": "2f6744a0-edcd-49ba-b835-e79dd35897b3",
+    "title": "South Banks",
+    "city": "Mississauga",
+    "developer": "Deco Homes",
+    "selling_status": "ACTIVE",
+    "price_text": "Coming soon",
+    "beds_text": "Coming soon",
+    "sqft_text": "Coming soon",
+    "created_at": "2026-11-04 16:42:02.755286+00"
+  },
+  {
+    "id": "866a63b5-d9e6-439e-9d18-eba65ca48356",
+    "title": "Heartlake Collection",
+    "city": "Brampton",
+    "developer": "Comcos Living",
+    "selling_status": "ACTIVE",
+    "price_text": "Coming soon",
+    "beds_text": "Coming Soon",
+    "sqft_text": null,
+    "created_at": "2026-11-04 16:42:02.755286+00"
+  },
+  {
+    "id": "e952536d-2758-4184-97d8-9be0e85490f2",
+    "title": "Avenue Towns",
+    "city": "Markham",
+    "developer": "Camcos Living",
+    "selling_status": "ACTIVE",
+    "price_text": "Coming soon",
+    "beds_text": "3",
+    "sqft_text": "2,100 to 2,600",
+    "created_at": "2026-11-04 16:42:02.755286+00"
+  }
+]

@@ -1,0 +1,209 @@
+{
+  "scannedAt": "2026-11-11T18:18:01.319Z",
+  "results": [
+    {
+      "page": "homepage",
+      "url": "/",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": 42,
+          "sampleTargets": [
+            ".py-10.sm\\:py-12:nth-child(2) > .sm\\:grid-cols-2.lg\\:grid-cols-3.grid-cols-1 > article:nth-child(1) > .p-5.sm\\:p-6.flex-1 > .mt-1\\.5",
+            ".py-10.sm\\:py-12:nth-child(2) > .sm\\:grid-cols-2.lg\\:grid-cols-3.grid-cols-1 > article:nth-child(1) > .p-5.sm\\:p-6.flex-1 > .mt-5.pt-5.border-t > .min-w-0 > .mb-1.text-\\[\\#7A837F\\].type-caption",
+            ".py-10.sm\\:py-12:nth-child(2) > .sm\\:grid-cols-2.lg\\:grid-cols-3.grid-cols-1 > article:nth-child(2) > .p-5.sm\\:p-6.flex-1 > .mt-1\\.5"
+          ]
+        },
+        {
+          "id": "heading-order",
+          "impact": "moderate",
+          "description": "Ensure the order of headings is semantically correct",
+          "nodes": 2,
+          "sampleTargets": [
+            ".fade-up-1 > .mb-3:nth-child(2)",
+            ".space-y-4:nth-child(2) > h4"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "sampleTargets": [
+            "a[aria-label=\"Findle Global home\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "directory",
+      "url": "/directory",
+      "violationCount": 2,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": 82,
+          "sampleTargets": [
+            ".hover\\:text-\\[\\#242B29\\][href=\"/\"]",
+            ".hover\\:text-\\[\\#242B29\\][href$=\"directory\"]",
+            ".sm\\:flex-row.group.card-lift:nth-child(1) > .p-6.flex-col.justify-center > .mt-1\\.5"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "sampleTargets": [
+            "a[aria-label=\"Findle Global home\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "detail",
+      "url": "/directory/c21-60586363-57f7-4527-87b7-82217f744ea8",
+      "violationCount": 3,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": 51,
+          "sampleTargets": [
+            ".hover\\:text-\\[\\#242B29\\][href=\"/\"]",
+            ".hover\\:text-\\[\\#242B29\\][href$=\"directory\"]",
+            ".hover\\:text-\\[\\#242B29\\][href=\"/directory?city=brampton\"]"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "sampleTargets": [
+            "a[aria-label=\"Findle Global home\"]"
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "description": "Ensure every form element has a label",
+          "nodes": 4,
+          "sampleTargets": [
+            "input[step=\"10000\"]",
+            "input[min=\"5\"]",
+            "input[min=\"1\"]"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "ask",
+      "url": "/ask",
+      "violationCount": 5,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": 2,
+          "sampleTargets": [
+            ".justify-between.max-w-3xl.mx-auto > div > p",
+            ".text-center"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "sampleTargets": [
+            ".gap-3"
+          ]
+        },
+        {
+          "id": "landmark-no-duplicate-banner",
+          "impact": "moderate",
+          "description": "Ensure the document has at most one banner landmark",
+          "nodes": 1,
+          "sampleTargets": [
+            ".shadow-md"
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "description": "Ensure landmarks are unique",
+          "nodes": 2,
+          "sampleTargets": [
+            ".shadow-md",
+            ".h-\\[72px\\]"
+          ]
+        },
+        {
+          "id": "region",
+          "impact": "moderate",
+          "description": "Ensure all page content is contained by landmarks",
+          "nodes": 3,
+          "sampleTargets": [
+            ".font-medium.px-3\\.5.py-2:nth-child(2)",
+            "input",
+            ".text-center"
+          ]
+        }
+      ]
+    },
+    {
+      "page": "my-move",
+      "url": "/my-move",
+      "violationCount": 4,
+      "violations": [
+        {
+          "id": "color-contrast",
+          "impact": "serious",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": 20,
+          "sampleTargets": [
+            ".py-2\\.5:nth-child(2)",
+            ".py-2\\.5:nth-child(3)",
+            ".py-2\\.5:nth-child(4)"
+          ]
+        },
+        {
+          "id": "label-content-name-mismatch",
+          "impact": "serious",
+          "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+          "nodes": 1,
+          "sampleTargets": [
+            "a[aria-label=\"Findle Global home\"]"
+          ]
+        },
+        {
+          "id": "landmark-no-duplicate-banner",
+          "impact": "moderate",
+          "description": "Ensure the document has at most one banner landmark",
+          "nodes": 1,
+          "sampleTargets": [
+            ".shadow-md"
+          ]
+        },
+        {
+          "id": "landmark-unique",
+          "impact": "moderate",
+          "description": "Ensure landmarks are unique",
+          "nodes": 2,
+          "sampleTargets": [
+            ".shadow-md",
+            ".h-\\[72px\\]"
+          ]
+        }
+      ]
+    }
+  ]
+}

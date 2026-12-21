@@ -44,3 +44,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local state / junk (added 2026-12-21 production snapshot)
+hidden_files/
+__pycache__/
+*.pyc
+.deploy-manifest.json

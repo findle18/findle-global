@@ -1,0 +1,26 @@
+[
+  {
+    "id": "2f6744a0-edcd-49ba-b835-e79dd35897b3",
+    "title": "South Banks",
+    "selling_status": "Coming soon",
+    "price_text": "Coming soon",
+    "beds_text": "Coming soon",
+    "sqft_text": "Coming soon"
+  },
+  {
+    "id": "866a63b5-d9e6-439e-9d18-eba65ca48356",
+    "title": "Heartlake Collection",
+    "selling_status": "Coming soon",
+    "price_text": "Coming soon",
+    "beds_text": "Coming Soon",
+    "sqft_text": null
+  },
+  {
+    "id": "e952536d-2758-4184-97d8-9be0e85490f2",
+    "title": "Avenue Towns",
+    "selling_status": "Coming soon",
+    "price_text": "Coming soon",
+    "beds_text": "3",
+    "sqft_text": "2,100 to 2,600"
+  }
+]

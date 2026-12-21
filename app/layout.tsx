@@ -1,23 +1,69 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Link from 'next/link';
-// 1. Imported the official Next.js Google Analytics component
-import { GoogleAnalytics } from '@next/third-parties/google';
+import { getListingCount } from "../lib/counts";
+import LazySiteTracker from "./components/LazySiteTracker";
+import CookieBanner from "./components/CookieBanner";
+import ConsentAnalytics from "./components/ConsentAnalytics";
+import ConversionTracker from "./components/ConversionTracker";
+import PwaInstall from "./components/PwaInstall";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// Fonts: Google Fonts CSS link in <head> below (Dec 21, 2026:
+// next/font/google breaks Turbopack build; webpack build OOMs on Vercel).
+// CSS variables defined in globals.css :root. Batch 3: Inter 800
+// dropped — Geist (max 700) wins font matching for font-sans and
+// Inter is fallback-only, so the 800 face was never selected.
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Root metadata is live: the project count comes from getListingCount()
+// (lib/counts.ts — the one canonical count query) so OG/Twitter
+// descriptions can never go stale the way a hardcoded total did.
+// When the count query fails, the count phrase is omitted entirely —
+// never a hardcoded fallback number.
+export async function generateMetadata(): Promise<Metadata> {
+  const count = await getListingCount();
+  const countText = count !== null ? `${count}+ ` : '';
+  const description = `Findle Global, Canada's pre-construction marketplace — real prices, deposits and closing dates across ${countText}new-build projects. Plain questions. Straight answers.`;
+  return {
+    metadataBase: new URL("https://www.findle.global"),
+    title: "Pre-Construction Condos, Towns & Homes in Canada | Findle",
+    description,
+    // SEO Phase 1a (2026-11-07): meta keywords removed — search engines
+    // ignore them and the audit requires removal.
+    openGraph: {
+      type: "website",
+      siteName: "Findle Global",
+      description,
+      images: [{ url: "/og-share.jpg", width: 1200, height: 630, alt: "Findle — Ask about any pre-con project in Canada" }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      description,
+      images: ["/og-share.jpg"],
+    },
+    // Batch 1: no explicit robots here — indexable is the default, and
+    // an explicit index,follow merged into 404 responses as a second,
+    // contradictory robots tag beside Next's injected noindex.
+    manifest: '/manifest.webmanifest',
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: 'Findle',
+    },
+    icons: {
+      apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    },
+  };
+}
 
-export const metadata: Metadata = {
-  title: "Findle Global",
-  description: "Discover the future of real estate with Findle. Access exclusive preconstruction listings, expert market insights, and advanced tools designed for smarter property investment.",
+// 2026-11-27 (TV forced-dark fix): Sam's office TV browser force-darkened
+// the white homepage to navy. This app has no dark mode — declare light-only
+// so browsers that auto-darken pages leave the site white. Root layout, so
+// it covers every route, including the navy-by-design /sign-in and /my
+// shells (their navy is intentional styling, not browser darkening).
+// NOTE: Next's ColorSchemeEnum spells it "only light" (the spec value),
+// not "light only".
+export const viewport: Viewport = {
+  themeColor: '#FFFFFF',
+  colorScheme: 'only light',
 };
 
 export default function RootLayout({
@@ -28,12 +74,33 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
-      <body className="min-h-full flex flex-col">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Geist:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600&family=Inter:wght@400;600&family=Source+Code+Pro:wght@400;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet" />
+      </head>
+      <body className="min-h-full flex flex-col bg-white text-[#101828]">
+        {/* Chrome structure (fixed 2026-11-12): this root layout is the
+            bare document shell ONLY. The SiteNavbar + ChatWidget live in
+            app/components/SiteChrome.tsx, rendered by each segment layout
+            (app/<segment>/layout.tsx) and by not-found.tsx. The homepage
+            has no segment layout: it is the Demo 2 redesign with its own
+            header/footer and no ChatWidget (brief §2). The previous design
+            gated the chrome here through a client usePathname() check
+            (RootChrome); the gate failed in runtime ISR regeneration and
+            the homepage was served with BOTH headers — see SiteChrome.tsx. */}
+        {/* PR1: pre-paint consent check — returning visitors never
+            see the server-rendered banner (CSS hides it). */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var m=document.cookie.match(/(?:^|;\\s*)findle-cookie-consent=(granted|declined)/);if(m)document.documentElement.dataset.consent=m[1];}catch(e){}" }} />
         {children}
-        {/* 2. Injected the tracking component safely using your environment variable */}
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID || ''} />
+        <CookieBanner />
+        <PwaInstall />
+        <LazySiteTracker />
+        <ConsentAnalytics />
+        <ConversionTracker />
+        {/* PR1: GA4 only after Accept — see ConsentAnalytics. */}
       </body>
     </html>
   );

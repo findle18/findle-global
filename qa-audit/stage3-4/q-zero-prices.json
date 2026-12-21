@@ -1,0 +1,26 @@
+[
+  {
+    "id": "3168d383-6e77-43fe-b891-514ca2beb484",
+    "title": "BRANTHAVEN CLASIC DR",
+    "city": "Brampton",
+    "developer": "Branthaven Homes",
+    "selling_status": "ACTIVE",
+    "price_text": "$0",
+    "beds_text": "See documents",
+    "sqft_text": "See Documents",
+    "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGqUMkvCLMmSkUrY4odQHMESxlrR4wbGy1elP6LlbZ9g&s=10",
+    "created_at": "2026-11-04 16:42:05.754333+00"
+  },
+  {
+    "id": "4fd4fa3d-393e-4b1b-b808-bf517c7b2b28",
+    "title": "EMPIRE AVALON 42\u2032",
+    "city": "Caledonia",
+    "developer": "Empire Communities",
+    "selling_status": "ACTIVE",
+    "price_text": "$0",
+    "beds_text": "See documents",
+    "sqft_text": "See Documents",
+    "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTI_Qrn6Swhib5jKhdKHQeOOWdmH5cH4yGoBv3g9Ybx5Q&s=10",
+    "created_at": "2026-11-04 16:42:05.754333+00"
+  }
+]

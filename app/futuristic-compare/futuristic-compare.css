@@ -1,0 +1,1026 @@
+/* Futuristic White — Compare page (/compare).
+   Scoped under .fw-cmp. Nav/footer/glass/button rules are duplicated
+   from the project-detail page (app/futuristic-project-detail/
+   futuristic-project-detail.css) with a cmp- prefix — the detail
+   stylesheet is NOT imported here, because its variables live on
+   .fw-cmp. Nothing in this file touches other pages. Shared components
+   used on this page (HelpMeChoose, ShareAnswers, VipModal) are NOT
+   edited — they are restyled here via descendant selectors only,
+   inside .fw-cmp. HelpMeChoose is also used by the admin
+   help-me-choose page, so its source file must stay untouched. */
+
+.fw-cmp {
+  --cmp-bg: #f6f8f9;
+  --cmp-paper: #ffffff;
+  --cmp-ink: #0b1533;
+  --cmp-ink-2: #39425a;
+  --cmp-ink-3: #6a7287;
+  --cmp-soft: #a3aabb;
+  --cmp-line: rgba(11, 21, 51, 0.08);
+  --cmp-line-2: rgba(11, 21, 51, 0.14);
+  --cmp-cyan: #42e5f7;
+  --cmp-teal: #0a8ea3;
+  --cmp-cyan-soft: rgba(66, 229, 247, 0.16);
+  --cmp-glass-edge: rgba(255, 255, 255, 0.92);
+  --cmp-shadow: 0 1px 1px rgba(11, 21, 51, 0.04), 0 8px 24px -8px rgba(11, 21, 51, 0.1),
+    0 30px 60px -30px rgba(11, 21, 51, 0.2);
+  --cmp-sans: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --cmp-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --cmp-mono: var(--font-source-code-pro), ui-monospace, Menlo, monospace;
+  --cmp-tech: var(--font-space-grotesk), "Inter Tight", sans-serif;
+
+  position: relative;
+  background: var(--cmp-bg);
+  color: var(--cmp-ink);
+  font-family: var(--cmp-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/* Film grain, ~7% opacity, fixed, never moves. */
+.fw-cmp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.fw-cmp a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fw-cmp :focus-visible {
+  outline: 2px solid var(--cmp-teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.fw-cmp h1,
+.fw-cmp h2,
+.fw-cmp h3 {
+  font-family: var(--cmp-display);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.fw-cmp h1 {
+  font-size: clamp(42px, 5.2vw, 72px);
+}
+
+.fw-cmp h2 {
+  font-size: clamp(32px, 3.5vw, 48px);
+}
+
+.fw-cmp h3 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.fw-cmp p {
+  margin: 0;
+}
+
+.cmp-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.cmp-mono {
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink-3);
+}
+
+.cmp-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cmp-cyan);
+  vertical-align: middle;
+  margin-right: 8px;
+  box-shadow: 0 0 0 4px var(--cmp-cyan-soft), 0 0 10px var(--cmp-cyan);
+}
+
+.cmp-glass {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.44));
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--cmp-glass-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(11, 21, 51, 0.04),
+    var(--cmp-shadow);
+  border-radius: 22px;
+}
+
+.cmp-grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(var(--cmp-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--cmp-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 80%);
+  opacity: 0.7;
+}
+
+/* ---------- buttons ---------- */
+.cmp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 11px 18px;
+  transition: transform 0.2s;
+  cursor: pointer;
+  border: 0;
+  font-family: var(--cmp-sans);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.cmp-btn-dark {
+  background: linear-gradient(180deg, #1e2a4d, #0b1533);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 10px 24px -10px rgba(11, 21, 51, 0.6);
+}
+
+.fw-cmp a.cmp-btn-dark {
+  color: #fff;
+}
+
+.cmp-btn-dark:hover {
+  transform: translateY(-1px);
+}
+
+.cmp-btn-cyan {
+  background: linear-gradient(180deg, #7ceffb, var(--cmp-cyan));
+  color: var(--cmp-ink);
+  box-shadow: 0 0 18px rgba(66, 229, 247, 0.55);
+}
+
+.fw-cmp a.cmp-btn-cyan {
+  color: var(--cmp-ink);
+}
+
+.cmp-btn-cyan:hover {
+  transform: translateY(-1px);
+}
+
+.cmp-btn-ghost {
+  color: var(--cmp-ink-2);
+  background: none;
+}
+
+.fw-cmp a.cmp-btn-ghost {
+  color: var(--cmp-ink-2);
+}
+
+.cmp-btn-ghost:hover {
+  color: var(--cmp-ink);
+}
+
+.cmp-arr {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--cmp-cyan);
+  color: var(--cmp-ink);
+  font-size: 12px;
+  box-shadow: 0 0 14px rgba(66, 229, 247, 0.7);
+}
+
+.cmp-text-link {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cmp-ink);
+}
+
+.cmp-text-link:hover {
+  text-decoration: underline;
+}
+
+.cmp-text-link-teal {
+  color: var(--cmp-teal);
+}
+
+/* ---------- nav (same as listing page: solid page-coloured bar, pill, real logo) ---------- */
+.cmp-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  padding-top: 16px;
+  background: #f6f8f9;
+}
+
+.cmp-nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 10px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.cmp-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.cmp-logo-full {
+  width: 56px;
+  height: 56px;
+  display: block;
+  mix-blend-mode: multiply; /* the logo file has a white background */
+}
+
+.cmp-links {
+  display: flex;
+  gap: 30px;
+  font-size: 14px;
+  color: var(--cmp-ink-2);
+}
+
+.cmp-links a:hover {
+  color: var(--cmp-ink);
+}
+
+.cmp-nav-cta {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.cmp-menu-btn {
+  display: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: inset 0 0 0 1px var(--cmp-line-2);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  color: var(--cmp-ink);
+}
+
+.cmp-menu-sheet {
+  display: none;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.cmp-menu-sheet[data-open="true"] {
+  display: grid;
+  gap: 2px;
+}
+
+.cmp-menu-sheet a {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  color: var(--cmp-ink-2);
+}
+
+.cmp-menu-sheet a:hover {
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--cmp-ink);
+}
+
+/* ---------- breadcrumb ---------- */
+.cmp-crumb-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 128px;
+  margin-bottom: 8px;
+}
+
+.cmp-crumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmp-crumb a:hover {
+  color: var(--cmp-ink);
+}
+
+.cmp-crumb [aria-current="page"] {
+  color: var(--cmp-ink);
+}
+
+/* ---------- footer ---------- */
+.cmp-footer {
+  padding: 60px 0 40px;
+  font-size: 13.5px;
+  color: var(--cmp-ink-3);
+  margin-top: 80px;
+}
+
+.cmp-foot {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 30px;
+  border-top: 1px solid var(--cmp-line);
+  padding-top: 40px;
+}
+
+.cmp-foot h4 {
+  font-family: var(--cmp-mono);
+  font-weight: 400;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink);
+  margin-bottom: 14px;
+}
+
+.cmp-foot ul {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+
+.cmp-foot a:hover {
+  color: var(--cmp-ink);
+}
+
+.cmp-disclaimer {
+  margin-top: 40px;
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+.cmp-disclaimer + .cmp-disclaimer {
+  margin-top: 12px;
+}
+
+.cmp-wordmark {
+  font-family: var(--cmp-display);
+  font-size: clamp(70px, 15vw, 220px);
+  letter-spacing: -0.06em;
+  line-height: 0.8;
+  margin-top: 50px;
+  background: linear-gradient(180deg, rgba(11, 21, 51, 0.12), rgba(11, 21, 51, 0) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  user-select: none;
+}
+
+.cmp-foot-base {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Footer social links (Dec 1, 2026): under 768px the bottom bar stacks
+   vertically and centres, icons first, then copyright, then tagline. */
+@media (max-width: 767px) {
+  .cmp-foot-base {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .cmp-foot-base .fw-footer-social {
+    order: -1;
+  }
+}
+
+/* ---------- shared-component overrides (containers only, inside .fw-cmp) ---------- */
+/* Section eyebrow used by ExploreSection (DetailClient). */
+.fw-cmp .fw-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink-3);
+  margin-bottom: 12px;
+}
+
+.fw-cmp .fw-eyebrow::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cmp-cyan);
+  box-shadow: 0 0 0 4px var(--cmp-cyan-soft), 0 0 10px var(--cmp-cyan);
+  flex-shrink: 0;
+}
+
+/* Legacy type classes used by the shared islands. */
+.fw-cmp .type-h1,
+.fw-cmp .type-h2,
+.fw-cmp .type-h3,
+.fw-cmp .type-display {
+  font-family: var(--cmp-display);
+  color: var(--cmp-ink);
+}
+
+.fw-cmp .type-h2 {
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-size: clamp(32px, 3.5vw, 48px);
+}
+
+.fw-cmp .type-h3 {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: 19px;
+}
+
+.fw-cmp .type-price {
+  font-family: var(--cmp-tech);
+  color: var(--cmp-ink);
+}
+
+.fw-cmp .type-caption {
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink-3);
+}
+
+/* Palette remap: old detail greys -> FW ink scale. */
+.fw-cmp .text-\[\#101828\] { color: var(--cmp-ink); }
+.fw-cmp .text-\[\#475467\] { color: var(--cmp-ink-2); }
+.fw-cmp .text-\[\#667085\] { color: var(--cmp-ink-3); }
+.fw-cmp .text-\[\#0E7490\] { color: var(--cmp-teal); }
+.fw-cmp .text-\[\#060D36\] { color: var(--cmp-ink); }
+.fw-cmp .border-\[\#E5E7EB\] { border-color: var(--cmp-line); }
+.fw-cmp .bg-white,
+.fw-cmp .bg-\[\#FFFFFF\] { background-color: var(--cmp-paper); }
+
+/* Radius + shadow: FW 22px cards, soft FW shadow. */
+.fw-cmp .rounded-3xl { border-radius: 22px; }
+.fw-cmp .rounded-2xl { border-radius: 18px; }
+.fw-cmp .rounded-xl { border-radius: 14px; }
+.fw-cmp .card-lift,
+.fw-cmp .shadow-sm {
+  box-shadow: var(--cmp-shadow);
+}
+.fw-cmp .shadow-md {
+  box-shadow: 0 1px 2px rgba(11, 21, 51, 0.06), 0 12px 28px -12px rgba(11, 21, 51, 0.22);
+}
+
+/* Primary cyan actions: FW gradient pill (was flat #42E5F7). */
+.fw-cmp .bg-\[\#42E5F7\] {
+  background: linear-gradient(180deg, #7ceffb, var(--cmp-cyan));
+  color: var(--cmp-ink);
+}
+.fw-cmp .hover\:bg-\[\#42E5F7\]\/10:hover { background-color: var(--cmp-cyan-soft); }
+.fw-cmp .hover\:border-\[\#42E5F7\]:hover { border-color: var(--cmp-cyan); }
+.fw-cmp .border-\[\#42E5F7\] { border-color: var(--cmp-cyan); }
+.fw-cmp .focus\:border-\[\#42E5F7\]:focus { border-color: var(--cmp-teal); }
+.fw-cmp .accent-\[\#42E5F7\] { accent-color: var(--cmp-teal); }
+
+/* Deposit table (shared DepositStructure, styled in scope). */
+.fw-cmp table thead tr {
+  color: var(--cmp-ink-3);
+  border-color: var(--cmp-line);
+}
+.fw-cmp table tbody tr {
+  border-color: var(--cmp-line);
+}
+.fw-cmp table tbody td {
+  color: var(--cmp-ink-2);
+}
+.fw-cmp table tbody td.font-semibold {
+  color: var(--cmp-ink);
+}
+
+/* Forms / calculators: teal focus + range accent. */
+.fw-cmp input[type="range"] {
+  accent-color: var(--cmp-teal);
+}
+.fw-cmp input[type="checkbox"] {
+  accent-color: var(--cmp-teal);
+}
+.fw-cmp input:focus,
+.fw-cmp textarea:focus {
+  border-color: var(--cmp-teal);
+}
+
+/* Links inside shared islands: teal on hover. */
+.fw-cmp a.hover\:text-\[\#0E7490\]:hover {
+  color: var(--cmp-teal);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) {
+  .cmp-links {
+    display: none;
+  }
+
+  .cmp-menu-btn {
+    display: inline-flex;
+  }
+
+  .cmp-foot {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .cmp-wrap {
+    padding: 0 20px;
+  }
+
+  .cmp-crumb-row {
+    padding-top: 104px;
+    flex-wrap: wrap;
+  }
+
+  .cmp-nav-in {
+    padding: 8px 8px 8px 14px;
+  }
+
+  .cmp-logo-full {
+    width: 44px;
+    height: 44px;
+  }
+
+  .cmp-footer {
+    margin-top: 64px;
+  }
+
+  .cmp-foot {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fw-cmp *,
+  .fw-cmp *::before,
+  .fw-cmp *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- compare page ---------- */
+.cmp-main {
+  padding-top: 8px;
+}
+
+.cmp-eyebrow {
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-teal);
+  margin-bottom: 12px;
+}
+
+.cmp-lede {
+  font-size: 15px;
+  color: var(--cmp-ink-2);
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+
+.cmp-add-line {
+  font-size: 14px;
+  color: var(--cmp-ink-2);
+  margin-bottom: 24px;
+}
+
+.cmp-add-line a {
+  color: var(--cmp-teal);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Notice + problem callouts (shared-link notice, compare notice, resolver problems). */
+.cmp-notice {
+  background: var(--cmp-cyan-soft);
+  border: 1px solid rgba(66, 229, 247, 0.5);
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.cmp-notice p {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cmp-ink);
+}
+
+.cmp-notice .cmp-notice-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--cmp-ink-2);
+  margin-top: 8px;
+  line-height: 1.6;
+}
+
+.cmp-dismiss {
+  font-weight: 700;
+  color: var(--cmp-teal);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+  font-size: inherit;
+}
+
+.cmp-problem {
+  background: var(--cmp-paper);
+  border: 1px solid var(--cmp-line-2);
+  border-radius: 18px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+  box-shadow: var(--cmp-shadow);
+}
+
+.cmp-problem p {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cmp-ink);
+  margin-bottom: 4px;
+}
+
+.cmp-problem li {
+  font-size: 13px;
+  color: var(--cmp-ink-2);
+}
+
+/* ---------- comparison table (desktop) ---------- */
+.cmp-table-card {
+  background: var(--cmp-paper);
+  border: 1px solid var(--cmp-line);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--cmp-shadow);
+}
+
+.cmp-table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.cmp-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+
+.cmp-table thead th {
+  padding: 16px 12px 12px;
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid var(--cmp-line);
+}
+
+.cmp-table tbody td {
+  padding: 16px;
+  vertical-align: top;
+  border-top: 1px solid var(--cmp-line);
+}
+
+.cmp-table tbody td + td {
+  border-left: 1px solid var(--cmp-line);
+}
+
+.cmp-table tbody tr:nth-child(even) td {
+  background: rgba(11, 21, 51, 0.025);
+}
+
+.cmp-row-label {
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink-3);
+  width: 140px;
+  white-space: nowrap;
+}
+
+.cmp-pcard {
+  display: block;
+  background: var(--cmp-bg);
+  border: 1px solid var(--cmp-line);
+  border-radius: 18px;
+  overflow: hidden;
+  text-align: left;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.cmp-pcard:hover {
+  box-shadow: var(--cmp-shadow);
+  transform: translateY(-2px);
+}
+
+.cmp-pcard-img {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--cmp-bg);
+}
+
+.cmp-pcard-img img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.cmp-pcard:hover .cmp-pcard-img img {
+  transform: scale(1.05);
+}
+
+.cmp-pcard-body {
+  padding: 16px;
+}
+
+.cmp-pcard-dev {
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink-3);
+  margin-bottom: 6px;
+}
+
+.cmp-pcard-title {
+  font-family: var(--cmp-display);
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--cmp-ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cmp-pcard-city {
+  font-size: 13px;
+  color: var(--cmp-ink-3);
+  margin-top: 4px;
+}
+
+.cmp-cell-price {
+  font-family: var(--cmp-tech);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+  color: var(--cmp-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.cmp-cell-price .cmp-per {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--cmp-ink-3);
+}
+
+.cmp-cell-muted {
+  display: block;
+  font-size: 12px;
+  color: var(--cmp-ink-3);
+  margin-top: 4px;
+}
+
+.cmp-cell-text {
+  font-size: 14px;
+  color: var(--cmp-ink-2);
+}
+
+.cmp-line-item {
+  font-size: 13px;
+  color: var(--cmp-ink-2);
+  line-height: 1.6;
+}
+
+.cmp-line-empty {
+  font-size: 13px;
+  font-style: italic;
+  color: var(--cmp-ink-3);
+}
+
+.cmp-line-total {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cmp-ink);
+}
+
+.cmp-line-run {
+  display: block;
+  font-size: 12px;
+  color: var(--cmp-ink-3);
+}
+
+.cmp-warn {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8c6d1f;
+}
+
+.cmp-status {
+  display: inline-flex;
+  border-radius: 999px;
+  background: var(--cmp-cyan-soft);
+  border: 1px solid rgba(66, 229, 247, 0.45);
+  color: var(--cmp-ink);
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.cmp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmp-footnote {
+  font-size: 12px;
+  color: var(--cmp-ink-3);
+  margin-top: 24px;
+  line-height: 1.6;
+}
+
+.cmp-footnote + .cmp-footnote {
+  margin-top: 8px;
+}
+
+/* ---------- mobile stacked comparison ---------- */
+.cmp-mobile-card {
+  background: var(--cmp-paper);
+  border: 1px solid var(--cmp-line);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--cmp-shadow);
+}
+
+.cmp-mobile-label {
+  font-family: var(--cmp-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cmp-ink-3);
+  margin-bottom: 12px;
+}
+
+.cmp-mobile-entry {
+  border-top: 1px solid var(--cmp-line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+
+.cmp-mobile-entry:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.cmp-mobile-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cmp-ink);
+  margin-bottom: 4px;
+}
+
+.cmp-mobile-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmp-mobile-action-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cmp-mobile-action-row > * {
+  flex: 1;
+}
+
+/* ---------- empty / error states ---------- */
+.cmp-empty {
+  background: var(--cmp-paper);
+  border: 1px dashed var(--cmp-line-2);
+  border-radius: 22px;
+  padding: 64px 24px;
+  text-align: center;
+  box-shadow: var(--cmp-shadow);
+}
+
+.cmp-error {
+  background: var(--cmp-paper);
+  border: 1px solid var(--cmp-line-2);
+  border-radius: 22px;
+  padding: 64px 24px;
+  text-align: center;
+  box-shadow: var(--cmp-shadow);
+}
+
+.cmp-empty h2,
+.cmp-error h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.cmp-empty p,
+.cmp-error p {
+  font-size: 14px;
+  color: var(--cmp-ink-2);
+  margin-bottom: 24px;
+}
+
+.cmp-spinner-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 80px 0;
+}
+
+.cmp-spinner {
+  height: 32px;
+  width: 32px;
+  animation: cmp-spin 1s linear infinite;
+  border-radius: 50%;
+  border: 2px solid var(--cmp-cyan-soft);
+  border-top-color: var(--cmp-cyan);
+}
+
+@keyframes cmp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- legacy dark components on this page (NOT edited) ----------
+   HelpMeChoose, ShareAnswers and VipModal still carry their old dark
+   utility classes. These descendant remaps bring them onto the FW
+   palette without touching their files. HelpMeChoose is also used by
+   the admin help-me-choose page, so its source must stay untouched.
+   Buttons keep their dark-navy pill (bg #151C67 + text-white), which
+   already reads as the FW dark button. */
+.fw-cmp .text-\[\#FFFFFF\] { color: var(--cmp-ink); }
+.fw-cmp .text-\[\#D9D9D9\] { color: var(--cmp-ink-2); }
+.fw-cmp .text-\[\#9A9CA8\] { color: var(--cmp-ink-3); }
+.fw-cmp .text-\[\#42E5F7\] { color: var(--cmp-teal); }
+.fw-cmp .text-\[\#F2C14E\] { color: #8c6d1f; }
+.fw-cmp .bg-\[\#0E144E\] { background-color: var(--cmp-paper); }
+.fw-cmp .bg-\[\#060D36\] { background-color: var(--cmp-paper); }
+.fw-cmp .bg-\[\#141B52\] { background-color: var(--cmp-cyan-soft); }
+.fw-cmp .bg-\[\#0E144E\]\/60 { background-color: rgba(11, 21, 51, 0.03); }
+.fw-cmp .border-\[\#263C6D\] { border-color: var(--cmp-line); }
+.fw-cmp .border-\[\#466BA4\] { border-color: var(--cmp-line-2); }
+.fw-cmp .border-\[\#42E5F7\]\/50 { border-color: rgba(66, 229, 247, 0.5); }
+.fw-cmp .border-\[\#F2C14E\]\/60 { border-color: rgba(199, 154, 59, 0.6); }
+.fw-cmp .placeholder\:text-\[\#9A9CA8\]::placeholder { color: var(--cmp-ink-3); }
+
+/* Help-me-choose headings sit inside the page, not at page level. */
+.fw-cmp [data-testid="help-me-choose"] .type-h2 { font-size: 22px; }
+.fw-cmp [data-testid="help-me-choose"] .type-h3 { font-size: 15px; }
+.fw-cmp [data-testid="share-answers"] .type-h3 { font-size: 16px; }

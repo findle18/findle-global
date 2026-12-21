@@ -1,0 +1,324 @@
+/* Three doors homepage (Sam, Dec 14, 2026) — compact transparent
+   glass panel over the cinematic hero (must not cover the video),
+   Futuristic White door cards below. */
+.fw-cinematic .td-panel {
+  max-width: 760px;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  border-radius: 24px;
+  padding: 12px;
+  text-shadow: none;
+}
+.fw-cinematic .td-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  background: rgba(4, 20, 45, 0.55);
+  border-radius: 999px;
+  padding: 5px;
+  margin-bottom: 10px;
+}
+.fw-cinematic .td-tab {
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 11px 4px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fw-cinematic .td-tab small {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.75;
+  margin-top: 2px;
+}
+.fw-cinematic .td-tab-active {
+  background: #fff;
+  color: #0b1533;
+}
+.fw-cinematic .td-subtabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.fw-cinematic .td-sub {
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  padding: 11px 6px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.fw-cinematic .td-sub-active {
+  background: #42e5f7;
+  border-color: #42e5f7;
+  color: #06233a;
+}
+.fw-cinematic .td-search {
+  display: flex;
+  flex-wrap: wrap;
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px;
+  gap: 6px;
+}
+.fw-cinematic .td-search input {
+  flex: 1 1 180px;
+  border: 0;
+  outline: 0;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 16px;
+  min-width: 0;
+  background: transparent;
+  color: #0b1533;
+}
+.fw-cinematic .td-search > button {
+  border: 0;
+  background: #0a8ea3;
+  color: #fff;
+  border-radius: 999px;
+  padding: 14px 22px;
+  font: inherit;
+  font-weight: 800;
+  font-size: 15px;
+  cursor: pointer;
+}
+.fw-cinematic .td-hint {
+  flex-basis: 100%;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #dff8fb;
+  margin: 8px 8px 2px;
+  text-shadow: 0 1px 10px rgba(6, 13, 54, 0.6);
+}
+.fw-cinematic .td-panel .gf-hero-panel {
+  margin-top: 0;
+}
+
+/* Door cards */
+.fw-cinematic .td-doors {
+  background: #f6f8f9;
+  padding: 44px 0 8px;
+}
+.fw-cinematic .td-doors-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.fw-cinematic .td-door {
+  background: #fff;
+  border-radius: 28px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(11, 21, 51, 0.1);
+  display: flex;
+  flex-direction: column;
+  color: #0b1533;
+}
+.fw-cinematic .td-tag {
+  align-self: flex-start;
+  background: #e8fbfe;
+  color: #08788a;
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.fw-cinematic .td-door h2 {
+  font-size: 34px;
+  margin: 16px 0 12px;
+  letter-spacing: -0.03em;
+}
+.fw-cinematic .td-door p {
+  color: #526078;
+  line-height: 1.55;
+  font-size: 15.5px;
+}
+.fw-cinematic .td-choice {
+  border: 1px solid #dce7ec;
+  border-radius: 16px;
+  padding: 13px 14px;
+  font-weight: 800;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #0b1533;
+  text-decoration: none;
+  margin-bottom: 9px;
+}
+.fw-cinematic .td-choice:hover {
+  border-color: #42e5f7;
+}
+.fw-cinematic .td-choice small {
+  display: block;
+  color: #6a778d;
+  font-weight: 600;
+  margin-top: 3px;
+}
+.fw-cinematic .td-choice b {
+  color: #0a8ea3;
+  white-space: nowrap;
+}
+.fw-cinematic .td-big {
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+}
+.fw-cinematic .td-big span {
+  color: #0a8ea3;
+}
+.fw-cinematic .td-chips {
+  padding: 0;
+  margin: 4px 0 14px;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fw-cinematic .td-chips li {
+  background: #f1f5f7;
+  border-radius: 999px;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.fw-cinematic .td-cta {
+  margin-top: auto;
+  text-align: center;
+  background: #0b1533;
+  color: #fff;
+  text-decoration: none;
+  padding: 15px 20px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.fw-cinematic .td-cta-rent {
+  background: #0a8ea3;
+}
+.fw-cinematic .td-cta-finance {
+  background: #123a6d;
+}
+.fw-cinematic .td-strip {
+  text-align: center;
+  color: #526078;
+  padding: 26px 24px 34px;
+  margin: 0;
+  font-size: 16px;
+}
+.fw-cinematic .td-strip strong {
+  color: #0b1533;
+}
+.fw-cinematic .td-strip a {
+  color: #0a8ea3;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .fw-cinematic .td-doors-grid {
+    grid-template-columns: 1fr;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 700px) {
+  .fw-cinematic .td-panel {
+    padding: 10px;
+    border-radius: 20px;
+  }
+  .fw-cinematic .td-tab {
+    font-size: 14px;
+    padding: 10px 2px;
+  }
+  .fw-cinematic .td-tab small {
+    font-size: 10px;
+  }
+  .fw-cinematic .td-sub {
+    font-size: 13px;
+    padding: 10px 4px;
+  }
+  .fw-cinematic .td-search input {
+    padding: 0 10px;
+    font-size: 15px;
+  }
+  .fw-cinematic .td-search > button {
+    padding: 13px 16px;
+  }
+  .fw-cinematic .td-door {
+    padding: 24px;
+    border-radius: 24px;
+  }
+  .fw-cinematic .td-door h2 {
+    font-size: 30px;
+  }
+  .fw-cinematic .td-big {
+    font-size: 34px;
+  }
+}
+
+/* Hero heading sizes mirror GuidedIntake (H1 lives outside .gf-hero) */
+.fw-cinematic .td-hero .gf-hero-title {
+  margin: 0 0 14px;
+  font-size: clamp(40px, 7vw, 76px);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: #fff;
+  text-wrap: balance;
+}
+.fw-cinematic .td-hero .gf-hero-title em { font-style: normal; color: #42e5f7; }
+@media (max-width: 700px) {
+  .fw-cinematic .cin-hero-copy { padding-top: 226px; /* HST banner + floating header overlay on phone */ }
+  .fw-cinematic .td-hero .gf-hero-title { font-size: clamp(34px, 9.5vw, 40px); line-height: 1.06; margin-bottom: 8px; }
+  .fw-cinematic .td-hero .gf-hero-eyebrow { margin-bottom: 8px; }
+  .fw-cinematic .td-hero .gf-hero-supporting { font-size: 16px; margin-bottom: 16px; }
+}
+
+/* Alignment pass */
+.fw-cinematic .td-tab,.fw-cinematic .td-sub{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:54px;line-height:1.2;text-align:center}
+.fw-cinematic .td-choice{align-items:center}.fw-cinematic .td-choice>span{min-width:0;overflow-wrap:break-word}
+.fw-cinematic .td-door h2,.fw-cinematic .td-big{text-wrap:balance}
+@media(max-width:640px){.fw-cinematic .td-tab{font-size:15px;padding:10px 2px}.fw-cinematic .td-tab small{font-size:10px}.fw-cinematic .td-sub{font-size:13px;padding:10px 4px}.fw-cinematic .td-search>button{flex:1 1 100%}}
+
+@media(max-width:640px){.fw-cinematic .td-sub{white-space:nowrap;font-size:12.5px}.fw-cinematic .td-tab small{white-space:nowrap}}
+
+/* Search polish matching pre-con guided search */
+.fw-cinematic .td-search{position:relative;align-items:center;min-height:58px;padding:5px 5px 5px 18px;box-shadow:0 16px 38px rgba(3,7,30,.28)}
+.fw-cinematic .td-search:focus-within{box-shadow:0 0 0 4px rgba(66,229,247,.5),0 16px 38px rgba(3,7,30,.28)}
+.fw-cinematic .td-search-icon{display:grid;place-items:center;color:#0a8ea3;flex:none}
+.fw-cinematic .td-clear{flex:none;width:30px;height:30px;border:0;border-radius:50%;background:#e1ebf0;color:#40536b;display:grid;place-items:center;cursor:pointer;padding:0}
+.fw-cinematic .td-search>button[type=submit]{background:#42e5f7;color:#06233a;min-height:48px}
+.fw-cinematic .td-suggest{position:absolute;top:calc(100% + 10px);left:0;right:0;background:#fff;border-radius:20px;padding:8px;box-shadow:0 24px 60px rgba(11,21,51,.3);z-index:30;text-align:left}
+.fw-cinematic .td-suggest-head{font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:#7a8aa0;padding:10px 14px 6px}
+.fw-cinematic .td-suggest a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;color:#0b1533;text-decoration:none}
+.fw-cinematic .td-suggest a:hover{background:#eaf9fc}
+.fw-cinematic .td-suggest-pin{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:50%;background:#eaf9fc;color:#0a8ea3}
+.fw-cinematic .td-suggest-text{flex:1;min-width:0}.fw-cinematic .td-suggest-text b,.fw-cinematic .td-suggest-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fw-cinematic .td-suggest-text small{color:#63758d;margin-top:2px}
+.fw-cinematic .td-quick{flex-basis:100%;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:8px 4px 2px}
+.fw-cinematic .td-quick button{flex:none;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+@media(max-width:640px){.fw-cinematic .td-search{border-radius:24px;padding-left:14px}.fw-cinematic .td-search>button[type=submit]{flex:1 1 100%}}
+
+/* Home search fill (Sam screenshot Dec 15): no empty white space,
+   readable hint/chips inside the white card, compact filters */
+.fw-cinematic .td-search{border-radius:24px;padding:14px;align-content:start}
+.fw-cinematic .td-search input{min-height:48px}
+.fw-cinematic .td-quick{padding:2px 2px 0}
+.fw-cinematic .td-quick button{border:1px solid #c9dbe3;background:#f1f7f9;color:#0b1533;padding:8px 14px}
+.fw-cinematic .td-quick button.td-chip-on{background:#42e5f7;border-color:#42e5f7;color:#06233a}
+.fw-cinematic .td-filters{flex-basis:100%;display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:8px}
+.fw-cinematic .td-filters label{display:block;background:#f6f8f9;border:1px solid #dce7ec;border-radius:14px;padding:7px 10px 5px;min-width:0}
+.fw-cinematic .td-filters label span{display:block;font-size:10px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:#08788a}
+.fw-cinematic .td-filters select{width:100%;border:0;background:transparent;font:inherit;font-size:14px;font-weight:750;color:#0b1533;padding:3px 0;outline:0;text-overflow:ellipsis}
+.fw-cinematic .td-search .td-hint{color:#40536b;text-shadow:none;margin:2px 4px 0;font-size:12.5px}
+@media(max-width:640px){.fw-cinematic .td-search{padding:12px}.fw-cinematic .td-filters{grid-template-columns:1.15fr .75fr 1fr;gap:6px}.fw-cinematic .td-filters select{font-size:13px}}

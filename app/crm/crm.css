@@ -1,0 +1,76 @@
+/* Findle CRM — Futuristic White unification (Sam, Dec 19 2026:
+   "All pages have different font style keep the vibe same as website").
+   Mirrors the public website tokens exactly (app/futuristic-home/
+   futuristic-home.css .fw-home + app/fw-public.css):
+     bg #f6f8f9 · paper #fff · ink #0b1533 · ink-2 #39425a ·
+     ink-3 #6a7287 · cyan #42e5f7 (fills) · teal #0a8ea3 (text)
+     body "Helvetica Neue" · display Inter Tight · mono Source Code Pro
+   Scoped to .crm-fw (CRM layout only) — no public page is restyled.
+   Old CRM generations used Inter/Geist body, light 36-40px titles on
+   new pages vs semibold 28-30px #060d36 on old pages, and three
+   different cyans (#34cee8 / #0b7f9a / #0e7490). The attribute
+   selectors below fold those legacy values into the website palette,
+   same technique as fw-public.css. Layout/logic untouched. */
+
+.crm-fw {
+  --crm-bg: #f6f8f9;
+  --crm-paper: #ffffff;
+  --crm-ink: #0b1533;
+  --crm-ink-2: #39425a;
+  --crm-ink-3: #6a7287;
+  --crm-line: rgba(11, 21, 51, 0.1);
+  --crm-cyan: #42e5f7;
+  --crm-teal: #0a8ea3;
+  --crm-sans: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  --crm-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --crm-mono: var(--font-source-code-pro), ui-monospace, Menlo, monospace;
+  background: var(--crm-bg);
+  color: var(--crm-ink);
+  font-family: var(--crm-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+.crm-fw button, .crm-fw input, .crm-fw select, .crm-fw textarea {
+  font-family: inherit;
+}
+/* One display face + weight for every CRM heading, every page */
+.crm-fw h1, .crm-fw h2, .crm-fw h3, .crm-fw h4 {
+  font-family: var(--crm-display);
+  color: var(--crm-ink);
+  letter-spacing: -0.02em;
+}
+.crm-fw h1 { font-weight: 650; }
+.crm-fw h2, .crm-fw h3, .crm-fw h4 { font-weight: 600; }
+/* Eyebrow labels = website mono treatment */
+.crm-fw [class*="uppercase"][class*="tracking-"] {
+  font-family: var(--crm-mono);
+}
+/* Numbers line up like website prices/specs */
+.crm-fw table, .crm-fw [class*="tabular"] { font-variant-numeric: tabular-nums; }
+
+/* ---- Legacy palette folded into Futuristic White ---- */
+/* Grounds */
+.crm-fw [class*="bg-[#f3f4f6]" i] { background-color: var(--crm-bg) !important; }
+.crm-fw [class*="bg-[#f7fafc]" i], .crm-fw [class*="bg-[#eef4f8]" i] { background-color: #eef4f6 !important; }
+/* Ink: three navies + near-black -> website ink */
+.crm-fw [class*="text-[#060d36]" i], .crm-fw [class*="text-[#0b1330]" i],
+.crm-fw [class*="text-[#10233f]" i], .crm-fw [class*="text-[#101828]" i] { color: var(--crm-ink) !important; }
+.crm-fw [class*="bg-[#0b0f2a]" i], .crm-fw [class*="bg-[#060d36]" i] { background-color: var(--crm-ink) !important; }
+/* Secondary text: two slate generations -> ink-2 */
+.crm-fw [class*="text-[#5b6b8c]" i], .crm-fw [class*="text-[#5e6880]" i],
+.crm-fw [class*="text-[#344054]" i], .crm-fw [class*="text-[#33456b]" i] { color: var(--crm-ink-2) !important; }
+.crm-fw [class*="text-[#8a93a8]" i] { color: var(--crm-ink-3) !important; }
+/* Cyan family: fills -> website cyan, readable text -> website teal */
+.crm-fw [class*="bg-[#34cee8]" i] { background-color: var(--crm-cyan) !important; }
+.crm-fw [class*="border-[#34cee8]" i] { border-color: var(--crm-cyan) !important; }
+.crm-fw [class*="text-[#0b7f9a]" i], .crm-fw [class*="text-[#0e7490]" i],
+.crm-fw [class*="text-[#0891b2]" i], .crm-fw [class*="text-[#12a9c8]" i] { color: var(--crm-teal) !important; }
+.crm-fw [class*="bg-[#e4f8fb]" i], .crm-fw [class*="bg-[#e6f7fa]" i],
+.crm-fw [class*="bg-[#eef7fa]" i] { background-color: rgba(66, 229, 247, 0.14) !important; }
+/* Borders -> website line */
+.crm-fw [class*="border-[#e4e7ee]" i] { border-color: var(--crm-line) !important; }
+/* Forms on paper, website ink */
+.crm-fw input, .crm-fw select, .crm-fw textarea { color: var(--crm-ink); }
+.crm-fw input::placeholder, .crm-fw textarea::placeholder { color: #98a2b3; }
+.crm-fw :focus-visible { outline: 2px solid var(--crm-teal); outline-offset: 2px; }
