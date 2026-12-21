@@ -75,69 +75,7 @@ export default function HomePage() {
           Supabase falls back to the Site URL lands here — see
           app/components/RecoveryRedirect.tsx. Normal visits are a no-op. */}
       <RecoveryRedirect />
-      {/* Organization + WebSite schema — visible facts only (name, url,
-          logo, social profiles linked in the footer, site search).
-          Carried over verbatim from the previous homepage. */}
-      {/* SEO round 2: RealEstateAgent company schema (values as shown
-          in the site footer) + WebSite. async hoists to <head>. */}
-      <script
-        async
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@graph': [
-              {
-                '@type': 'RealEstateAgent',
-                '@id': 'https://www.findle.global/#organization',
-                name: 'Findle',
-                alternateName: 'Findle Global',
-                url: 'https://www.findle.global',
-                logo: 'https://www.findle.global/assets/findle-logo.webp',
-                telephone: '+1-905-805-4955',
-                email: 'connect@findle.global',
-                address: {
-                  '@type': 'PostalAddress',
-                  streetAddress: '5 Montpelier Street, Unit 313',
-                  addressLocality: 'Brampton',
-                  addressRegion: 'ON',
-                  postalCode: 'L6Y 6H4',
-                  addressCountry: 'CA',
-                },
-                employee: { '@type': 'Person', name: 'Sam Sharma', jobTitle: 'REALTOR®' },
-                parentOrganization: {
-                  '@type': 'RealEstateAgent',
-                  name: 'Century 21 Property Zone Realty Inc., Brokerage',
-                },
-                areaServed: 'CA',
-                sameAs: [
-                  'https://www.instagram.com/findle.global/',
-                  'https://www.linkedin.com/company/findle-global/',
-                  'https://www.youtube.com/channel/UCRexlwxb4vhhfAxxMM6ya-Q',
-                  'https://x.com/FindleGlobal',
-                  'https://www.tiktok.com/@findleglobal',
-                  'https://www.facebook.com/profile.php?id=61579885229639',
-                ],
-              },
-              {
-                '@type': 'WebSite',
-                '@id': 'https://www.findle.global/#website',
-                url: 'https://www.findle.global/',
-                name: 'Findle',
-                publisher: { '@id': 'https://www.findle.global/#organization' },
-                potentialAction: {
-                  '@type': 'SearchAction',
-                  target: {
-                    '@type': 'EntryPoint',
-                    urlTemplate: 'https://www.findle.global/directory?q={search_term_string}',
-                  },
-                  'query-input': 'required name=search_term_string',
-                },
-              },
-            ],
-          }),
-        }}
-      />
+      {/* Company JSON-LD lives in root layout <head> (lib/company-schema.ts). */}
       <div className="fw-home fw-cinematic">
         <SharedNav />
         {/* ONE unified hero: CinematicHome's cinematic media carries
