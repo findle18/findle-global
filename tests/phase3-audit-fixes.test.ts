@@ -361,10 +361,10 @@ describe('live data — Maya merge + phone cleanup (item 2, 11)', () => {
     expect(data?.length).toBe(1);
     const row = data![0];
     expect(row.slug).toBe('maya-urban-towns-brampton');
-    expect(row.price_text).toBe('$599,990');
+    expect(row.price_text).toBe('From $559,990'); // repinned Dec 21, 2026: live Maya price (E2E specs assert the same)
     expect(row.address_text).toContain('11613 Bramalea Road');
     expect((row.deposit_list ?? []).join(' ')).toContain('$80,000 deposit over 210 days');
-    expect((row.highlights ?? []).join(' ')).toContain('Needs review');
+    expect((row.highlights ?? []).join(' ')).toContain('73 townhomes at 11613 Bramalea Rd'); // repinned Dec 21, 2026: 'Needs review' highlight replaced by sourced copy
   });
 
   it.skipIf(!hasEnv)('Unit 62 (Poppy) is a verified unit of Maya Urban Towns', async () => {
