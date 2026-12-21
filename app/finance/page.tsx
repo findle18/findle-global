@@ -363,14 +363,14 @@ export default async function FinanceHubPage({
         <section id="mortgage-help" className="mt-14">
           <div className="bg-[#FBF6EC] border border-[#E7DCC3] rounded-3xl shadow-sm p-6 sm:p-8">
             <div className="grid md:grid-cols-[260px_1fr] gap-8">
-              <div>
+              <div className="min-w-0">
                 <Image
                   src="/images/nidhi/nidhi-portrait-2026-11-27.jpg"
                   alt="Nidhi Sharma, Mortgage Agent Level 2, Mortgage Alliance"
                   width={480}
                   height={600}
                   priority
-                  className="rounded-2xl object-cover w-full"
+                  className="rounded-2xl object-cover w-full max-w-full h-auto"
                 />
                 <p className="font-bold text-[18px] text-[#1C1917] mt-4">Nidhi Sharma</p>
                 <p className="text-[13px] text-[#57534E] leading-relaxed">
@@ -384,7 +384,7 @@ export default async function FinanceHubPage({
                   Finance with your consent.
                 </p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <h2 className="type-h2 text-2xl sm:text-[28px] text-[#1C1917] mb-3">
                   Hi, I&apos;m Nidhi.
                 </h2>

@@ -36,7 +36,22 @@ export default function ShareAnswers({ token }: { token: string }) {
     return () => { cancelled = true; };
   }, [token]);
 
-  if (failed) return null;
+  // Explained failure, never a silently missing surface (Dec 21, 2026).
+  if (failed) {
+    return (
+      <section
+        className="mb-6 rounded-2xl border border-[#263C6D] bg-[#0E144E] px-5 py-4"
+        aria-label="Answers to your questions"
+        data-testid="share-answers"
+      >
+        <h2 className="type-h3 text-[16px] text-[#FFFFFF] mb-1">Answers to your questions</h2>
+        <p className="type-spec text-[13px] text-[#D9D9D9] leading-relaxed">
+          Answers couldn&apos;t load just now — reopen this link in a moment, or ask Sales and we&apos;ll
+          confirm directly.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -49,7 +64,7 @@ export default function ShareAnswers({ token }: { token: string }) {
         <p className="type-spec text-[13px] text-[#9A9CA8]">Checking for answers…</p>
       ) : answers.length === 0 ? (
         <p className="type-spec text-[13px] text-[#D9D9D9] leading-relaxed">
-          No answers yet — when Sam&apos;s team confirms a figure with the builder, the answer appears here
+          No answers yet — when the Sales team confirms a figure with the builder, the answer appears here
           with who supplied it and when.
         </p>
       ) : (

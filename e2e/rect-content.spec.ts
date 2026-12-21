@@ -32,57 +32,90 @@ test.describe('L01 — Tridel developer link (local build)', () => {
   });
 });
 
-test.describe('L03 — /FindleFinance explains itself (local build)', () => {
-  test('/FindleFinance renders the mortgage-introduction explanation and links onward to /finance (local build)', async ({
+test.describe('L03 — /FindleFinance redirects to the mortgage-introduction page (local build)', () => {
+  test('GET /FindleFinance → 301 to /finance/mortgages; target explains the introduction service and links to the /finance hub (local build)', async ({
     page,
+    request,
   }) => {
+    // Phase B (Nov 30, 2026): the mixed-case legacy route is a literal
+    // 301 to /finance/mortgages — it no longer renders its own page.
+    const old = await request.get('/FindleFinance', { maxRedirects: 0 });
+    expect(old.status()).toBe(301);
+    expect(old.headers()['location']).toBe('/finance/mortgages');
+
     await page.goto('/FindleFinance');
+    await expect(page).toHaveURL(/\/finance\/mortgages$/);
     await expect(
       page.getByRole('heading', { name: /What Findle Finance is/i }),
     ).toBeVisible();
     await expect(
-      page.getByText(/mortgage-introduction service of Nidhi Sharma Mortgages/i),
+      page.getByText(/mortgage-introduction service/i).first(),
     ).toBeVisible();
-    const hubLink = page.getByRole('link', { name: /\/finance \(Test My Purchase\)/ });
+    const hubLink = page.getByRole('link', { name: /Findle Finance hub/i }).first();
     await expect(hubLink).toBeVisible();
     expect(await hubLink.getAttribute('href')).toBe('/finance');
   });
 
-  test('My Move closing-costs link points at the finance hub /finance with honest label (local build)', async ({
+  test('/my-move 308-redirects to /my; footer Finance hub link points at /finance (local build)', async ({
     page,
+    request,
   }) => {
-    await page.goto('/my-move');
-    const link = page.getByRole('link', {
-      name: /Review closing costs in the finance hub/i,
-    });
+    // The guest My Move dashboard was retired into /my (Nov 26, 2026);
+    // its closing-costs link went with it. The route continuity that
+    // remains: /my-move lands on My Findle, and the shared footer still
+    // links the finance hub at /finance.
+    const old = await request.get('/my-move', { maxRedirects: 0 });
+    expect(old.status()).toBe(308);
+    expect(old.headers()['location']).toBe('/my');
+
+    await page.goto('/finance/mortgages');
+    const link = page.getByRole('link', { name: 'Finance hub' }).first();
     await expect(link).toBeVisible();
     expect(await link.getAttribute('href')).toBe('/finance');
   });
 });
 
 test.describe('L04 — labels + VIP intent (local build)', () => {
-  test('Market Insights is labelled as a valuation request, not a market-data dashboard (local build)', async ({
+  test('/marketInsights 301-redirects to the Home Report; footer links it as Home Report, not Market Insights (local build)', async ({
     page,
+    request,
   }) => {
+    // Phase B (Nov 30, 2026) + Home Report (Dec 19, 2026): the legacy
+    // mixed-case valuation route is a literal 301 to /home-evaluation,
+    // which is a result-before-contact asking-price report — never a
+    // market-data dashboard and never presented as market value.
+    const old = await request.get('/marketInsights', { maxRedirects: 0 });
+    expect(old.status()).toBe(301);
+    expect(old.headers()['location']).toBe('/home-evaluation');
+
     await page.goto('/marketInsights');
+    await expect(page).toHaveURL(/\/home-evaluation$/);
     await expect(
-      page.getByRole('heading', { name: /Request a Valuation/i }).first(),
+      page.getByRole('heading', { name: /What could your home sell for/i }).first(),
     ).toBeVisible();
-    await expect(page.getByText(/No instant values here/i)).toBeVisible();
+    await expect(page.getByText(/not enough verified data/i).first()).toBeVisible();
     const bodyText = await page.locator('body').innerText();
     expect(bodyText).not.toContain('Market Insights');
-    const footerLink = page.getByRole('link', { name: 'Request a Valuation' });
+    const footerLink = page.getByRole('link', { name: 'Home Report', exact: true });
     await expect(footerLink.first()).toBeVisible();
-    expect(await footerLink.first().getAttribute('href')).toBe('/marketInsights');
+    expect(await footerLink.first().getAttribute('href')).toBe('/home-evaluation');
   });
 
-  test('header "Get VIP Access" carries VIP intent: /talk-to-sam?type=vip (local build)', async ({
+  test('header carries the four doors and no Get VIP Access link (local build)', async ({
     page,
   }) => {
+    // The shared header (SharedNav) replaced the old SiteNavbar: the
+    // "Get VIP Access" header link was removed with it. VIP intent now
+    // enters via project-page modals and /talk-to-sam?type=vip links
+    // (round-trip covered below), so the header must show the four
+    // doors instead — and no stale VIP link.
     await page.goto('/');
-    const vip = page.getByRole('link', { name: 'Get VIP Access' }).first();
-    await expect(vip).toBeVisible();
-    expect(await vip.getAttribute('href')).toBe('/talk-to-sam?type=vip');
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: /Pre-Con — browse/i })).toBeVisible();
+    await expect(header.getByRole('link', { name: /Resale — search/i })).toBeVisible();
+    await expect(header.getByRole('link', { name: /Rent — explore/i })).toBeVisible();
+    await expect(header.getByRole('link', { name: /Finance — mortgage/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Get VIP Access' })).toHaveCount(0);
   });
 
   test('VIP intent round-trips: ?type=vip&project=&model= prefills the Talk form (local build)', async ({
@@ -116,14 +149,14 @@ test.describe('C01 — cooling-off copy renders property-specific (local build)'
     ).toBeVisible();
     await expect(page.getByText(/January 1, 2028/i).first()).toBeVisible();
     await expect(
-      page.getByText(/no statutory cooling-off period for a new freehold home in Ontario today/i).first(),
+      page.getByText(/no statutory cooling-off period today/i).first(),
     ).toBeVisible();
   });
 
   test('/guide renders the same split answer (local build)', async ({ page }) => {
     await page.goto('/guide');
     await expect(
-      page.getByText(/Condominium Act, 1998, s\. 73/i).first(),
+      page.getByText(/section 73 of the Condominium Act, 1998/i).first(),
     ).toBeVisible();
     await expect(page.getByText(/January 1, 2028/i).first()).toBeVisible();
   });
@@ -136,8 +169,8 @@ test.describe('T26 — mobile 390px (Chromium, local build; real iPhone Safari /
     '/',
     '/directory',
     '/developers/tridel',
-    '/FindleFinance',
-    '/marketInsights',
+    '/finance/mortgages',
+    '/home-evaluation',
     '/talk-to-sam?type=vip',
     '/faq',
   ]) {
@@ -152,13 +185,17 @@ test.describe('T26 — mobile 390px (Chromium, local build; real iPhone Safari /
     });
   }
 
-  test('mobile menu exposes Get VIP Access with type=vip at 390px (local build, Chromium)', async ({
+  test('four doors are reachable at 390px without a menu toggle (local build, Chromium)', async ({
     page,
   }) => {
+    // SharedNav has no hamburger: the door links wrap into their own
+    // row on mobile. There is no Toggle menu button and no header
+    // Get VIP Access link anymore (see L04 above).
     await page.goto('/');
-    await page.getByRole('button', { name: 'Toggle menu' }).click();
-    const vip = page.getByRole('link', { name: 'Get VIP Access', exact: true });
-    await expect(vip).toBeVisible();
-    expect(await vip.getAttribute('href')).toBe('/talk-to-sam?type=vip');
+    await expect(page.getByRole('button', { name: 'Toggle menu' })).toHaveCount(0);
+    const header = page.getByRole('banner');
+    await expect(header.getByRole('link', { name: /Pre-Con — browse/i })).toBeVisible();
+    await expect(header.getByRole('link', { name: /Finance — mortgage/i })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Get VIP Access' })).toHaveCount(0);
   });
 });

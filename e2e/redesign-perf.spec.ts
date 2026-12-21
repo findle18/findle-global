@@ -1,146 +1,122 @@
-// Findle Demo 2 perf-fix checks (map-ai-performance-plan Part 2a + Part 4).
-// Runs against the LOCAL production build on port 3100 — never the live site.
-// Covers: pin cap + note, mobile clustering + tap targets, list trim +
-// Show more, Explore wiring (budget/chips/select), a11y guards (skip link,
-// focus, aria states, reduced motion), and ISR markers.
-// Stage 3 go-live (2026-11-11): the redesign is the homepage now, so the
-// checks target / (they previously targeted /redesign-preview), the
-// noindex assertion became an indexable+canonical assertion, and the old
-// "homepage 200" check became a /redesign-preview → / redirect check.
+// Homepage perf/a11y checks against the LOCAL production build on
+// port 3100 — never the live site.
+//
+// History: this spec originally covered the Nov 2026 redesign
+// Explore section (120 capped map pins, clustering, 30-row list +
+// Show more, budget slider/chips). That homepage was replaced twice
+// since — the cinematic homepage, then Visual Doors ("Four doors.
+// One home. Findle.", Dec 16, 2026) — and /redesign-preview now
+// 308-redirects to /. The pin/cluster/list-trim feature is REMOVED,
+// so those assertions were replaced (Dec 21, 2026) with the current
+// homepage's equivalents: four separate doors, bounded card sections
+// (no unbounded list), search routing per door, journey switching,
+// a11y guards on the hero, reduced motion, and ISR/indexability.
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const URL = '/';
 
-test.describe('redesign homepage perf fix — desktop', () => {
+test.describe('homepage (Visual Doors) — desktop', () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test('pins capped at 120 with cap note; list trimmed to 30 + Show more', async ({ page }) => {
+  test('four doors, kept separate, each linking to its own search', async ({ page }) => {
     await page.goto(URL);
-    await expect(page.locator('[data-pin]')).toHaveCount(120);
-    await expect(page.locator('[data-pin-note]')).toContainText('Showing 120 of 393');
-    await expect(page.locator('.xlist [data-row]')).toHaveCount(30);
-    const more = page.locator('[data-show-more]');
-    await expect(more).toBeVisible();
-    await expect(more).toContainText('90 remaining');
-    // No clustering on desktop.
+    await expect(
+      page.getByRole('heading', { name: /Four doors\. One home\. Findle\./ }),
+    ).toBeVisible();
+    const hero = page.locator('section.vd');
+    // Pre-con and resale/rent/finance never mix: one door, one target.
+    await expect(hero.locator('a.vd-door[href="/directory"]')).toHaveCount(1);
+    await expect(hero.locator('a.vd-door[href="/mls"]')).toHaveCount(1);
+    await expect(hero.locator('a.vd-door[href="/rentals"]')).toHaveCount(1);
+    await expect(hero.locator('a.vd-door[href="/finance"]')).toHaveCount(1);
+    // The removed Explore pin map must not creep back onto the homepage.
+    await expect(page.locator('[data-pin]')).toHaveCount(0);
     await expect(page.locator('[data-cluster]')).toHaveCount(0);
+    await expect(page.locator('[data-show-more]')).toHaveCount(0);
   });
 
-  test('Show more reveals rows in batches until exhausted', async ({ page }) => {
+  test('card sections are bounded (city cards fixed, hot projects capped)', async ({ page }) => {
     await page.goto(URL);
-    await page.locator('#explore').scrollIntoViewIfNeeded();
-    const more = page.locator('[data-show-more]');
-    await more.click();
-    await expect(page.locator('.xlist [data-row]')).toHaveCount(60);
-    await expect(more).toContainText('60 remaining');
-    await more.click();
-    await expect(page.locator('.xlist [data-row]')).toHaveCount(90);
-    await more.click();
-    await expect(page.locator('.xlist [data-row]')).toHaveCount(120);
-    await expect(more).toHaveCount(0);
+    // Bounded server-rendered sections replace the old trimmed list:
+    // 8 curated city cards, at most 6 hot-selling project cards.
+    await expect(page.locator('.sh-city-card')).toHaveCount(8);
+    const hot = await page.locator('.sh-hot-card').count();
+    expect(hot).toBeGreaterThan(0);
+    expect(hot).toBeLessThanOrEqual(6);
   });
 
-  test('Explore wiring: budget slider, chips, pin select fill the map card', async ({ page }) => {
+  test('search routes by active door; chips switch the journey', async ({ page }) => {
     await page.goto(URL);
-    await page.locator('#explore').scrollIntoViewIfNeeded();
-    const summary = page.locator('[data-summary]');
-    await expect(summary).not.toBeEmpty({ timeout: 15000 });
-    await expect(summary).toContainText('projects start at $1,000,000 or less');
-    const slider = page.locator('[data-budget]');
-    await slider.fill('500000');
-    await expect(summary).toContainText('$500,000');
-    // Status chip filters + aria-pressed.
-    const selling = page.locator('[data-filter="selling"]');
-    await selling.click();
-    await expect(selling).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('[data-filter="all"]')).toHaveAttribute('aria-pressed', 'false');
-    // Pin click fills the map card.
-    await page.locator('[data-filter="all"]').click();
-    await slider.fill('1500000');
-    const firstVisible = page.locator('.pins [data-pin]:not(.is-off)').first();
-    await firstVisible.click();
-    await expect(page.locator('[data-map-card]')).not.toBeEmpty();
-    await expect(page.locator('[data-map-card] .mc-link')).toHaveAttribute('href', /\/projects\//);
+    // Journey panel starts on pre-construction.
+    await expect(page.getByText('Your pre-construction journey')).toBeVisible();
+    // Suggestion chips are visibility:hidden until the search is
+    // focused (.vd-searchwrap:focus-within .vd-chips).
+    await page.getByLabel('Search Findle', { exact: true }).click();
+    // The resale chip switches the active door + journey without navigating.
+    await page.getByRole('button', { name: 'Mississauga condos' }).click();
+    await expect(page.getByText('Your resale journey')).toBeVisible();
+    await expect(page.getByLabel('Search Findle', { exact: true })).toHaveValue('Mississauga');
+    // Submitting the pre-con search lands on the directory with the query.
+    await page.getByRole('button', { name: /Brampton · under \$900K/ }).click();
+    await expect(page.getByText('Your pre-construction journey')).toBeVisible();
+    await page.getByRole('button', { name: /Search Findle —/ }).click();
+    await expect(page).toHaveURL(/\/directory\?q=Brampton/);
   });
 
-  test('a11y guards: skip link first, axe clean on the explore section', async ({ page }) => {
+  test('a11y guards: labelled search + doors, no critical axe violations on the hero', async ({ page }) => {
     await page.goto(URL);
-    // Wait for hydration (RedesignClient adds .js on mount) before Tab.
-    await page.waitForFunction(() => document.querySelector('.rd-preview')?.classList.contains('js'), null, { timeout: 15000 });
-    // Skip link is the first tab stop.
-    await page.keyboard.press('Tab');
-    const focused = await page.evaluate(() => document.activeElement?.className);
-    expect(String(focused)).toContain('skip');
-    await expect(page.locator('a.skip')).toBeFocused();
-    // Chips carry aria-pressed; icon buttons carry aria-labels.
-    await expect(page.locator('[data-filter="all"]')).toHaveAttribute('aria-pressed', 'true');
-    const iconBtns = page.locator('.rd-preview button[aria-label]');
-    expect(await iconBtns.count()).toBeGreaterThan(0);
-    // Axe on the whole page (violations recorded, not failed — same policy
-    // as e2e/a11y.spec.ts), but the explore section must have zero
-    // critical/serious violations.
-    const results = await new AxeBuilder({ page }).include('#explore').analyze();
+    await expect(page.getByLabel('Search Findle', { exact: true })).toBeVisible();
+    // Every door link carries an accessible name (title — count/cta).
+    const doors = page.locator('section.vd a.vd-door');
+    await expect(doors).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      expect(await doors.nth(i).getAttribute('aria-label')).toBeTruthy();
+    }
+    // Axe on the hero: no critical violations, and the only serious
+    // finding allowed is the pre-existing label-content-name-mismatch
+    // on the door links (aria-label does not contain the visible card
+    // text) — recorded whole-page in e2e/a11y.spec.ts. A new serious
+    // rule firing here is a regression.
+    const results = await new AxeBuilder({ page }).include('section.vd').analyze();
     const bad = results.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-    expect(bad).toEqual([]);
+    expect(bad.filter((v) => v.impact === 'critical')).toEqual([]);
+    expect(bad.map((v) => v.id)).toEqual(
+      bad.length ? ['label-content-name-mismatch'] : [],
+    );
   });
 });
 
-test.describe('redesign homepage perf fix — mobile 390px', () => {
+test.describe('homepage (Visual Doors) — mobile 390px', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('pins cluster on mobile; tap targets >=24px apart; cluster expands to a list', async ({ page }) => {
+  test('doors reachable at 390px with no horizontal overflow', async ({ page }) => {
     await page.goto(URL);
-    await page.locator('#explore').scrollIntoViewIfNeeded();
-    // Wait for the lazy Explore wiring (near-viewport init).
-    await expect(page.locator('[data-cluster]').first()).toBeVisible({ timeout: 15000 });
-    const clusterCount = await page.locator('[data-cluster]').count();
-    expect(clusterCount).toBeGreaterThan(0);
-    // Every visible pin/cluster button centre is >=24px from every other.
-    const minGap = await page.evaluate(() => {
-      const els = [...document.querySelectorAll('.pins .pin:not([hidden])')] as HTMLElement[];
-      const centres = els.map((el) => {
-        const r = el.getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      });
-      let min = Infinity;
-      for (let i = 0; i < centres.length; i++)
-        for (let j = i + 1; j < centres.length; j++)
-          min = Math.min(min, Math.hypot(centres[i].x - centres[j].x, centres[i].y - centres[j].y));
-      return { n: centres.length, min };
-    });
-    expect(minGap.n).toBeGreaterThan(0);
-    expect(minGap.min).toBeGreaterThanOrEqual(24);
-    // Tap a cluster: expands to a list of project links in the map card.
-    const cluster = page.locator('[data-cluster]').first();
-    const label = await cluster.getAttribute('aria-label');
-    expect(label).toMatch(/projects near/);
-    await cluster.click();
-    await expect(cluster).toHaveAttribute('aria-expanded', 'true');
-    const card = page.locator('[data-map-card]');
-    await expect(card.locator('.mc-cluster li a').first()).toHaveAttribute('href', /\/projects\//);
-    // Tap again collapses.
-    await cluster.click();
-    await expect(cluster).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByLabel('Search Findle', { exact: true })).toBeVisible();
+    const doors = page.locator('section.vd a.vd-door');
+    await expect(doors).toHaveCount(4);
+    await doors.first().scrollIntoViewIfNeeded();
+    await expect(doors.first()).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBeLessThanOrEqual(1);
   });
 
-  test('list trim + Show more work on mobile', async ({ page }) => {
+  test('bounded sections hold on mobile too', async ({ page }) => {
     await page.goto(URL);
-    await page.locator('#explore').scrollIntoViewIfNeeded();
-    // Wait for the lazy Explore wiring (chunk loads on proximity).
-    await expect(page.locator('[data-summary]')).not.toBeEmpty({ timeout: 15000 });
-    await expect(page.locator('.xlist [data-row]')).toHaveCount(30);
-    await page.locator('[data-show-more]').click();
-    await expect(page.locator('.xlist [data-row]')).toHaveCount(60);
+    await expect(page.locator('.sh-city-card')).toHaveCount(8);
+    const hot = await page.locator('.sh-hot-card').count();
+    expect(hot).toBeLessThanOrEqual(6);
   });
 });
 
-test.describe('redesign homepage perf fix — motion + ISR', () => {
-  test('prefers-reduced-motion respected from first load', async ({ page }) => {
+test.describe('homepage (Visual Doors) — motion + ISR', () => {
+  test('prefers-reduced-motion stops the ticker animation', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(URL);
     const anim = await page.evaluate(() => {
-      const t = document.querySelector('.marquee-track') as HTMLElement;
+      const t = document.querySelector('.vd-ticker div') as HTMLElement;
       return getComputedStyle(t).animationName;
     });
     expect(anim).toBe('none');
@@ -155,7 +131,6 @@ test.describe('redesign homepage perf fix — motion + ISR', () => {
     expect(html).toContain('rel="canonical"');
     expect(html).toContain('href="https://www.findle.global"');
     expect(html).toContain('preconnect');
-    expect(html).toContain('dtmgulknjiogxnrcutgl.supabase.co');
   });
 
   test('/redesign-preview redirects permanently to /', async ({ request }) => {

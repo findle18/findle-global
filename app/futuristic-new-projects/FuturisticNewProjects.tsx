@@ -370,12 +370,28 @@ export default function FuturisticNewProjects({
     setCompareEntries([]);
   }
 
+  // T17 filter race (same fix as DirectoryInteractive S01):
+  // useSearchParams() is a snapshot from the last committed render, so
+  // rapid filter changes built from it drop each other. Chain every
+  // push off the last INTENDED params (this queue); entries leave as
+  // their navigation lands, Back/Forward to an unrelated URL empties it.
+  const pendingQueueRef = useRef<string[]>([]);
+  useEffect(() => {
+    const currentQs = searchParams.toString();
+    const queue = pendingQueueRef.current;
+    if (queue.length === 0) return;
+    const landedAt = queue.indexOf(currentQs);
+    pendingQueueRef.current = landedAt >= 0 ? queue.slice(landedAt + 1) : [];
+  }, [searchParams]);
+
   function pushParams(overrides: Record<string, string | null>) {
-    const current: Record<string, string> = {};
-    searchParams.forEach((v, k) => {
-      current[k] = v;
-    });
+    const queue = pendingQueueRef.current;
+    const current: Record<string, string> =
+      queue.length > 0
+        ? Object.fromEntries(new URLSearchParams(queue[queue.length - 1]).entries())
+        : Object.fromEntries(searchParams.entries());
     const qs = mergeDirectoryParams(current, overrides);
+    pendingQueueRef.current = [...queue, qs];
     router.push(qs ? `/directory?${qs}` : '/directory');
   }
 

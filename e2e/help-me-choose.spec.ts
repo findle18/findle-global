@@ -4,7 +4,7 @@
 // http://localhost:3100) or a preview URL. Live project ids below are
 // real listings (North Gate Trails, Ajax; Five Oaks, Oakville) — the
 // assertions are shape-based, never on live prices, so deposit edits do
-// not break the spec. The Ask-Sam submit is NOT exercised here (it would
+// not break the spec. The Ask-Sales submit is NOT exercised here (it would
 // create a live lead row); it is verified once manually on preview with
 // @example.invalid synthetic data and the row deleted in the same run.
 //
@@ -13,35 +13,55 @@
 // tap targets >= 44px and not crowded, deposit/payment rows stacked (the
 // desktop table is hidden on phones; both answers group under each row),
 // no sticky element covering content or CTAs.
-// Screenshots land in ~/workspace/findle-qa/help-me-choose-2026-11-26/.
+// Screenshots land in test-results/screenshots/help-me-choose/
+// (repo-relative so CI can run this spec unchanged).
 //
 // Sandbox note: this VM reaches the internet through an egress proxy
 // that requires preemptive Proxy-Authorization on CONNECT, which
 // Chromium never sends (it waits for a 407). A test-only local CONNECT
 // forwarder on 127.0.0.1:8899 (/tmp/hmc-proxy.mjs, not a deliverable)
-// adds the auth header from the env proxy URL; the spec routes the
-// browser through it when HMC_PROXY_SERVER is set (default on).
+// adds the auth header from the env proxy URL. The spec routes the
+// browser through it ONLY when HMC_PROXY_SERVER is explicitly set:
+// defaulting to the forwarder broke every compare test wherever it was
+// not running (CI, and local runs without the forwarder — the page
+// rendered the global "This page couldn't load" error).
 
 import { test, expect, type Page } from '@playwright/test';
 
-const PROXY_SERVER = process.env.HMC_PROXY_SERVER || 'http://127.0.0.1:8899';
-test.use({
-  proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
+const PROXY_SERVER = process.env.HMC_PROXY_SERVER;
+if (PROXY_SERVER) {
+  test.use({
+    proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
+  });
+}
+
+// The Dec 19 cookie banner is fixed to the bottom of the viewport and
+// can cover CTAs on phones. Pre-decline it (zero GA) via its consent
+// cookie so no test has to dismiss it mid-flow.
+test.beforeEach(async ({ page }) => {
+  const host = new URL(process.env.E2E_BASE_URL || 'http://localhost:3100').hostname;
+  await page.context().addCookies([
+    { name: 'findle-cookie-consent', value: 'declined', domain: host, path: '/' },
+  ]);
+  // Upload + extraction round-trips exceed the config's 60s timeout.
+  test.setTimeout(240_000);
 });
 
 const IDS =
   'c21-13e7a826-deb5-4886-aa8f-1291f6367b89,c21-cb979544-f156-4be2-ab72-07b14750ae4e';
 // Trio A (pilot data, 03-pilot-data.md): Heritage Heights + Parkside
-// Heights + Rolling Woods. Heritage headline $799,990 vs verified units
-// $619,990–$836,990; Parkside headline $759,990 vs verified from
-// $799,990 (sheet effective 2026-01-28, stale at pilot time).
+// Heights + Rolling Woods. Headlines re-verified Dec 21, 2026 against
+// the local production build: Heritage "From $619,990" now equals its
+// cheapest verified unit (The Archdale), so no headline conflict is
+// flagged for Home A; Parkside headline $754,990 still matches no
+// verified unit (from $799,990, sheet effective 2026-01-28, stale).
 const TRIO_A_IDS =
   'c21-60586363-57f7-4527-87b7-82217f744ea8,c21-2316ed7b-c058-431b-8866-902c5c0c0471,c21-f1157cb0-cdc2-447c-9741-371cf43e5cea';
 const TRIO_A_SUMMARY =
   'Home A costs $180,000 less and its first 90 days of deposits leave you $30,000 of your available cash. ' +
   'Home B leaves you $20,000 after those deposits. ' +
   'Its next payment date still needs confirmation.';
-const SHOT = '/home/hatch/workspace/findle-qa/help-me-choose-2026-11-26';
+const SHOT = 'test-results/screenshots/help-me-choose';
 
 /** Phone-clean assertions: no horizontal overflow; key tap targets >= 44px. */
 async function expectPhoneClean(page: Page, targets: string[]) {
@@ -52,9 +72,14 @@ async function expectPhoneClean(page: Page, targets: string[]) {
   }));
   expect(overflow.hOverflow, `horizontal overflow: scrollWidth ${overflow.scrollWidth} > innerWidth ${overflow.innerWidth}`).toBe(false);
   for (const sel of targets) {
-    const box = await page.locator(sel).first().boundingBox();
-    expect(box, `${sel} should be visible`).not.toBeNull();
-    expect(box!.height, `${sel} tap target height`).toBeGreaterThanOrEqual(44);
+    // Poll: on a loaded box the stylesheet can land after first paint,
+    // briefly measuring an unstyled ~21px button.
+    await expect
+      .poll(async () => (await page.locator(sel).first().boundingBox())?.height ?? 0, {
+        message: `${sel} tap target height`,
+        timeout: 15_000,
+      })
+      .toBeGreaterThanOrEqual(44);
   }
 }
 
@@ -70,26 +95,28 @@ async function answerThreeQuestions(page: Page) {
 test.describe('Help me choose', () => {
   test('desktop: compare renders Help me choose + three questions + summary', async ({ page }) => {
     await page.goto(`/compare?ids=${IDS}`);
-    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 90_000 });
     await expect(page.locator('#hmc-cash')).toBeVisible();
     await expect(page.locator('#hmc-movein')).toBeVisible();
     await expect(page.locator('#hmc-musthave')).toBeVisible();
-    // Ported rows from the detailed comparison tool.
+    // Ported rows from the detailed comparison tool. Only priority rows
+    // render by default now; the rest sit behind "Expand full details".
     await expect(page.getByText('Estimated occupancy', { exact: true }).first()).toBeVisible();
+    await page.getByRole('button', { name: 'Expand full details' }).click();
     await expect(page.getByText('Assignment', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Development charges & closing-cost caps', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Source & last checked', { exact: true }).first()).toBeVisible();
     // Starting price is labelled project-level, never a unit price.
-    await expect(page.getByText('Starting from — project-level, not a verified unit price.').first()).toBeVisible();
+    await expect(page.getByText('Project starting price · Model price needs confirmation').first()).toBeVisible();
     await answerThreeQuestions(page);
     await expect(page.getByText('Check the map / directions →').first()).toBeVisible();
     await page.screenshot({ path: `${SHOT}/preview-compare-desktop.png`, fullPage: true });
   });
 
-  test('mobile 390px: grouped rows, phone-clean, Ask Sam form present', async ({ page }) => {
+  test('mobile 390px: grouped rows, phone-clean, Ask Sales form present', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/compare?ids=${IDS}`);
-    await expect(page.getByTestId('compare-mobile')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('compare-mobile')).toBeVisible({ timeout: 90_000 });
     await expect(page.getByTestId('help-me-choose')).toBeVisible();
     await answerThreeQuestions(page);
     await expect(page.locator('#hmc-question')).toBeVisible();
@@ -109,7 +136,7 @@ test.describe('Help me choose', () => {
   test('mobile 430px: grouped rows, phone-clean', async ({ page }) => {
     await page.setViewportSize({ width: 430, height: 932 });
     await page.goto(`/compare?ids=${IDS}`);
-    await expect(page.getByTestId('compare-mobile')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('compare-mobile')).toBeVisible({ timeout: 90_000 });
     await expect(page.getByTestId('help-me-choose')).toBeVisible();
     await answerThreeQuestions(page);
     await expectPhoneClean(page, [
@@ -122,15 +149,19 @@ test.describe('Help me choose', () => {
   });
 
   test('trio A: picked verified units give a real cash answer + conflict/staleness flags', async ({ page }) => {
+    // Unit options load from Supabase after first render; wait for the
+    // picker itself before selecting by label.
     await page.goto(`/compare?ids=${TRIO_A_IDS}`);
-    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 90_000 });
     // Pick the verified units (prices shown in the picker options).
+    await expect(page.getByTestId('hmc-unit-0')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('hmc-unit-0').selectOption({ label: 'The Archdale — 21 ft Urban Town — $619,990 (HST included)' });
     await page.getByTestId('hmc-unit-1').selectOption({ label: 'The Ancona — 20 ft Traditional Town — $799,990 (HST included)' });
-    // Both price conflicts are flagged with both figures.
-    await expect(page.getByTestId('hmc-conflict-0')).toContainText('$799,990');
-    await expect(page.getByTestId('hmc-conflict-0')).toContainText('$619,990');
-    await expect(page.getByTestId('hmc-conflict-1')).toContainText('$759,990');
+    // Home A: headline now equals the cheapest verified unit, so the
+    // conflict flag is correctly absent. Home B: headline $754,990
+    // matches no verified unit — flagged with both figures.
+    await expect(page.getByTestId('hmc-conflict-0')).toHaveCount(0);
+    await expect(page.getByTestId('hmc-conflict-1')).toContainText('$754,990');
     await expect(page.getByTestId('hmc-conflict-1')).toContainText('$799,990');
     // Sheet dates carried in: Parkside's 2026-01-28 sheet is flagged stale.
     await expect(page.getByTestId('hmc-sheet-0')).toContainText('2026-10-20');
@@ -160,7 +191,7 @@ test.describe('Help me choose', () => {
 
   test('unreadable upload: blank second page is named for retake', async ({ page }) => {
     await page.goto(`/compare?ids=${TRIO_A_IDS}`);
-    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 90_000 });
     // Two-page fixture: page 1 is a readable price list, page 2 is blank
     // (no text layer). The server-side check must name page 2 — never a
     // generic "unreadable" and never a half-parsed sheet shown as fact.
@@ -176,7 +207,7 @@ test.describe('Help me choose', () => {
 
   test('conflicting terms: two sheets with different prices/dates are shown side by side', async ({ page }) => {
     await page.goto(`/compare?ids=${TRIO_A_IDS}`);
-    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 90_000 });
     // Two sheets for the SAME home (Home A): the second upload replaces
     // the first, and the two must be compared side by side — never
     // silently swapped. Fixture A states $799,000 (Nov 20, 2026);
@@ -193,7 +224,7 @@ test.describe('Help me choose', () => {
     await expect(panel).toContainText('2026-11-04');
     await expect(panel).toContainText('Needs confirmation');
     await expect(panel).toContainText('Neither price can be treated as current');
-    // The Ask-Sam draft names both prices; entering cash reveals the
+    // The Ask-Sales draft names both prices; entering cash reveals the
     // form with the draft intact (the prefill effect must not overwrite it).
     await panel.getByTestId('hmc-sheet-conflict-ask-0').click();
     await answerThreeQuestions(page);
@@ -209,7 +240,7 @@ test.describe('Help me choose', () => {
 
   test('conflicting terms: same-price sheets do not flag a conflict', async ({ page }) => {
     await page.goto(`/compare?ids=${TRIO_A_IDS}`);
-    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 90_000 });
     const input = page.locator('input[type="file"]').first();
     await input.setInputFiles('tests/fixtures/hmc-conflict-a.pdf');
     await expect(page.getByText('hmc-conflict-a.pdf').first()).toBeVisible({ timeout: 60_000 });
@@ -220,10 +251,11 @@ test.describe('Help me choose', () => {
 
   test('conflicting terms: picked unit price row differs between sheets', async ({ page }) => {
     await page.goto(`/compare?ids=${TRIO_A_IDS}`);
-    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('help-me-choose')).toBeVisible({ timeout: 90_000 });
     // Pick the verified Archdale unit, then upload two sheets whose
     // Archdale rows disagree ($619,990 vs $629,990). Neither sheet
     // states a purchase-price line, so only the unit key can fire.
+    await expect(page.getByTestId('hmc-unit-0')).toBeVisible({ timeout: 30_000 });
     await page.getByTestId('hmc-unit-0').selectOption({ label: 'The Archdale — 21 ft Urban Town — $619,990 (HST included)' });
     const input = page.locator('input[type="file"]').first();
     await input.setInputFiles('tests/fixtures/hmc-conflict-a.pdf');
@@ -237,6 +269,11 @@ test.describe('Help me choose', () => {
   });
 
   test('share reopen: answers surface renders (empty state, no answers yet)', async ({ page }) => {
+    // Writes a synthetic session row via the service-role route and
+    // the answers endpoint needs service-role too: only run where
+    // explicitly intended, never in CI against the production
+    // database with only NEXT_PUBLIC secrets (Dec 21, 2026).
+    test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
     // Create the share link through the API (synthetic snapshot, no lead
     // row), then reopen it: the buyer-facing answers surface must render
     // even when no builder has answered yet.
@@ -256,8 +293,8 @@ test.describe('Help me choose', () => {
     // synthetic session row afterwards (no live data is left behind).
     console.log(`HMC_TEST_SHARE_TOKEN=${token}`);
     await page.goto(`/compare?share=${token}`);
-    await expect(page.getByTestId('share-notice')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByTestId('share-answers')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByTestId('share-notice')).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByTestId('share-answers')).toBeVisible({ timeout: 90_000 });
     await expect(page.getByTestId('share-answers')).toContainText('No answers yet');
     await page.screenshot({ path: `${SHOT}/hmc-share-answers-empty.png`, fullPage: false });
   });

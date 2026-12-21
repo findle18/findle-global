@@ -10,8 +10,9 @@
 // deposit-search controls. Screenshots land in
 // ~/workspace/findle-qa/qr-assistant-2026-11-26/.
 //
-// Sandbox note: same CONNECT forwarder as Help-me-choose
-// (/tmp/hmc-proxy.mjs on 127.0.0.1:8899; HMC_PROXY_SERVER, default on).
+// Sandbox note: route through the CONNECT forwarder
+// (/tmp/hmc-proxy.mjs) ONLY when HMC_PROXY_SERVER is explicitly set —
+// defaulting to 127.0.0.1:8899 breaks runs where it is not running.
 // The admin plan-watch check (duplicate sheet suppression, live) is NOT
 // exercised here — it needs an admin JWT and only Sam's own AIs touch
 // Findle admin; suppression is covered by unit tests + the route's
@@ -19,13 +20,14 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-const PROXY_SERVER = process.env.HMC_PROXY_SERVER || 'http://127.0.0.1:8899';
-test.use({
-  proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
-});
+if (process.env.HMC_PROXY_SERVER) {
+  test.use({
+    proxy: { server: process.env.HMC_PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
+  });
+}
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100';
-const SHOT = '/home/hatch/workspace/findle-qa/qr-assistant-2026-11-26';
+const SHOT = 'test-results/screenshots/qr-assistant';
 const ARBOR = 'arbor-grove-brampton';
 const ARBOR_ID = 'c21-3cf4646d-1f8a-4470-be4d-6ac4785abd4b';
 const QR_SIGN = `/projects/${ARBOR}?src=qr-sign`;
@@ -73,6 +75,10 @@ test('QR code endpoint returns print PNGs for both placements', async ({ request
 });
 
 test('own question: 3-bed + 2 parking → not published + sales-team confirm, then one inquiry', async ({ page }) => {
+  // Writes live rows (lead/watch/checklist) via service-role routes:
+  // only run where that is explicitly intended, never in CI against
+  // the production database with only NEXT_PUBLIC secrets.
+  test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}${QR_SIGN}`);
   await page.getByTestId('qr-own-question').fill('I want a three-bedroom with two parking spots — what is included?');
@@ -100,7 +106,7 @@ test('deposit search: $35k now + $25k in 6 months vs Arbor Grove $80k over 320 d
   await expect(result).toContainText('First payment due: $10,000');
   // $60,000 total cash vs $80,000 due by day 320 → $20,000 short at day 320.
   await expect(result).toContainText('short by $20,000');
-  await expect(result).toContainText('320 days after signing');
+  await expect(result).toContainText('at 320 days');
   await expect(result).toContainText('2026-11-24');
   await expectPhoneClean(page, ['[data-testid="ds-search-button"]']);
   await page.screenshot({ path: `${SHOT}/deposit-search-mobile-390.png` });
@@ -115,6 +121,10 @@ test('deposit search desktop: same shortfall, no overflow', async ({ page }) => 
 });
 
 test('floor-plan watch: opt-in required, then unsubscribe works', async ({ request }) => {
+  // Writes live rows (lead/watch/checklist) via service-role routes:
+  // only run where that is explicitly intended, never in CI against
+  // the production database with only NEXT_PUBLIC secrets.
+  test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
   const noOptIn = await request.post(`${BASE}/api/plan-watch`, {
     data: { email: 'watch-test@example.invalid', projectId: ARBOR_ID, floorPlanName: '3-storey town', scope: 'plan', watchTypes: ['price_change'] },
   });
@@ -134,6 +144,10 @@ test('floor-plan watch: opt-in required, then unsubscribe works', async ({ reque
 });
 
 test('reservation checklist: seeded deposits, revised date keeps previous + updated', async ({ page, request }) => {
+  // Writes live rows (lead/watch/checklist) via service-role routes:
+  // only run where that is explicitly intended, never in CI against
+  // the production database with only NEXT_PUBLIC secrets.
+  test.skip(process.env.E2E_ALLOW_WRITES !== '1', 'write test: set E2E_ALLOW_WRITES=1 with service-role configured');
   const created = await request.post(`${BASE}/api/reservation-checklist`, { data: { projectId: ARBOR_ID } });
   expect(created.status()).toBe(200);
   const { token } = (await created.json()) as { token: string };

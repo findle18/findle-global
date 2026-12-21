@@ -18,16 +18,25 @@
 // Sandbox note: this VM reaches the internet through an egress proxy
 // that requires preemptive Proxy-Authorization on CONNECT, which
 // Chromium never sends (it waits for a 407). A test-only local CONNECT
-// forwarder on 127.0.0.1:8899 (/tmp/hmc-proxy.mjs, not a deliverable)
-// adds the auth header from the env proxy URL; the spec routes the
-// browser through it when HMC_PROXY_SERVER is set (default on).
+// forwarder (/tmp/hmc-proxy.mjs, not a deliverable) can add the auth
+// header; route through it ONLY when HMC_PROXY_SERVER is explicitly
+// set — defaulting to 127.0.0.1:8899 breaks every run (incl. CI) where
+// that forwarder is not running.
+//
+// Current UI (Dec 21, 2026): the "Let builders find me" entry links
+// (lbfm-entry-zero / lbfm-entry-few) lived in the old
+// DirectoryInteractive shell, which /directory no longer renders —
+// there is no brief entry on the directory any more. The brief flow
+// itself (/briefs/new) is unchanged, so the draft test starts there
+// directly, and the directory test asserts today's zero-result state.
 
 import { test, expect, type Page } from '@playwright/test';
 
-const PROXY_SERVER = process.env.HMC_PROXY_SERVER || 'http://127.0.0.1:8899';
-test.use({
-  proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
-});
+if (process.env.HMC_PROXY_SERVER) {
+  test.use({
+    proxy: { server: process.env.HMC_PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
+  });
+}
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100';
 
@@ -56,11 +65,8 @@ async function fillBriefText(page: Page, text: string) {
 }
 
 test.describe('Let builders find me — buyer brief flow', () => {
-  test('directory zero-result entry + example brief draft (desktop)', async ({ page }) => {
-    await page.goto(`${BASE}/directory?city=Brampton&beds=3&type=town&maxPrice=100000`);
-    await expect(page.getByTestId('lbfm-entry-zero')).toBeVisible();
-    await page.getByTestId('lbfm-entry-zero').click();
-    await expect(page).toHaveURL(/\/briefs\/new/);
+  test('example brief draft from /briefs/new (desktop)', async ({ page }) => {
+    await page.goto(`${BASE}/briefs/new`);
     await expect(page.getByTestId('lbfm-nl-input')).toBeVisible();
     await fillBriefText(
       page,
@@ -97,13 +103,15 @@ test.describe('Let builders find me — buyer brief flow', () => {
     await assertPhoneClean(page);
   });
 
-  test('few-match entry shows under the count (1–3 confirmed)', async ({ page }) => {
-    // A narrow Brampton search with few confirmed matches.
-    await page.goto(`${BASE}/directory?city=Brampton&beds=5&type=detached&minPrice=2000000`);
-    const entry = page.getByTestId('lbfm-entry-few');
-    const zero = page.getByTestId('lbfm-entry-zero');
-    // Either the few-match line or the zero-result card must offer the entry.
-    await expect(entry.or(zero).first()).toBeVisible();
+  test('directory zero-result state offers clear filters (no brief entry any more)', async ({ page }) => {
+    // A search with no matches at all: today's empty state, with a way
+    // back. (The lbfm-entry-zero/few brief links are gone with the old
+    // directory shell — see header note.)
+    await page.goto(`${BASE}/directory?q=zzzzqqqq`);
+    await expect(
+      page.getByRole('heading', { name: 'No projects match these filters' }),
+    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Clear filters' })).toBeVisible();
   });
 
   test('demo brief decision view renders offers, gap and actions (desktop)', async ({ page }) => {

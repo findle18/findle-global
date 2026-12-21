@@ -14,6 +14,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   push:
     branches: ['**']
   pull_request:
@@ -51,6 +52,26 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+
+      # Validate Supabase secrets before live tests: absent/invalid
+      # secrets warn loudly and live-DB tests/E2E skip (wrapper in
+      # scripts/run-with-valid-supabase.mjs enforces the same policy);
+      # valid secrets enable them. Never print secret values.
+      - name: Validate Supabase secrets
+        run: |
+          node -e '
+            const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+            const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+            if (!url || !key) { console.warn("::warning::Supabase secrets absent - live-DB tests and E2E will skip"); process.exit(0); }
+            fetch(url.replace(/\/$/, "") + "/rest/v1/c21_portal_listings?select=slug&limit=1", {
+              headers: { apikey: key, Authorization: "Bearer " + key },
+              signal: AbortSignal.timeout(10000),
+            }).then((r) => {
+              if (r.status === 200) console.log("Supabase secrets valid - live-DB tests and E2E enabled");
+              else console.warn("::warning::Supabase secrets set but invalid (HTTP " + r.status + ") - live-DB tests and E2E will skip; re-copy the anon key into the GitHub repo secret");
+            }).catch((e) => console.warn("::warning::Supabase secret probe failed (" + e.message + ") - live-DB tests and E2E will skip"));
+          '
+
       - name: Production build
         run: npm run build
 
@@ -65,6 +86,13 @@ jobs:
             sleep 2
           done
           echo "local server did not start"; cat /tmp/findle-ci-server.log; exit 1
+
+
+      # SEO indexing regression gate (Dec 21, 2026): proposed build's
+      # sitemap counts vs verified production baseline
+      # (data/seo-baseline.json) - 5% warn / 10% review / 20% block.
+      - name: SEO sitemap regression check
+        run: node scripts/seo-regression-check.mjs --base http://localhost:3100
 
       - name: Vitest unit + contract + DB integrity tests
         run: npm test

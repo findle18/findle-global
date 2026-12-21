@@ -18,6 +18,11 @@ test.use({
   ...(process.env.E2E_IGNORE_HTTPS_ERRORS ? { ignoreHTTPSErrors: true } : {}),
 });
 
+// KNOWN APP BUG (Dec 21, 2026, not a stale spec): /finance hub
+// overflows to 488px at 320/375/390px widths — the Nidhi portrait
+// <Image width={480}> in app/finance/page.tsx (#mortgage-help grid)
+// forces min-content width. These assertions intentionally still
+// fail until the app is fixed; do not relax them to 488.
 async function expectNoHorizontalOverflow(page: Page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

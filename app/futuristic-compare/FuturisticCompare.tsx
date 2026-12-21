@@ -11,6 +11,7 @@ import { formatBeds } from '../../lib/format';
 import {
   resolveCompareSelection,
   asLookupClient,
+  parseProjectId,
   COMPARE_MAX,
   type CompareProblem,
 } from '../../lib/project-resolver';
@@ -194,6 +195,21 @@ function CompareView() {
         // renders an empty state. Unresolvable ids are reported, and the
         // valid selections still load.
         const { rows, problems: found, loadFailed } = await resolveCompareSelection(ids, asLookupClient(supabase));
+        // Invalid ?ids= entries are dropped by parseCompareEntries
+        // before the resolver can report them (T03, Dec 21, 2026):
+        // surface them as problems so a bad link is explained, never
+        // a silent "Nothing to compare yet".
+        const invalidUrlIds: CompareProblem[] = shareToken
+          ? []
+          : rawIds
+              .filter((raw) => {
+                const kind = parseProjectId(raw).kind;
+                return kind === 'unknown' || kind === 'demo';
+              })
+              .map((raw) => ({
+                raw,
+                reason: 'This is not a valid project link, so it could not be added.',
+              }));
         setProjects(rows);
         // Persist the MERGED selection (titles backfilled from the
         // resolved rows) so a later bare /compare / refresh reopens the
@@ -212,7 +228,9 @@ function CompareView() {
           );
         }
         // Preserve a share-link problem alongside resolver problems.
-        setProblems((prev) => (shareToken && prev.length ? [...prev, ...found] : found));
+        setProblems((prev) =>
+          shareToken && prev.length ? [...prev, ...found] : [...invalidUrlIds, ...found],
+        );
         // Flag newer information: a live starting price that differs
         // from the snapshot price means the sheet may have changed.
         if (shareToken && rows.length) {

@@ -12,21 +12,37 @@
 // in scope — only Sam's own AIs touch Findle admin); it is verified by
 // code + unit test + the seeded first-run data in 02-build.md.
 // No test writes to any live table. Screenshots land in
-// ~/workspace/findle-qa/price-plan-audit-2026-11-26/.
+// test-results/screenshots/price-plan-audit/ (repo-relative so CI can
+// run this spec unchanged).
 //
 // Sandbox note: same as e2e/help-me-choose.spec.ts — the VM's egress
 // proxy needs preemptive Proxy-Authorization on CONNECT, so the spec
 // routes the browser through the test-only forwarder /tmp/hmc-proxy.mjs
-// (HMC_PROXY_SERVER, default http://127.0.0.1:8899).
+// ONLY when HMC_PROXY_SERVER is explicitly set. Defaulting to the
+// forwarder broke these tests wherever it was not running (CI, and
+// local runs without it).
 
 import { test, expect } from '@playwright/test';
 
-const PROXY_SERVER = process.env.HMC_PROXY_SERVER || 'http://127.0.0.1:8899';
-test.use({
-  proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
-});
+const PROXY_SERVER = process.env.HMC_PROXY_SERVER;
+if (PROXY_SERVER) {
+  test.use({
+    proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
+  });
+}
 
-const SHOT = '/home/hatch/workspace/findle-qa/price-plan-audit-2026-11-26';
+const SHOT = 'test-results/screenshots/price-plan-audit';
+
+// Pre-decline the Dec 19 cookie banner (zero GA) so it never covers
+// page content in screenshots, and allow slow project-page loads on a
+// loaded box beyond the config's 60s test timeout.
+test.beforeEach(async ({ page }) => {
+  const host = new URL(process.env.E2E_BASE_URL || 'http://localhost:3100').hostname;
+  await page.context().addCookies([
+    { name: 'findle-cookie-consent', value: 'declined', domain: host, path: '/' },
+  ]);
+  test.setTimeout(180_000);
+});
 
 test('audit API rejects unauthenticated calls (401)', async ({ request }) => {
   const res = await request.get('/api/admin/price-plan-audit');
@@ -52,20 +68,28 @@ test('(b) banded price renders as a band; compare shows no monthly cost', async 
   await page.goto('/projects/rolling-woods-brampton');
   await expect(page.locator('body')).toContainText(/\$600,000s/);
   await page.goto('/compare?ids=c21-f1157cb0-cdc2-447c-9741-371cf43e5cea');
-  await expect(page.locator('body')).toContainText('Rolling Woods');
-  // Monthly cost (est.) is "—" for a banded price: the exact-only rule
-  // refuses the band floor as a price.
-  await expect(page.locator('body')).toContainText('—');
+  await expect(page.locator('body')).toContainText('Rolling Woods', { timeout: 60_000 });
+  // Estimated monthly mortgage is "Unknown" for a banded price: the
+  // exact-only rule (parseExactLeadingPrice) refuses the band floor as
+  // a price. Assert the row itself, not a stray em dash anywhere.
+  const monthlyRow = page.locator('tr', { hasText: 'Estimated monthly mortgage' }).first();
+  await expect(monthlyRow).toContainText('Unknown', { timeout: 30_000 });
   await page.screenshot({ path: `${SHOT}/case-b-rolling-woods-compare.png`, fullPage: false });
 });
 
 // Pilot project pages render their headline prices (the values the audit
-// reconciles against builder evidence).
+// reconciles against builder evidence). Headlines re-verified Dec 21,
+// 2026 against the local production build (SSR HTML): Heritage
+// "From $619,990" (was $799,990), Parkside $754,990 (was $759,990),
+// Maya Urban Towns $559,990 at its renamed slug (was $619,990 at
+// /projects/maya-towns-brampton, which now 308-redirects there).
+// These are live-data values: if a headline is corrected again, update
+// here with the date rather than loosening the assertion.
 test('pilot project pages render headline prices', async ({ page }) => {
   await page.goto('/projects/heritage-heights-brampton');
-  await expect(page.locator('body')).toContainText('$799,990');
-  await page.goto('/projects/parkside-heights-brampton');
-  await expect(page.locator('body')).toContainText('$759,990');
-  await page.goto('/projects/maya-towns-brampton');
   await expect(page.locator('body')).toContainText('$619,990');
+  await page.goto('/projects/parkside-heights-brampton');
+  await expect(page.locator('body')).toContainText('$754,990');
+  await page.goto('/projects/maya-urban-towns-brampton');
+  await expect(page.locator('body')).toContainText('$559,990');
 });

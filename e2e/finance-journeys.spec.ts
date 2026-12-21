@@ -19,7 +19,7 @@
 // Results from a dev server are provisional until re-run against a
 // production build.
 //
-// /ask note: /ask carries a GENERIC AI-accuracy note ("Ask Findle uses AI
+// /ask note: /ask carries a GENERIC AI-accuracy note ("FindleGPT uses AI
 // and may be inaccurate…"), not a finance-specific disclaimer — the spec
 // below asserts the note that actually exists; a finance disclaimer on
 // /ask is still an open gap (AI finance answers are a later workstream).
@@ -85,12 +85,15 @@ test.describe('Findle Finance — guest journeys', () => {
     await page.getByRole('button', { name: 'See my numbers →' }).click();
 
     // Step 3 — the verdict headline first (plain words, engine figures),
-    // then the four primary results with dollar values.
+    // then the five primary results with dollar values.
     await expect(page.getByTestId('verdict')).toContainText('You need $121,673 in cash and about $3,352 a month.');
+    // Five primary cards (Phase B split the old "additional cash at
+    // closing" into cash-still-to-pay vs cash-due-on-closing-day).
     for (const label of [
       'Next cash milestone',
+      'Cash still to pay from today',
+      'Cash due on the actual closing day',
       'Total planned purchase cash',
-      'Additional cash needed at final closing',
       'Estimated monthly ownership cost',
     ]) {
       await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
@@ -98,36 +101,43 @@ test.describe('Findle Finance — guest journeys', () => {
     // Next milestone is the first published deposit: Back-to-Back Towns $70,000.
     await expect(page.getByText('$70,000.00').first()).toBeVisible();
     // Monthly total: mortgage on $447,992 at 4.79%/25yr ($2,552.25) + $800/mo costs.
-    const monthly = page.locator('text=Estimated monthly ownership cost').locator('..');
+    // .first(): the label also appears in the monthly-split chart copy.
+    const monthly = page.getByText('Estimated monthly ownership cost', { exact: true }).first().locator('..');
     await expect(monthly).toContainText('$3,352.25');
     // Deposit milestones section shows the published schedule, dated from signing.
     await expect(page.getByText('Back-to-Back Towns').first()).toBeVisible();
     await expect(page.getByText('2027-05-05').first()).toBeVisible(); // signing 2026-11-06 + 180 days
   });
 
-  test('Step 3 without a down payment shows the missing input with an inline action', async ({ page }) => {
+  test('Step 3 without entering a down payment uses the disclosed example defaults', async ({ page }) => {
     await page.goto('/finance/test-my-purchase');
     await page.getByRole('button', { name: 'North Gate Trails · Ajax' }).click();
     await page.getByRole('radio', { name: /Back-to-Back Towns/ }).click();
     await page.getByRole('button', { name: 'Continue to your plan →' }).click();
-    // No down payment entered: the flow must ask for it here, not show a
-    // wall of "Unknown" on Step 3.
+    // Current behaviour (guided-journey example assumptions): picking a
+    // project seeds 20% down + the 4.79% example rate, both editable and
+    // labelled as examples — Step 2 no longer blocks on a missing down
+    // payment, and Step 3 must disclose the seeded assumptions.
+    await expect(page.locator('#fin-down-pct')).toHaveValue('20');
+    await expect(page.locator('#fin-rate')).toHaveValue('4.79');
     await page.getByRole('button', { name: 'See my numbers →' }).click();
-    await expect(page.getByText(/Add your planned total down payment/).first()).toBeVisible();
-    // Still on Step 2 (no Step 3 headline has rendered).
-    await expect(page.getByText('Total planned purchase cash', { exact: true })).toHaveCount(0);
-    await page.locator('#fin-down-pct').fill('20');
-    // Rate is user-entered (no prefill) — Step 2→3 needs it too.
-    await page.locator('#fin-rate').fill('4.79');
-    await page.getByRole('button', { name: 'See my numbers →' }).click();
+    await expect(page.getByText('Step 3 of 3 — Your estimate')).toBeVisible();
+    await expect(
+      page.getByText(/20% down · 4\.79% example rate \(editable — not a live rate or lender quote\)/).first(),
+    ).toBeVisible();
     await expect(page.getByText('Total planned purchase cash', { exact: true }).first()).toBeVisible();
+    // Monthly costs were never entered, so the monthly total stays
+    // Unknown with its explanation — never silently $0.
+    await expect(page.getByText(/full monthly figure is unknown — not \$0/)).toBeVisible();
   });
 
   test('project page → Test My Purchase prefill carries the project', async ({ page }) => {
     await page.goto(`/finance/test-my-purchase?project=${NGT_ID}`);
     await expect(page.locator('#fin-price')).toHaveValue('559990');
     await expect(page.getByText(NGT_TITLE).first()).toBeVisible();
-    await expect(page.getByText('Pilot project.').first()).toBeVisible();
+    // The old "Pilot project." tag is gone; the prefill now labels the
+    // listed price basis instead.
+    await expect(page.getByText('Starting price as listed').first()).toBeVisible();
   });
 
   test('project directory page shows the finance preview with a Test My Purchase entry point', async ({ page }) => {
@@ -144,7 +154,8 @@ test.describe('Findle Finance — guest journeys', () => {
       'Price basis',
       'Upcoming deposit',
       'Cumulative deposits',
-      'Estimated additional closing cash',
+      'Cash still to pay from today',
+      'Cash due on closing day',
       'Monthly ownership (shared assumptions)',
     ]) {
       await expect(page.getByText(row, { exact: true }).first()).toBeVisible();
@@ -153,7 +164,7 @@ test.describe('Findle Finance — guest journeys', () => {
 
   test('/ask shows its AI-accuracy note (generic — no finance-specific disclaimer yet)', async ({ page }) => {
     await page.goto('/ask');
-    await expect(page.getByText('Ask Findle uses AI and may be inaccurate.')).toBeVisible();
+    await expect(page.getByText('FindleGPT uses AI and may be inaccurate.')).toBeVisible();
     await expect(page.getByText('Don’t enter sensitive personal or financial information.')).toBeVisible();
   });
 });
