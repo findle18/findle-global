@@ -40,7 +40,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'e2e/playwright-report' }]],
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { open: 'never', outputFolder: 'e2e/playwright-report' }]]
+    : [['list'], ['html', { open: 'never', outputFolder: 'e2e/playwright-report' }]],
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',
