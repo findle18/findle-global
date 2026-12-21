@@ -12,6 +12,12 @@ import {
 } from "../lib/builder-pages";
 import { canonicalDeveloperName, developerKey } from "../lib/developer-aliases";
 import { BLOG_SLUG_OVERRIDES } from "../lib/blog";
+import { evaluateProjectIndexing } from "../lib/project-indexability";
+import {
+  resolveSitemapPart,
+  type SitemapPart,
+  type SitemapSnapshotEntry,
+} from "../lib/sitemap-snapshot";
 
 const siteUrl = "https://www.findle.global";
 
@@ -38,6 +44,18 @@ const siteUrl = "https://www.findle.global";
 // blog entries published_at, agent profiles created_at. Surfaces that
 // first became indexable in the Dec 21, 2026 index-everything change
 // carry "2026-12-21" (their robots/content changed that day).
+//
+// SEO indexing system (Dec 21, 2026): project inclusion is decided by
+// the centralized evaluateProjectIndexing() — the same function behind
+// project-page robots meta and the admin dashboard, so sitemap and
+// metadata can never disagree. Every part is served through the
+// last-known-good guard (lib/sitemap-snapshot.ts): a DB failure, an
+// empty result, or a >=20% shrink serves the validated snapshot
+// instead of a silently reduced sitemap (override for documented
+// intentional removals: SEO_ALLOW_SITEMAP_SHRINK=1). Parts are far
+// below the 50,000-URL protocol limit today (largest: projects
+// ~2,017); lib/seo-regression.ts chunkSitemapEntries + the health
+// check's 40,000 warning cover splitting before the limit is reached.
 //
 // force-dynamic (P1 fix 2026-11-22): a sitemap route is cached by
 // default, so sub-sitemaps only refreshed on deploy and new projects
@@ -234,6 +252,20 @@ interface CatalogueRow {
   city: string | null;
   developer: string | null;
   created_at: string | null;
+  // Buyer-information fields the centralized eligibility decision
+  // reads (same proven column set as /api/admin/seo).
+  title: string | null;
+  price_text: string | null;
+  beds_text: string | null;
+  sqft_text: string | null;
+  image_url: string | null;
+  selling_status: string | null;
+  neighborhood: string | null;
+  deposit_list: string[] | null;
+  highlights: string[] | null;
+  incentives_list: string[] | null;
+  price_basis: string | null;
+  address_text: string | null;
 }
 
 /**
@@ -249,7 +281,7 @@ async function fetchCatalogue(): Promise<CatalogueRow[]> {
   for (let from = 0; ; from += 1000) {
     const { data, error } = await supabase
       .from("c21_portal_listings")
-      .select("slug, city, developer, created_at")
+      .select("slug, city, developer, created_at, title, price_text, beds_text, sqft_text, image_url, selling_status, neighborhood, deposit_list, highlights, incentives_list, price_basis, address_text")
       .order("created_at", { ascending: false })
       .order("id", { ascending: true })
       .range(from, from + 999);
@@ -268,15 +300,22 @@ const dateOnly = (ts: string | null | undefined, fallback: string): string =>
 // Dynamic parts
 // ---------------------------------------------------------------------------
 
-/** Every published project — sold-out and cancelled included (Sam,
- *  Dec 21, 2026). Duplicate slugs collapse to one entry with the
- *  newest created_at. */
+/** Every INDEXABLE project per the centralized decision (sold-out and
+ *  cancelled included — Sam, Dec 21, 2026). Extra rows sharing a slug
+ *  are DUPLICATE; only genuinely empty/private/draft/restricted rows
+ *  are excluded, each with a reason in the admin dashboard. Rows arrive
+ *  newest-first, so the first row per slug owns the canonical URL. */
 function projectEntries(rows: CatalogueRow[]): MetadataRoute.Sitemap {
+  const seen = new Set<string>();
   const latest = new Map<string, string>();
   for (const row of rows) {
     if (!row.slug) continue;
     const segment = slugPathSegment(row.slug);
     if (!segment) continue;
+    const isDuplicateRow = seen.has(segment);
+    seen.add(segment);
+    const decision = evaluateProjectIndexing(row, { isDuplicateRow });
+    if (!decision.inSitemap) continue;
     const ts = dateOnly(row.created_at, "2026-11-04");
     if (!latest.has(segment) || ts > (latest.get(segment) as string)) {
       latest.set(segment, ts);
@@ -486,11 +525,27 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
 
 // ---------------------------------------------------------------------------
 
-export default async function sitemap(props: {
-  id: Promise<string>;
-}): Promise<MetadataRoute.Sitemap> {
-  const id = await props.id;
+function toSnapshotEntries(
+  entries: MetadataRoute.Sitemap,
+): SitemapSnapshotEntry[] {
+  return entries.map((e) => ({
+    url: e.url,
+    lastModified: e.lastModified
+      ? new Date(e.lastModified).toISOString().slice(0, 10)
+      : "2026-12-21",
+  }));
+}
 
+function fromSnapshotEntries(
+  entries: SitemapSnapshotEntry[],
+): MetadataRoute.Sitemap {
+  return entries.map((e) => ({
+    url: e.url,
+    lastModified: new Date(e.lastModified),
+  }));
+}
+
+async function freshPart(id: SitemapPart): Promise<MetadataRoute.Sitemap> {
   switch (id) {
     case "landings":
       return dedupe(staticEntries(landingRoutes));
@@ -505,18 +560,42 @@ export default async function sitemap(props: {
     case "projects":
     case "cities":
     case "developers": {
-      let rows: CatalogueRow[] = [];
-      try {
-        rows = await fetchCatalogue();
-      } catch {
-        rows = [];
-      }
+      // Throws on catalogue failure so the last-known-good guard
+      // serves the snapshot — never an empty/reduced sitemap.
+      const rows = await fetchCatalogue();
       if (id === "projects") return projectEntries(rows);
       if (id === "developers") return developerEntries(rows);
       if (rows.length === 0) return staticEntries(fallbackCityRoutes);
       return cityEntries(rows);
     }
-    default:
-      return [];
   }
+}
+
+export default async function sitemap(props: {
+  id: Promise<string>;
+}): Promise<MetadataRoute.Sitemap> {
+  const id = await props.id;
+  const parts: SitemapPart[] = [
+    "projects", "cities", "landings", "developers",
+    "guides", "blog", "tools", "pages",
+  ];
+  if (!parts.includes(id as SitemapPart)) return [];
+  const part = id as SitemapPart;
+  let fresh: SitemapSnapshotEntry[] | null = null;
+  try {
+    // Bounded generation: a hung catalogue read must fall back to the
+    // last-known-good snapshot, never hang the sitemap (or CI's
+    // regression gate) indefinitely.
+    const entries = await Promise.race([
+      freshPart(part),
+      new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('sitemap generation timeout')), 25_000),
+      ),
+    ]);
+    fresh = toSnapshotEntries(entries);
+  } catch {
+    fresh = null;
+  }
+  const resolved = resolveSitemapPart(part, fresh);
+  return fromSnapshotEntries(resolved.entries);
 }

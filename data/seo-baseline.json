@@ -1,0 +1,15 @@
+{
+  "capturedAt": "2026-12-21",
+  "source": "Live production sitemap counts Dec 21, 2026 (index-everything deploy verified). Pre-deploy regression baseline: 5% warn / 10% review / 20% block per category. Update only after a verified production deploy, in the same commit that documents why counts moved.",
+  "counts": {
+    "projects": 2017,
+    "cities": 1037,
+    "landings": 19,
+    "developers": 850,
+    "guides": 13,
+    "blog": 24,
+    "tools": 27,
+    "pages": 29
+  },
+  "total": 4016
+}
