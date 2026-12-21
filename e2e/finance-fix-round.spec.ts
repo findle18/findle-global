@@ -42,12 +42,18 @@ async function driveToStep3NGT(page: Page, collection: RegExp) {
 test.describe('Fix round — logos', () => {
   test('official logos render in the header, footer, /finance hub and /FindleFinance', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('header img[src="/images/findle-logo-gold.jpg"]')).toBeVisible();
-    await expect(page.locator('footer img[src="/images/findle-logo-gold.jpg"]')).toBeVisible();
+    // SharedNav + FuturisticFooter now carry the constellation logo
+    // (/assets/findle-logo.webp); the old gold jpg header/footer logo
+    // is no longer rendered on the homepage.
+    await expect(page.locator('header img[src="/assets/findle-logo.webp"]')).toBeVisible();
+    await expect(page.locator('footer img[src="/assets/findle-logo.webp"]')).toBeVisible();
     await page.goto('/finance');
     await expect(page.locator('img[src="/images/findle-logo-light.jpg"]').first()).toBeVisible();
+    // /FindleFinance 301-redirects to /finance/mortgages, which still
+    // renders the light logo.
     await page.goto('/FindleFinance');
-    await expect(page.locator('img[src="/images/findle-logo-light.jpg"]')).toBeVisible();
+    await expect(page).toHaveURL(/\/finance\/mortgages$/);
+    await expect(page.locator('img[src="/images/findle-logo-light.jpg"]').first()).toBeVisible();
     // The old invisible wordmark is gone.
     await expect(page.locator('img[src="/findlefinance2.png"]')).toHaveCount(0);
   });
@@ -87,30 +93,36 @@ test.describe('Fix round — Step 3 blank panel (issue 1)', () => {
       const [a, w] = [...grid.children].map((c) => Math.round(c.getBoundingClientRect().height));
       return { assumptions: a, warnings: w };
     });
-    // The warnings list is long; the assumptions card must NOT stretch to match it.
-    expect(boxes.warnings).toBeGreaterThan(800);
+    // The warnings list is the taller card (437px in the Dec 21 run —
+    // the list is shorter than the old >800px); the assumptions card
+    // must NOT stretch to match it (items-start grid).
+    expect(boxes.warnings).toBeGreaterThan(300);
     expect(boxes.assumptions).toBeLessThan(400);
     expect(boxes.assumptions).toBeLessThan(boxes.warnings);
   });
 });
 
 test.describe('Fix round — header with a session (issue 5)', () => {
+  // The legacy SiteNavbar (72px row, "Get VIP Access" pill, ADMIN/LOGOUT
+  // session links) is gone: every surface now renders SharedNav — the
+  // Four Doors + Saved Homes + Sign in + Call Sales pill in one row
+  // (~61px tall at desktop widths, measured Dec 21). There is no
+  // session-link slot any more, so the signed-in case simulates two
+  // extra door links to prove the row still holds one clean line.
   async function injectSessionLinks(page: Page) {
     await page.evaluate(() => {
-      const nav = document.querySelector('header nav div.hidden.md\\:flex');
-      if (!nav || nav.querySelector('[data-simulated-session]')) return;
-      const a = document.createElement('a');
-      a.href = '/admin/add-listing';
-      a.textContent = 'ADMIN';
-      a.dataset.simulatedSession = '1';
-      a.className = 'text-[12px] font-semibold tracking-wide uppercase text-red-600 hover:text-red-500 transition duration-300';
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = 'LOGOUT';
-      b.dataset.simulatedSession = '1';
-      b.className = 'text-[12px] font-semibold tracking-wide uppercase text-[#8a8578] hover:text-red-600 cursor-pointer transition duration-300';
-      nav.appendChild(a);
-      nav.appendChild(b);
+      const doors = document.querySelector('header .sn-doors');
+      if (!doors || doors.querySelector('[data-simulated-session]')) return;
+      for (const label of ['ADMIN', 'LOGOUT']) {
+        const a = document.createElement('a');
+        a.href = '/admin/add-listing';
+        a.textContent = label;
+        a.dataset.simulatedSession = '1';
+        a.className = 'sn-door';
+        a.style.cssText =
+          'padding:8px 10px;font-weight:750;font-size:14px;color:#40536B;text-decoration:none;white-space:nowrap';
+        doors.appendChild(a);
+      }
     });
   }
 
@@ -118,78 +130,77 @@ test.describe('Fix round — header with a session (issue 5)', () => {
     return page.evaluate(() => {
       const header = document.querySelector('header')!;
       const nav = document.querySelector('header nav')!;
-      const items = [...document.querySelectorAll('header nav div.hidden.md\\:flex > a, header nav div.hidden.md\\:flex > button')];
-      // Flex items are vertically CENTERED, so compare center-Y (one flex
-      // line), not tops — the tall CTA pill and the plain text links have
-      // different tops by design. Also record each text link's height: a
-      // wrapped label ("Talk to Findle / Expert") would be ~2 lines tall.
+      const items = [...document.querySelectorAll('header .sn-doors > a, header .sn-call')];
+      // Flex items are vertically CENTERED, so compare center-Y (one
+      // flex line), not tops. Also record each item's height: a
+      // wrapped label would be ~2 lines tall.
       const centers = items.map((el) => {
         const r = el.getBoundingClientRect();
         return Math.round(r.top + r.height / 2);
       });
-      const linkHeights = items
-        .filter((el) => !el.textContent!.includes('Get VIP Access'))
-        .map((el) => Math.round(el.getBoundingClientRect().height));
-      const cta = [...document.querySelectorAll('header nav a')].find((a) => a.textContent!.includes('Get VIP Access'))!;
-      const brand = [...document.querySelectorAll('header nav span')].find((s) => s.textContent === 'Findle Global')!;
-      const tagline = [...document.querySelectorAll('header nav span')].find((s) => s.textContent === 'Early Access · Maximum Value')!;
+      const linkHeights = items.map((el) => Math.round(el.getBoundingClientRect().height));
       return {
         headerH: Math.round(header.getBoundingClientRect().height),
         navH: Math.round(nav.getBoundingClientRect().height),
         centers,
         linkHeights,
-        ctaH: Math.round(cta.getBoundingClientRect().height),
         navScroll: nav.scrollWidth,
         navClient: nav.clientWidth,
-        taglineTop: Math.round(tagline.getBoundingClientRect().top),
-        brandBottom: Math.round(brand.getBoundingClientRect().bottom),
+        docScroll: document.documentElement.scrollWidth,
+        docClient: document.documentElement.clientWidth,
       };
     });
   }
 
+  function expectOneCleanLine(m: Awaited<ReturnType<typeof measureHeader>>) {
+    // One SharedNav row: ~61px at desktop widths (54px min-height row
+    // + borders), never the old 72px navbar or a wrapped second line.
+    expect(m.navH).toBeGreaterThanOrEqual(54);
+    expect(m.navH).toBeLessThanOrEqual(64);
+    expect(m.headerH).toBe(m.navH);
+    expect(Math.max(...m.centers) - Math.min(...m.centers)).toBeLessThanOrEqual(2);
+    expect(Math.max(...m.linkHeights)).toBeLessThanOrEqual(44);
+    expect(m.navScroll).toBeLessThanOrEqual(m.navClient + 1);
+    expect(m.docScroll).toBeLessThanOrEqual(m.docClient + 1);
+  }
+
   for (const width of [1920, 1440]) {
-    test(`signed-in header stays one clean 72px line at ${width}px`, async ({ page }) => {
+    test(`signed-in header stays one clean line at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
       await injectSessionLinks(page);
-      const m = await measureHeader(page);
-      // 72px nav row + the 2px gold hairline above it = 74px header.
-      expect(m.navH).toBe(72);
-      expect(m.headerH).toBe(74);
-      // All items share one vertical center (one flex line) and no label
-      // wraps to two lines (single-line height for 13px text).
-      expect(Math.max(...m.centers) - Math.min(...m.centers)).toBeLessThanOrEqual(2);
-      expect(Math.max(...m.linkHeights)).toBeLessThanOrEqual(24);
-      expect(m.ctaH).toBeGreaterThanOrEqual(30);
-      expect(m.ctaH).toBeLessThanOrEqual(48); // a normal pill, not a tall oval
-      expect(m.taglineTop).toBeGreaterThanOrEqual(m.brandBottom - 1); // no overlap
-      expect(m.navScroll).toBeLessThanOrEqual(m.navClient + 1);
+      expectOneCleanLine(await measureHeader(page));
     });
   }
 
-  test('logged-out header stays one clean 72px line at 1920px', async ({ page }) => {
+  test('logged-out header stays one clean line at 1920px', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });
     await page.goto('/');
-    const m = await measureHeader(page);
-    expect(m.navH).toBe(72);
-    expect(m.headerH).toBe(74);
-    expect(Math.max(...m.centers) - Math.min(...m.centers)).toBeLessThanOrEqual(2);
-    expect(Math.max(...m.linkHeights)).toBeLessThanOrEqual(24);
-    expect(m.navScroll).toBeLessThanOrEqual(m.navClient + 1);
+    expectOneCleanLine(await measureHeader(page));
   });
 });
 
 test.describe('Fix round — chat button at narrow widths (issue 6)', () => {
   test.use({ viewport: { width: 500, height: 900 } });
 
-  test('floating button hides while the intro form is on screen', async ({ page }) => {
+  test('FindleGPT pill stays visible and the intro form stays reachable', async ({ page }) => {
+    // The old ChatWidget ("Chat with Findle", which hid while
+    // #mortgage-help was on screen) has been replaced by the FindleGPT
+    // pill ("Open FindleGPT guide"), which does NOT hide over the intro
+    // form. Assert current behaviour plus the issue-6 intent: the Name
+    // field is reachable and fillable with nothing covering it.
     await page.goto('/finance');
-    const chat = page.getByRole('button', { name: 'Chat with Findle' });
+    const chat = page.getByRole('button', { name: 'Open FindleGPT guide' });
     await expect(chat).toBeVisible();
     await page.locator('#mortgage-help').scrollIntoViewIfNeeded();
-    await expect(chat).toBeHidden();
-    // The Name field is reachable with nothing covering it.
-    await expect(page.locator('#fin-enq-name')).toBeVisible();
+    await expect(chat).toBeVisible();
+    const name = page.locator('#fin-enq-name');
+    await name.scrollIntoViewIfNeeded();
+    await expect(name).toBeVisible();
+    // Fill performs Playwright's hit-target check — it fails if the
+    // floating pill covers the field.
+    await name.fill('Test Visitor');
+    await expect(name).toHaveValue('Test Visitor');
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(chat).toBeVisible();
   });
@@ -238,15 +249,20 @@ test.describe('Streamline — NGT acceptance via the new 3-step flow', () => {
     await page.locator('#fin-other-mo').fill('0');
     await page.getByRole('button', { name: 'See my numbers →' }).click();
 
-    await expect(page.getByText('Step 3 of 3 — Your answer')).toBeVisible();
+    await expect(page.getByText('Step 3 of 3 — Your estimate')).toBeVisible();
     await expect(page.getByTestId('verdict')).toContainText('You need $121,673 in cash and about $3,352 a month.');
     await expect(page.getByText('$121,672.80').first()).toBeVisible();
     await expect(page.getByText('$2,552.25').first()).toBeVisible();
     await expect(page.getByText('$100,000.00').first()).toBeVisible();
-    await expect(page.getByText('2027-04-05').first()).toBeVisible();
+    // The 30' schedule is now published as a window, not dated
+    // instalments: no resolved due date is shown (the old spec
+    // expected a computed 2027-04-05).
+    await expect(
+      page.getByText('Within 150 days of signing — exact day per instalment not published').first(),
+    ).toBeVisible();
     await expect(page.getByText('$28,327.20').first()).toBeVisible();
     // Plain meanings, not jargon.
-    await expect(page.getByText('Everything you pay before you get the keys.')).toBeVisible();
+    await expect(page.getByText('Everything you pay before you get the keys — down payment plus closing costs. Excludes the reserve.')).toBeVisible();
     await expect(page.getByText('Closing Shield')).toHaveCount(0);
   });
 
@@ -278,7 +294,9 @@ test.describe('Streamline — NGT acceptance via the new 3-step flow', () => {
     const slider = page.locator('#fin-down-slider');
     await expect(slider).toBeVisible();
     await expect(slider).toHaveValue('20');
-    await expect(page.locator('#fin-down-live')).toContainText('Not set yet');
+    // Picking a project seeds the disclosed 20% example down payment,
+    // so the live line starts set (it used to read "Not set yet").
+    await expect(page.locator('#fin-down-live')).toContainText('$111,998.00 · 20% of $559,990.00');
     // Real keyboard interaction (a click would position the slider by
     // click-point, not by step): focus, left to 19%, then right to 20%.
     await slider.focus();

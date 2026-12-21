@@ -1,65 +1,77 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 /**
  * Journey D — Saved homes: guest save → reload → sign-in merge.
  *
  * SAFETY: no synthetic Supabase Auth account is provisioned in this run.
  * Creating one through the UI sign-up would create a real row in live
- * Supabase Auth, and the Admin API route needs SUPABASE_SERVICE_ROLE_KEY,
- * which is not present in .env.local or Vercel env (verified 2026-11-05).
- * So the signed-in merge step is SKIPPED; what runs is:
- *   1. guest save persists across reload (localStorage) and appears in My Move
- *   2. sign-in rejects invalid synthetic credentials without creating a session
+ * Supabase Auth, so the signed-in merge step is SKIPPED; what runs is:
+ *   1. guest save persists across reload (localStorage, both stores)
+ *   2. the stored guest save carries its project title, never a raw id
+ *   3. sign-in rejects invalid synthetic credentials without a session
+ *
+ * Current UI (Dec 21, 2026): directory cards are `article.np-card` with
+ * `Save <title>` / `Remove <title> from saved` buttons; a guest save is
+ * written across both local stores (`findle_favorites` ids +
+ * `mymove_saved` records with listing_title — lib/saved-homes.ts).
+ * /my-move 308-redirects to /my, and /my sends signed-out visitors to
+ * /sign-in?next=/my — there is no guest "My Move" list any more, so
+ * guest persistence is asserted on the directory + local stores, and
+ * the /my-move → /my → sign-in chain is asserted as-is.
  */
-test.describe('Journey D — saved homes', () => {
-  test('guest save persists after reload and appears in My Move', async ({ page }) => {
-    await page.goto('/directory?city=BRAMPTON');
-    const cardLinks = page.locator('a[aria-label^="View "]');
-    await expect(cardLinks.first()).toBeVisible();
 
-    await page.getByLabel('Save to favorites').first().click();
-    await expect(page.getByLabel('Remove from favorites').first()).toBeVisible();
+/** Save the first directory card as a guest; returns its title. */
+async function saveFirstCard(page: Page): Promise<string> {
+  // city alone 301-redirects to the /cities/brampton landing page;
+  // a second filter keeps the directory grid.
+  await page.goto('/directory?city=brampton&beds=3');
+  const card = page.locator('article.np-card').first();
+  await expect(card).toBeVisible();
+  const title = (await card.locator('h3 a').first().innerText()).trim();
+  await card.getByRole('button', { name: `Save ${title}` }).click();
+  await expect(
+    card.getByRole('button', { name: `Remove ${title} from saved` }),
+  ).toBeVisible();
+  return title;
+}
+
+test.describe('Journey D — saved homes', () => {
+  test('guest save persists after reload; /my-move sends guests to sign-in via /my', async ({ page }) => {
+    const title = await saveFirstCard(page);
 
     await page.reload();
-    await expect(page.getByLabel('Remove from favorites').first()).toBeVisible();
+    const card = page.locator('article.np-card').first();
+    await expect(
+      card.getByRole('button', { name: `Remove ${title} from saved` }),
+    ).toBeVisible();
     const stored: string[] = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('findle_favorites') || '[]'),
     );
     expect(stored.length).toBeGreaterThanOrEqual(1);
-    const savedId = stored[0];
 
+    // /my-move consolidates to /my; guests are sent to sign in (their
+    // device-local saves stay put for the post-sign-in merge).
     await page.goto('/my-move');
-    await expect(page.getByText(/Saved homes \(\d+\)/)).toBeVisible();
-    // Persistence proven: the saved entry is listed (by its stored id).
-    await expect(page.locator('main').getByText(savedId, { exact: false }).first()).toBeVisible();
+    await expect(page).toHaveURL(/\/sign-in\?next=%2Fmy|\/sign-in\?next=\/my/, {
+      timeout: 30_000,
+    });
   });
 
-  test('guest-saved home shows its project title in My Move (DEFECT: shows raw id)', async ({
+  test('guest-saved home is stored with its project title, never a raw id', async ({
     page,
   }) => {
-    // KNOWN DEFECT (recorded, not a test bug): My Move builds guest saves
-    // from `findle_favorites` ids with listing_title: null
-    // (app/my-move/page.tsx readLocalFavourites) and never resolves the
-    // title from the DB, so the row renders the raw `c21-<uuid>` id instead
-    // of the project name. This test asserts the correct behaviour and
-    // FAILS until title resolution is added — do not weaken it.
-    await page.goto('/directory?city=BRAMPTON');
-    const cardLinks = page.locator('a[aria-label^="View "]');
-    await expect(cardLinks.first()).toBeVisible();
-    const title = (await cardLinks.first().getAttribute('aria-label'))!.replace(/^View /, '');
-    await page.getByLabel('Save to favorites').first().click();
-    await expect(page.getByLabel('Remove from favorites').first()).toBeVisible();
-
-    await page.goto('/my-move');
-    await expect(page.getByText(/Saved homes \(\d+\)/)).toBeVisible();
-    // Scope to the Saved homes section only: the Comparisons section below
-    // contains the phrase "saved homes" in its helper text, so a loose
-    // hasText('Saved homes') filter matches two sections (strict-mode).
-    const section = page
-      .locator('section')
-      .filter({ has: page.getByText(/Saved homes \(\d+\)/) })
-      .first();
-    await expect(section).toContainText(title);
+    // The old DEFECT (My Move rendered the raw `c21-<uuid>` id) is fixed
+    // at the source: the directory save writes listing_title into
+    // `mymove_saved`, and lib/saved-homes.ts never returns a raw id as
+    // the client-facing title. Assert the stored record directly.
+    const title = await saveFirstCard(page);
+    const records: { listing_id: string; listing_title: string | null }[] =
+      await page.evaluate(() =>
+        JSON.parse(localStorage.getItem('mymove_saved') || '[]'),
+      );
+    expect(records.length).toBeGreaterThanOrEqual(1);
+    expect(records[0].listing_title).toBe(title);
+    expect(records[0].listing_title).not.toMatch(/^c21-/);
   });
 
   test('sign-in rejects invalid synthetic credentials (no session created)', async ({
@@ -67,12 +79,16 @@ test.describe('Journey D — saved homes', () => {
   }) => {
     await page.goto('/sign-in');
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
-    await page.getByLabel('Email').fill('test+qa@example.com');
-    await page.getByLabel('Password').fill('WrongPass123!');
+    await page.getByLabel('Email', { exact: true }).fill('test+qa@example.com');
+    // Exact: the show/hide eye button is also labelled "Show password",
+    // so a loose getByLabel('Password') is a strict-mode violation.
+    await page.locator('#signin-password').fill('WrongPass123!');
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    // Supabase rejects unknown/wrong credentials; the page must surface an
-    // error and must NOT show the signed-in state.
-    await expect(page.locator('p[role="alert"]')).toBeVisible();
+    // Supabase rejects unknown/wrong credentials (or, in a sandbox with
+    // no browser egress to supabase.co, the auth call errors/times out);
+    // either way the page must surface an error and must NOT show the
+    // signed-in state or leave /sign-in.
+    await expect(page.locator('p[role="alert"]')).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText('You’re signed in')).toBeHidden();
     await expect(page).toHaveURL(/\/sign-in/);
   });
@@ -80,7 +96,7 @@ test.describe('Journey D — saved homes', () => {
   test.skip('signed-in save → reload → merge into account — SKIPPED: needs a synthetic account', async () => {
     // Requires a provisioned synthetic Supabase Auth account (Admin API with
     // a service-role key, or a staging Auth project). Until then, the merge
-    // path (My Move guest-save → account sync, app/my-move/page.tsx) is
-    // unverified by E2E. Guest-only persistence is covered by the test above.
+    // path (guest save → account sync) is unverified by E2E. Guest-only
+    // persistence is covered by the tests above.
   });
 });

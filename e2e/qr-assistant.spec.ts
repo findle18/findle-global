@@ -10,8 +10,9 @@
 // deposit-search controls. Screenshots land in
 // ~/workspace/findle-qa/qr-assistant-2026-11-26/.
 //
-// Sandbox note: same CONNECT forwarder as Help-me-choose
-// (/tmp/hmc-proxy.mjs on 127.0.0.1:8899; HMC_PROXY_SERVER, default on).
+// Sandbox note: route through the CONNECT forwarder
+// (/tmp/hmc-proxy.mjs) ONLY when HMC_PROXY_SERVER is explicitly set —
+// defaulting to 127.0.0.1:8899 breaks runs where it is not running.
 // The admin plan-watch check (duplicate sheet suppression, live) is NOT
 // exercised here — it needs an admin JWT and only Sam's own AIs touch
 // Findle admin; suppression is covered by unit tests + the route's
@@ -19,10 +20,11 @@
 
 import { test, expect, type Page } from '@playwright/test';
 
-const PROXY_SERVER = process.env.HMC_PROXY_SERVER || 'http://127.0.0.1:8899';
-test.use({
-  proxy: { server: PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
-});
+if (process.env.HMC_PROXY_SERVER) {
+  test.use({
+    proxy: { server: process.env.HMC_PROXY_SERVER, bypass: 'localhost,127.0.0.1' },
+  });
+}
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:3100';
 const SHOT = '/home/hatch/workspace/findle-qa/qr-assistant-2026-11-26';
@@ -100,7 +102,7 @@ test('deposit search: $35k now + $25k in 6 months vs Arbor Grove $80k over 320 d
   await expect(result).toContainText('First payment due: $10,000');
   // $60,000 total cash vs $80,000 due by day 320 → $20,000 short at day 320.
   await expect(result).toContainText('short by $20,000');
-  await expect(result).toContainText('320 days after signing');
+  await expect(result).toContainText('at 320 days');
   await expect(result).toContainText('2026-11-24');
   await expectPhoneClean(page, ['[data-testid="ds-search-button"]']);
   await page.screenshot({ path: `${SHOT}/deposit-search-mobile-390.png` });

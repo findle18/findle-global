@@ -21,12 +21,13 @@ const PAGES: Array<{ name: string; url: string; ready: string }> = [
     url: '/directory/c21-60586363-57f7-4527-87b7-82217f744ea8',
     ready: 'text=Heritage Heights',
   },
-  // NOTE: the ask input's aria-label was "Ask Findle Finance" at spec-writing
-  // time; the BRAND-001 revert renamed it to "Ask Findle" (another agent's
-  // in-flight change, verified in app/ask/page.tsx). Placeholder is the
-  // stabler hook if it moves again.
-  { name: 'ask', url: '/ask', ready: 'input[aria-label="Ask Findle"]' },
-  { name: 'my-move', url: '/my-move', ready: 'text=My Move' },
+  // The ask input is labelled "FindleGPT" (app/ask/page.tsx, verified
+  // Dec 21, 2026 — the old "Ask Findle" label no longer exists, which
+  // made this scan time out and record a scan error instead of scanning).
+  { name: 'ask', url: '/ask', ready: 'input[aria-label="FindleGPT"]' },
+  // /my-move 308-redirects to /my (My Findle) since Nov 26, 2026; scan
+  // the canonical page, not the redirect.
+  { name: 'my-findle', url: '/my', ready: 'text=My Findle' },
 ];
 
 type ViolationSummary = {
@@ -44,7 +45,7 @@ type ViolationSummary = {
 };
 
 test.describe('Accessibility — axe-core (recorded, not failed on)', () => {
-  test('axe scan: homepage, directory, detail, ask, my-move', async ({ page }) => {
+  test('axe scan: homepage, directory, detail, ask, my-findle', async ({ page }) => {
     const results: ViolationSummary[] = [];
 
     for (const p of PAGES) {
@@ -92,7 +93,9 @@ test.describe('Accessibility — axe-core (recorded, not failed on)', () => {
     });
     console.log(`[a11y] TOTAL violations: ${total} across ${results.length} pages`);
     // Deliberately no assertion on violations — see header. The scan itself
-    // must complete; a page failing to load is a real failure (above).
+    // must complete; a page failing to load/scan is a real failure, not a
+    // recorded finding (a stale ready-selector previously hid behind this).
     expect(results.length).toBe(PAGES.length);
+    expect(failedScans).toEqual([]);
   });
 });
