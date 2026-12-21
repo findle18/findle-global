@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 268 >>
+stream
+BT /F1 13 Tf 40 760 Td 16 TL
+(TEST DOCUMENT — FICTIONAL DATA ONLY — NOT A REAL BUILDER OFFER) Tj
+T*
+(Testville Homes — Maple Test Towns) Tj
+T*
+(Price Worksheet — November 1, 2026) Tj
+T*
+(Unit 207 — 1 Bedroom, 612 sq ft) Tj
+T*
+(Purchase Price: $749,000) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 7 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 340 >>
+stream
+BT /F1 13 Tf 40 760 Td 16 TL
+(TEST DOCUMENT — FICTIONAL DATA ONLY — NOT A REAL BUILDER OFFER) Tj
+T*
+(Testville Homes — Maple Test Towns) Tj
+T*
+(Updated Price Worksheet — November 20, 2026) Tj
+T*
+(Unit 207 — 1 Bedroom, 612 sq ft) Tj
+T*
+(Purchase Price: $769,000) Tj
+T*
+(Deposit: $10,000 at signing, balance of 15% in 90 days) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000000566 00000 n 
+0000000692 00000 n 
+0000001083 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1153
+%%EOF

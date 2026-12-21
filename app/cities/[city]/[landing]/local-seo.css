@@ -1,0 +1,79 @@
+/* Ontario local-SEO landing pages — Futuristic White, scoped. */
+.fw-local-seo {
+  --ls-bg: #f6f8f9;
+  --ls-paper: #ffffff;
+  --ls-ink: #0b1533;
+  --ls-ink-2: #39425a;
+  --ls-ink-3: #6a7287;
+  --ls-line: rgba(11, 21, 51, 0.1);
+  --ls-teal: #0a8ea3;
+  --ls-cyan: #42e5f7;
+  background: var(--ls-bg);
+  color: var(--ls-ink);
+  font-family: "Helvetica Neue", var(--font-inter-tight), Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
+}
+.fw-local-seo a { color: inherit; }
+.ls-wrap { max-width: 1240px; margin: 0 auto; padding: 128px 20px 64px; }
+.ls-crumb { font-size: 13px; color: var(--ls-ink-3); margin-bottom: 20px; overflow-wrap: anywhere; }
+.ls-crumb a { text-decoration: none; }
+.ls-crumb a:hover { color: var(--ls-ink); }
+.ls-kicker { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ls-ink-3); }
+.fw-local-seo h1 {
+  font-family: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(34px, 5vw, 60px);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin: 12px 0 0;
+  max-width: 920px;
+}
+.fw-local-seo h2 { font-size: clamp(24px, 3vw, 36px); font-weight: 400; letter-spacing: -0.02em; margin: 0 0 16px; }
+.ls-lede { font-size: 17px; line-height: 1.6; color: var(--ls-ink-2); max-width: 780px; margin-top: 20px; }
+.ls-caveat {
+  max-width: 780px; margin-top: 16px; padding: 14px 16px;
+  background: var(--ls-paper); border: 1px solid var(--ls-line); border-radius: 14px;
+  font-size: 14px; color: var(--ls-ink-2);
+}
+.ls-section { margin-top: 48px; }
+.ls-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 18px; }
+.ls-card {
+  background: var(--ls-paper); border: 1px solid var(--ls-line); border-radius: 18px;
+  overflow: hidden; display: flex; flex-direction: column;
+  box-shadow: 0 1px 1px rgba(11,21,51,.04), 0 8px 24px -12px rgba(11,21,51,.14);
+}
+.ls-card img { width: 100%; height: 180px; object-fit: cover; display: block; background: #e8edf0; }
+.ls-card-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.ls-card h3 { margin: 0; font-size: 20px; line-height: 1.2; }
+.ls-card h3 a { text-decoration: none; }
+.ls-card h3 a:hover { color: var(--ls-teal); }
+.ls-builder { color: var(--ls-ink-3); font-size: 14px; margin: 0; }
+.ls-plan {
+  background: rgba(66, 229, 247, 0.14); border: 1px solid rgba(10, 142, 163, 0.35);
+  border-radius: 12px; padding: 10px 12px; font-size: 14px;
+}
+.ls-facts { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; font-size: 14px; }
+.ls-facts dt { color: var(--ls-ink-3); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; }
+.ls-facts dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.ls-ctas { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; }
+.ls-btn {
+  display: inline-block; padding: 11px 16px; border-radius: 999px; font-size: 14px;
+  font-weight: 600; text-decoration: none; border: 1px solid var(--ls-ink);
+}
+.ls-btn-primary { background: var(--ls-ink); color: #fff !important; }
+.ls-btn-ghost { background: transparent; color: var(--ls-ink); }
+.ls-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 780px; }
+.ls-links a {
+  display: block; background: var(--ls-paper); border: 1px solid var(--ls-line);
+  border-radius: 14px; padding: 14px 16px; text-decoration: none; font-size: 15px;
+}
+.ls-links a:hover { border-color: var(--ls-teal); }
+.ls-note { font-size: 13.5px; color: var(--ls-ink-3); max-width: 780px; margin-top: 16px; }
+.ls-footer { margin-top: 56px; border-top: 1px solid var(--ls-line); padding-top: 20px; font-size: 13px; color: var(--ls-ink-3); }
+@media (max-width: 480px) {
+  .ls-wrap { padding: 104px 16px 48px; }
+  .ls-facts { grid-template-columns: 1fr; }
+  .ls-btn { flex: 1 1 100%; text-align: center; }
+}

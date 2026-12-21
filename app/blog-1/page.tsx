@@ -1,24 +1,24 @@
 import Link from 'next/link';
-import SiteNavbar from '../components/SiteNavbar';
 import Footer from '../components/Footer';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Is Pre-Construction Worth It in 2026? | Findle Global',
+  title: 'Is Pre-Construction Worth It in 2026? | Findle',
   description: 'Pre-construction in 2026 isn\'t dead — but the math changed. A clear-eyed look at appraisal gaps, the $130K HST rebate, rates, and who should actually buy.',
   alternates: {
-    canonical: 'https://www.findleglobal.com/guides/is-buying-pre-construction-worth-it-2026',
+    canonical: 'https://www.findle.global/blog-1',
   },
   openGraph: {
     title: 'Is Pre-Construction Worth It in 2026? The Honest Answer',
     description: 'The pre-con market reset is real. Here\'s who wins, who loses, and how the new HST rebate rewrites the math for end-users.',
+    images: [{ url: "/og-share.jpg", width: 1200, height: 630, alt: "Findle — Ask about any pre-con project in Ontario" }],
   },
 };
 
 export default function IsBuyingPreConstructionWorthIt2026Page() {
   return (
     <main
-      className="min-h-screen text-slate-100 selection:bg-indigo-500 selection:text-white relative overflow-x-hidden font-mono"
+      className="min-h-screen text-[#FFFFFF] selection:bg-[#151C67] selection:text-[#FFFFFF] relative overflow-x-hidden font-sans"
       style={{
         backgroundImage:
           "linear-gradient(180deg, rgba(3, 3, 5, 0.76), rgba(3, 3, 5, 0.9)), url('/precon-worth.jpg')",
@@ -28,71 +28,93 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
         backgroundRepeat: 'no-repeat',
       }}
     >
+      {/* F05: Article schema — headline, dates and author are the page's own. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: 'Is Buying Pre-Construction Worth It in 2026?',
+            description:
+              "Pre-construction in 2026 isn't dead — but the math changed. A clear-eyed look at appraisal gaps, the $130K HST rebate, rates, and who should actually buy.",
+            author: { '@type': 'Organization', name: 'Findle', url: 'https://www.findle.global/' },
+            publisher: {
+              '@type': 'Organization',
+              name: 'Findle',
+              url: 'https://www.findle.global/',
+              logo: { '@type': 'ImageObject', url: 'https://www.findle.global/findle.png' },
+            },
+            datePublished: '2026-08-14',
+            dateModified: '2026-08-14',
+            mainEntityOfPage: 'https://www.findle.global/blog-1',
+          }),
+        }}
+      />
       {/* Background Glow */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[400px] bg-gradient-to-b from-indigo-950/15 via-transparent to-transparent pointer-events-none z-0" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[400px] bg-gradient-to-b from-[#0E144E]/15 via-transparent to-transparent pointer-events-none z-0" />
       
-      <SiteNavbar />
 
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 relative z-10 font-sans">
         
         {/* Article Header */}
-        <header className="mb-12 border-b border-slate-800 pb-8 font-mono">
-          <div className="flex items-center gap-3 text-[9px] uppercase tracking-[0.22em] text-indigo-400 mb-3">
+        <header className="mb-12 border-b border-[#263C6D] pb-8 font-sans">
+          <div className="flex items-center gap-3 text-[9px] uppercase tracking-[0.22em] text-[#FFFFFF] mb-3">
             <span>Last Updated: August 14, 2026</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-[-0.05em] text-white leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-black uppercase tracking-[-0.05em] text-[#FFFFFF] leading-tight">
             Is Buying Pre-Construction Worth It in 2026?
           </h1>
-          <p className="mt-4 text-base sm:text-lg text-slate-400 font-sans">
+          <p className="mt-4 text-base sm:text-lg text-[#D9D9D9] font-sans">
             A Findle Global Market Breakdown — Discover Tomorrow Today. Focused on Canada and the Greater Toronto Area.
           </p>
         </header>
 
         {/* The 50-Word Answer Box */}
-        <section className="mb-12 rounded-2xl border border-indigo-500/30 bg-indigo-950/20 p-6 sm:p-8 backdrop-blur-sm">
-          <h2 className="text-xs uppercase tracking-[0.2em] text-indigo-400 font-mono mb-3">
+        <section className="mb-12 rounded-2xl border border-[#42E5F7]/30 bg-indigo-950/20 p-6 sm:p-8 backdrop-blur-sm">
+          <h2 className="text-xs uppercase tracking-[0.2em] text-[#FFFFFF] font-sans mb-3">
             The 50-Word Answer
           </h2>
-          <p className="text-base text-slate-200 leading-relaxed font-sans">
+          <p className="text-base text-[#FFFFFF] leading-relaxed font-sans">
             Is buying pre-construction worth it in 2026? For end-users who qualify at today&apos;s rates and plan to hold, increasingly yes — the new HST rebate can erase up to $130,000 in tax on homes up to $1M. For speculative investors banking on quick appreciation, mostly no. The gamble that defined 2021 is gone.
           </p>
         </section>
 
         {/* Quick Summary Box */}
-        <section className="mb-12 rounded-2xl border border-slate-800 bg-slate-900/40 p-6 sm:p-8">
-          <h3 className="text-xs uppercase tracking-[0.2em] text-slate-400 font-mono mb-4">
+        <section className="mb-12 rounded-2xl border border-[#263C6D] bg-[#0E144E]/70 p-6 sm:p-8">
+          <h3 className="text-xs uppercase tracking-[0.2em] text-[#D9D9D9] font-sans mb-4">
             Quick Summary Box
           </h3>
-          <ul className="space-y-3 text-sm text-slate-300 font-sans">
+          <ul className="space-y-3 text-sm text-[#D9D9D9] font-sans">
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400 mt-1">●</span>
+              <span className="text-[#FFFFFF] mt-1">●</span>
               <span><strong>The reset is real.</strong> Toronto condo prices are down roughly 25–28% from their 2022 peak, and 2026 is the year the largest wave of pre-con completions collides with that gap.</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400 mt-1">●</span>
+              <span className="text-[#FFFFFF] mt-1">●</span>
               <span><strong>The risk moved from the project to the buyer.</strong> The deciding factor is no longer which building — it&apos;s whether you can close at contract price if the appraisal comes in low.</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400 mt-1">●</span>
+              <span className="text-[#FFFFFF] mt-1">●</span>
               <span><strong>The rebate changes everything for end-users.</strong> Agreements signed April 1, 2026–March 31, 2027 can qualify for up to $130,000 in combined HST relief on homes up to $1M.</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400 mt-1">●</span>
+              <span className="text-[#FFFFFF] mt-1">●</span>
               <span><strong>Rates are stable, not falling.</strong> The Bank of Canada has held at 2.25% for six consecutive decisions. Cheap money isn&apos;t coming to bail anyone out.</span>
             </li>
             <li className="flex items-start gap-2">
-              <span className="text-indigo-400 mt-1">●</span>
+              <span className="text-[#FFFFFF] mt-1">●</span>
               <span><strong>The winners flipped.</strong> End-user family product wins in 2026. Investor micro-condos lose.</span>
             </li>
           </ul>
         </section>
 
         {/* Table of Contents */}
-        <nav className="mb-16 rounded-2xl border border-slate-800 bg-slate-950/60 p-6 sm:p-8 font-mono text-xs">
-          <h2 className="text-xs uppercase tracking-[0.2em] text-slate-400 mb-4">
+        <nav className="mb-16 rounded-2xl border border-[#263C6D] bg-[#0E144E]/70 p-6 sm:p-8 font-sans text-xs">
+          <h2 className="text-xs uppercase tracking-[0.2em] text-[#D9D9D9] mb-4">
             Table of Contents
           </h2>
-          <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-indigo-300">
+          <ol className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[#FFFFFF]">
             <li><a href="#short-answer" className="hover:underline">1. The Short Answer, Expanded</a></li>
             <li><a href="#what-changed" className="hover:underline">2. What Actually Changed Since 2021</a></li>
             <li><a href="#findle-perspective" className="hover:underline">3. The Findle Perspective</a></li>
@@ -115,11 +137,11 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
         </nav>
 
         {/* Article Body Sections */}
-        <div className="space-y-16 text-slate-300 text-base leading-relaxed">
+        <div className="space-y-16 text-[#D9D9D9] text-base leading-relaxed">
 
           {/* Section 1 */}
           <section id="short-answer">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               1. The Short Answer, Expanded
             </h2>
             <p className="mb-4">
@@ -138,7 +160,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 2 */}
           <section id="what-changed">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               2. What Actually Changed Since 2021
             </h2>
             <p className="mb-4">
@@ -160,7 +182,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 3 */}
           <section id="findle-perspective">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               3. The Findle Perspective
             </h2>
             <p className="mb-4">
@@ -187,7 +209,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 4 */}
           <section id="appraisal-gap">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               4. The Appraisal Gap: The Risk Nobody Explained in 2021
             </h2>
             <p className="mb-4">
@@ -203,7 +225,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 5 */}
           <section id="rebate">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               5. The $130,000 Rebate That Rewrites the Math
             </h2>
             <p className="mb-4">
@@ -216,14 +238,14 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
               <li>Before 2026, Ontario&apos;s New Housing Rebate phased out entirely once a home exceeded $450,000, with a maximum provincial rebate of just $24,000.</li>
               <li>For first-time buyers purchasing new construction or pre-construction condos under $1M, combined federal and provincial HST rebates can save $83,000–$108,000+.</li>
             </ul>
-            <p className="text-sm text-slate-400 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+            <p className="text-sm text-[#D9D9D9] bg-[#0E144E]/80 p-4 rounded-xl border border-[#263C6D]">
               <strong>Critical Caveat:</strong> As of May 2026, the enhanced rebate is proposed and subject to the passage of amendments to the federal Excise Tax Act. Royal Assent has not yet occurred. Construction or substantial renovation must begin before January 1, 2029. Buyers who have already signed within the qualifying window should consult a real estate lawyer before assuming the rebate will apply to their closing.
             </p>
           </section>
 
           {/* Section 6 */}
           <section id="rates">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               6. Rates, and Why &quot;Waiting for the Cut&quot; Is a Trap
             </h2>
             <p className="mb-4">
@@ -242,58 +264,58 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 7 */}
           <section id="precon-vs-resale">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               7. Pre-Construction vs. Resale: A Head-to-Head
             </h2>
             <div className="overflow-x-auto my-6">
-              <table className="w-full text-left text-sm border-collapse border border-slate-800">
+              <table className="w-full text-left text-sm border-collapse border border-[#263C6D]">
                 <thead>
-                  <tr className="bg-slate-900 text-white font-mono text-xs">
-                    <th className="border border-slate-800 p-3">Factor</th>
-                    <th className="border border-slate-800 p-3">Pre-Construction (2026)</th>
-                    <th className="border border-slate-800 p-3">Resale (2026)</th>
+                  <tr className="bg-[#0E144E] text-[#FFFFFF] font-sans text-xs">
+                    <th className="border border-[#263C6D] p-3">Factor</th>
+                    <th className="border border-[#263C6D] p-3">Pre-Construction (2026)</th>
+                    <th className="border border-[#263C6D] p-3">Resale (2026)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800">
+                <tbody className="divide-y divide-[#263C6D]">
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">Price certainty</td>
-                    <td className="border border-slate-800 p-3">You lock a price today, close years later — with appraisal-gap risk</td>
-                    <td className="border border-slate-800 p-3">What you see is what you finance; no gap surprise</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">Price certainty</td>
+                    <td className="border border-[#263C6D] p-3">You lock a price today, close years later — with appraisal-gap risk</td>
+                    <td className="border border-[#263C6D] p-3">What you see is what you finance; no gap surprise</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">Financing</td>
-                    <td className="border border-slate-800 p-3">Approved at closing, exposed to rate/appraisal shifts</td>
-                    <td className="border border-slate-800 p-3">Secure financing immediately</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">Financing</td>
+                    <td className="border border-[#263C6D] p-3">Approved at closing, exposed to rate/appraisal shifts</td>
+                    <td className="border border-[#263C6D] p-3">Secure financing immediately</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">HST rebate</td>
-                    <td className="border border-slate-800 p-3">Eligible (up to $130K on qualifying new builds)</td>
-                    <td className="border border-slate-800 p-3">Not eligible — resale doesn&apos;t qualify</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">HST rebate</td>
+                    <td className="border border-[#263C6D] p-3">Eligible (up to $130K on qualifying new builds)</td>
+                    <td className="border border-[#263C6D] p-3">Not eligible — resale doesn&apos;t qualify</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">See before you buy</td>
-                    <td className="border border-slate-800 p-3">No — you buy off floor plans and renderings</td>
-                    <td className="border border-slate-800 p-3">Yes — walk the actual unit</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">See before you buy</td>
+                    <td className="border border-[#263C6D] p-3">No — you buy off floor plans and renderings</td>
+                    <td className="border border-[#263C6D] p-3">Yes — walk the actual unit</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">Deposit structure</td>
-                    <td className="border border-slate-800 p-3">Staged (often 15–20% over construction)</td>
-                    <td className="border border-slate-800 p-3">Standard down payment up front</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">Deposit structure</td>
+                    <td className="border border-[#263C6D] p-3">Staged (often 15–20% over construction)</td>
+                    <td className="border border-[#263C6D] p-3">Standard down payment up front</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">Condition</td>
-                    <td className="border border-slate-800 p-3">Brand new, modern, low near-term maintenance</td>
-                    <td className="border border-slate-800 p-3">Existing wear; possible special assessments</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">Condition</td>
+                    <td className="border border-[#263C6D] p-3">Brand new, modern, low near-term maintenance</td>
+                    <td className="border border-[#263C6D] p-3">Existing wear; possible special assessments</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">Timeline</td>
-                    <td className="border border-slate-800 p-3">Wait years for completion (and delay risk)</td>
-                    <td className="border border-slate-800 p-3">Move in on a normal closing timeline</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">Timeline</td>
+                    <td className="border border-[#263C6D] p-3">Wait years for completion (and delay risk)</td>
+                    <td className="border border-[#263C6D] p-3">Move in on a normal closing timeline</td>
                   </tr>
                   <tr>
-                    <td className="border border-slate-800 p-3 font-semibold text-slate-200">Best suited to</td>
-                    <td className="border border-slate-800 p-3">End-users who qualify now and hold long-term</td>
-                    <td className="border border-slate-800 p-3">Buyers who want certainty and speed</td>
+                    <td className="border border-[#263C6D] p-3 font-semibold text-[#FFFFFF]">Best suited to</td>
+                    <td className="border border-[#263C6D] p-3">End-users who qualify now and hold long-term</td>
+                    <td className="border border-[#263C6D] p-3">Buyers who want certainty and speed</td>
                   </tr>
                 </tbody>
               </table>
@@ -305,13 +327,13 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 8 */}
           <section id="pros-cons">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               8. Pros and Cons at a Glance
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="border border-emerald-500/30 bg-emerald-950/10 p-6 rounded-xl">
-                <h3 className="text-emerald-400 font-bold font-mono text-sm uppercase mb-3"> Pros of Pre-Construction in 2026</h3>
-                <ul className="space-y-2 text-xs text-slate-300">
+                <h3 className="text-[#FFFFFF] font-bold font-sans text-sm uppercase mb-3"> Pros of Pre-Construction in 2026</h3>
+                <ul className="space-y-2 text-xs text-[#D9D9D9]">
                   <li>• Up to $130K HST rebate on qualifying new builds</li>
                   <li>• Prices already reset ~25–28% from peak</li>
                   <li>• Staged deposits ease cash flow</li>
@@ -323,8 +345,8 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
                 </ul>
               </div>
               <div className="border border-rose-500/30 bg-rose-950/10 p-6 rounded-xl">
-                <h3 className="text-rose-400 font-bold font-mono text-sm uppercase mb-3"> Cons of Pre-Construction in 2026</h3>
-                <ul className="space-y-2 text-xs text-slate-300">
+                <h3 className="text-rose-400 font-bold font-sans text-sm uppercase mb-3"> Cons of Pre-Construction in 2026</h3>
+                <ul className="space-y-2 text-xs text-[#D9D9D9]">
                   <li>• Appraisal-gap risk if values fall before closing</li>
                   <li>• You can&apos;t see or inspect the finished unit</li>
                   <li>• Completion delays are common</li>
@@ -338,7 +360,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 9 */}
           <section id="means-for-buyers">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               9. What This Means for Buyers
             </h2>
             <div className="space-y-4">
@@ -356,7 +378,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 10 */}
           <section id="means-for-investors">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               10. What This Means for Investors
             </h2>
             <div className="space-y-4">
@@ -374,7 +396,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 11 */}
           <section id="means-for-future">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               11. What This Means for the Future
             </h2>
             <div className="space-y-4">
@@ -392,14 +414,14 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 12 */}
           <section id="decision-frameworks">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               12. Decision Frameworks
             </h2>
             <div className="space-y-6">
-              <div className="border border-slate-800 bg-slate-900/40 p-6 rounded-xl">
-                <h3 className="font-bold text-white uppercase text-sm mb-3">Framework 1: Should You Buy Pre-Construction Now, or Wait?</h3>
-                <p className="text-xs text-emerald-400 font-bold mb-2">Buy now if:</p>
-                <ul className="text-xs text-slate-300 space-y-1 mb-4">
+              <div className="border border-[#263C6D] bg-[#0E144E]/70 p-6 rounded-xl">
+                <h3 className="font-bold text-[#FFFFFF] uppercase text-sm mb-3">Framework 1: Should You Buy Pre-Construction Now, or Wait?</h3>
+                <p className="text-xs text-[#FFFFFF] font-bold mb-2">Buy now if:</p>
+                <ul className="text-xs text-[#D9D9D9] space-y-1 mb-4">
                   <li>• You&apos;ll live in the home and plan to hold 5+ years</li>
                   <li>• You qualify under the stress test at today&apos;s rates plus a buffer</li>
                   <li>• You have cash reserves to cover a realistic appraisal gap</li>
@@ -407,22 +429,22 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
                   <li>• You&apos;ve verified developer track record and deposit terms</li>
                 </ul>
                 <p className="text-xs text-rose-400 font-bold mb-2">Wait (or choose resale) if:</p>
-                <ul className="text-xs text-slate-300 space-y-1">
+                <ul className="text-xs text-[#D9D9D9] space-y-1">
                   <li>• Your plan depends on flipping an assignment or on a rate cut</li>
                   <li>• You&apos;d be stretched to close if appraisal came in 10–15% low</li>
                   <li>• You need certainty on price and timeline</li>
                 </ul>
               </div>
 
-              <div className="border border-slate-800 bg-slate-900/40 p-6 rounded-xl">
-                <h3 className="font-bold text-white uppercase text-sm mb-3">Framework 2: The Investor vs. End-User Test</h3>
-                <p className="text-xs text-slate-300 mb-2">Ask one question: If this unit never appreciated a single dollar, would I still want to own it?</p>
-                <p className="text-xs text-slate-300"><strong>End-user answer (&quot;yes&quot;):</strong> Pre-con math works in 2026. <br /><strong>Investor answer (&quot;no&quot;):</strong> 2026 is not your year for speculative pre-con.</p>
+              <div className="border border-[#263C6D] bg-[#0E144E]/70 p-6 rounded-xl">
+                <h3 className="font-bold text-[#FFFFFF] uppercase text-sm mb-3">Framework 2: The Investor vs. End-User Test</h3>
+                <p className="text-xs text-[#D9D9D9] mb-2">Ask one question: If this unit never appreciated a single dollar, would I still want to own it?</p>
+                <p className="text-xs text-[#D9D9D9]"><strong>End-user answer (&quot;yes&quot;):</strong> Pre-con math works in 2026. <br /><strong>Investor answer (&quot;no&quot;):</strong> 2026 is not your year for speculative pre-con.</p>
               </div>
 
-              <div className="border border-slate-800 bg-slate-900/40 p-6 rounded-xl">
-                <h3 className="font-bold text-white uppercase text-sm mb-3">Framework 3: The Close-Day Stress Test</h3>
-                <ol className="text-xs text-slate-300 space-y-2 list-decimal pl-4">
+              <div className="border border-[#263C6D] bg-[#0E144E]/70 p-6 rounded-xl">
+                <h3 className="font-bold text-[#FFFFFF] uppercase text-sm mb-3">Framework 3: The Close-Day Stress Test</h3>
+                <ol className="text-xs text-[#D9D9D9] space-y-2 list-decimal pl-4">
                   <li>Assume the home appraises 15% below your contract price on closing.</li>
                   <li>Assume your mortgage rate at closing is 0.5% higher than today&apos;s.</li>
                   <li>Add realistic closing costs (land transfer tax, legal, development levies).</li>
@@ -434,7 +456,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 13 */}
           <section id="buyers-asking">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               13. What Findle Buyers Are Asking Right Now
             </h2>
             <div className="space-y-4 text-sm">
@@ -449,7 +471,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 14 */}
           <section id="watching-next">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               14. What We&apos;re Watching Next
             </h2>
             <ul className="space-y-3 text-sm">
@@ -463,7 +485,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 15 */}
           <section id="what-findle-seeing">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               15. What Findle Is Seeing
             </h2>
             <p className="mb-4">
@@ -473,36 +495,36 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 16 */}
           <section id="faq">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               16. Frequently Asked Questions
             </h2>
             <div className="space-y-6 text-sm">
               <div>
-                <h3 className="font-bold text-white mb-1">Is buying pre-construction worth it in 2026?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">Is buying pre-construction worth it in 2026?</h3>
                 <p>For qualified end-users buying a primary residence to hold long-term, increasingly yes — especially with up to $130,000 in HST relief on qualifying homes up to $1M. For speculative investors, generally no.</p>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-1">What is an appraisal gap, and why does it matter in 2026?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">What is an appraisal gap, and why does it matter in 2026?</h3>
                 <p>It&apos;s the shortfall between your firm contract price and the home&apos;s appraised value at closing. With prices down ~25–28% from peak, this is the primary risk facing 2021-era buyers.</p>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-1">How much can the 2026 HST rebate save me?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">How much can the 2026 HST rebate save me?</h3>
                 <p>Up to $130,000 in combined federal and provincial HST relief in Ontario on qualifying new homes valued up to $1M, for agreements signed between April 1, 2026 and March 31, 2027.</p>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-1">Do I have to be a first-time buyer to get the rebate?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">Do I have to be a first-time buyer to get the rebate?</h3>
                 <p>For the enhanced Ontario relief, no — it applies to all eligible buyers who sign within the window. The additional federal first-time-buyer rebate has separate eligibility.</p>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-1">Is pre-construction safer than resale right now?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">Is pre-construction safer than resale right now?</h3>
                 <p>Resale is safer on financing and certainty. Pre-construction offers the HST rebate and new product but carries appraisal-gap and timeline risk.</p>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-1">Are mortgage rates going to drop soon?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">Are mortgage rates going to drop soon?</h3>
                 <p>The Bank of Canada has held at 2.25% for six consecutive decisions, and the base case is a continued hold, not cuts, into 2027.</p>
               </div>
               <div>
-                <h3 className="font-bold text-white mb-1">Can I still walk away from a pre-construction contract if numbers don&apos;t work?</h3>
+                <h3 className="font-bold text-[#FFFFFF] mb-1">Can I still walk away from a pre-construction contract if numbers don&apos;t work?</h3>
                 <p>Generally not without serious consequences — the contract price is firm, and developers can pursue buyers legally for the shortfall.</p>
               </div>
             </div>
@@ -510,22 +532,18 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
 
           {/* Section 17 */}
           <section id="related-resources">
-            <h2 className="text-2xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+            <h2 className="text-2xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               17. Related Findle Resources
             </h2>
-            <ul className="space-y-2 text-sm text-indigo-400">
-              <li>• <Link href="/tools/hst-calculator" className="hover:underline">Calculate your 2026 HST rebate →</Link> — Mortgage & Incentive Tools</li>
+            <ul className="space-y-2 text-sm text-[#FFFFFF]">
               <li>• <Link href="/directory" className="hover:underline">Check a builder&apos;s completion history →</Link> — Developer Pages</li>
-              <li>• <Link href="/corridors" className="hover:underline">Where demand is heading next →</Link> — Community Pages</li>
-              <li>• <Link href="/guides/pre-con-vs-resale" className="hover:underline">Pre-construction vs resale in 2026 →</Link> — Educational Guides</li>
-              <li>• <Link href="/guides/appraisal-gap" className="hover:underline">How to prepare for an appraisal gap →</Link> — Buyer Resources</li>
               <li>• <Link href="/marketInsights" className="hover:underline">Latest GTA condo market data →</Link> — Market Reports</li>
             </ul>
           </section>
 
           {/* Section 18 */}
-          <section id="editorial-trust" className="border-t border-slate-800 pt-8 text-xs text-slate-400 space-y-4">
-            <h2 className="text-xl font-bold uppercase tracking-tight text-white mb-4 font-mono">
+          <section id="editorial-trust" className="border-t border-[#263C6D] pt-8 text-xs text-[#D9D9D9] space-y-4">
+            <h2 className="text-xl font-bold uppercase tracking-tight text-[#FFFFFF] mb-4 font-sans">
               18. Editorial & Trust
             </h2>
             <p><strong>Author:</strong> Findle Global Editorial Team — a research desk tracking new project launches, builder activity, incentive policy, and migration trends across Canadian housing markets.</p>
@@ -535,14 +553,14 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
             <p><strong>Source verification note:</strong> The enhanced Ontario HST rebate was, at the last available update, subject to finalizing federal legislative amendments.</p>
             <p><strong>Last updated:</strong> August 14, 2026. Ready to Discover Tomorrow, Today?</p>
             
-            <div className="pt-6 border-t border-slate-800 space-y-2 text-slate-200">
-              <p className="font-mono text-indigo-400 uppercase text-[10px] tracking-widest">Findle Global Actions</p>
+            <div className="pt-6 border-t border-[#263C6D] space-y-2 text-[#FFFFFF]">
+              <p className="font-sans text-[#FFFFFF] uppercase text-[10px] tracking-widest">Findle Global Actions</p>
               <p> <strong>Track the market before it moves:</strong> Join the Findle newsletter for launch alerts, incentive updates, and corridor analysis.</p>
               <p> <strong>Explore qualifying pre-construction projects:</strong> See rebate-eligible new communities matched to your budget.</p>
               <p> <strong>Find your future neighbourhood:</strong> Discover the growth corridors absorbing inventory first.</p>
               <p> <strong>Run your close-day math:</strong> Talk to a mortgage specialist about qualifying safely at today&apos;s rates.</p>
               <p> <strong>Vet your builder:</strong> Explore developer track records before you sign.</p>
-              <p className="font-mono text-white mt-4">Findle Global — Discover Tomorrow Today.</p>
+              <p className="font-sans text-[#FFFFFF] mt-4">Findle Global — Discover Tomorrow Today.</p>
             </div>
           </section>
 

@@ -1,0 +1,41 @@
+.page{box-sizing:border-box;max-width:1180px;margin:0 auto;padding:24px 16px 64px;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#12263a;overflow-wrap:break-word}
+.page *{box-sizing:border-box}
+.eyebrow{letter-spacing:.14em;text-transform:uppercase;font-size:12px;font-weight:700;color:#0b7a5c}
+.h1{font-size:clamp(28px,5.5vw,46px);line-height:1.08;letter-spacing:-.03em;margin:10px 0}
+.lede{font-size:17px;line-height:1.6;color:#3d546e;max-width:820px}
+.panel{border:1px solid #dbe5ee;border-radius:20px;padding:20px;background:#fbfdff;margin:20px 0;min-width:0}
+.panel h2{margin:0 0 8px;font-size:24px;letter-spacing:-.02em}
+.panel p{color:#3d546e;line-height:1.6}
+.formGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin:12px 0;align-items:end}
+.label{display:block;font-size:13px;font-weight:700;color:#3d546e;margin-bottom:6px}
+.input{width:100%;border:1px solid #b9cbdd;border-radius:12px;padding:11px 12px;font:inherit;min-width:0;background:#fff;color:#12263a}
+.btn{display:inline-block;background:#0B5C46;color:#fff!important;border:0;padding:12px 20px;border-radius:999px;font-weight:700;cursor:pointer;font:inherit;text-decoration:none;text-align:center}
+.btnAlt{display:inline-block;background:#eef4f1;color:#0b5c46;padding:11px 18px;border-radius:999px;font-weight:700;text-decoration:none}
+.small{font-size:13px;color:#52657d;line-height:1.6}
+.msg{margin:12px 0;padding:12px 14px;border-radius:12px;background:#eef7f2;color:#0b5c46;line-height:1.5}
+.warn{background:#fdf6e3;color:#7a5a00}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:14px;margin:20px 0;align-items:start}
+.col{border:1px solid #dbe5ee;border-radius:18px;padding:18px;background:#fff;min-width:0}
+.kind{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#0b7a5c;border-radius:999px;padding:4px 10px}
+.kindResale{background:#1d4ed8}.kindRental{background:#7c3aed}
+.col h3{margin:10px 0 4px;font-size:19px;line-height:1.3}
+.price{font-size:22px;font-weight:800;margin:6px 0}
+.row{border-top:1px solid #e3ebf3;padding:10px 0}
+.row b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#52657d;margin-bottom:4px}
+.row .big{font-size:19px;font-weight:800}
+.row p{margin:4px 0 0;color:#3d546e;line-height:1.55;font-size:14px}
+.row ul{margin:4px 0 0;padding-left:18px;color:#3d546e;line-height:1.55;font-size:14px}
+.unknown{color:#8c5a00;font-weight:700}
+.onfile{color:#0b5c46;font-weight:700}
+.truthTable{width:100%;border-collapse:collapse;margin:10px 0}
+.truthTable th,.truthTable td{border-bottom:1px solid #e3ebf3;padding:12px 8px;text-align:left;vertical-align:top;line-height:1.5;overflow-wrap:anywhere}
+.truthTable th{width:26%}
+.pick{border:1px solid #dbe5ee;border-radius:14px;padding:14px;margin:10px 0;background:#fff;display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-width:0}
+.pickMain{flex:1;min-width:min(220px,100%)}
+.pickMain b{display:block}
+.ctaRow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+@media(max-width:560px){.page{padding:16px 12px 48px}.panel{padding:16px}.truthTable th{width:34%}.btn,.btnAlt{width:100%}}
+
+/* Alignment pass */
+.h1,.panel h2,.card h3{text-wrap:balance}.btn,.btnAlt,.cta,.ctaAlt{display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-align:center;line-height:1.25}
+@media(max-width:560px){.truthTable,.table{display:block;overflow-x:auto}.truthTable th,.truthTable td,.table th,.table td{min-width:128px}.pick{align-items:stretch}.pickMain{min-width:100%}}

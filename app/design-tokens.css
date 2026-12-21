@@ -1,0 +1,247 @@
+/* ============ FINDLE — Design Tokens (typography redesign, 2026-11-28) ============
+   SINGLE SOURCE OF TRUTH for type, colour and the logo-geometry motif.
+   Imported by app/globals.css (which must stay the only importer).
+   Every component reads these variables / classes — never hard-code a
+   size, font family or brand colour in a component. A change here
+   updates the whole site.
+
+   Type scale (brief §2 — desktop / mobile):
+     "Ask Findle"            64 / 42   .type-ask-findl
+     Page title              38 / 30   .type-page-title
+     Project / property name 22 / 20   .type-project-name
+     Search input            20 / 17   .type-search-input
+     Featured price / calc.  32 / 28   .type-featured-price
+     Body text and buttons   16 / 16   body / .findle-btn-*
+     Dates / secondary label 14 / 14   .type-label
+
+   Fonts (brief §2, loaded in app/layout.tsx via next/font/google):
+     Bricolage Grotesque Semibold — homepage headline + page titles only.
+     Geist — search, property names, navigation, forms, prices, body.
+     The official Findle wordmark stays artwork (the logo image files);
+     it is never re-typeset. Fraunces is REMOVED (replaced by Bricolage
+     per the brief — not a mistake). Source Serif 4 + Inter stay loaded
+     as legacy fallbacks: .font-serif-d still points at Source Serif 4
+     and is migrated to the token classes by the pillar-page workers.
+
+   Colours — verified from the existing code, nothing invented:
+     deep navy #060D36 and cyan #42E5F7 are the site's existing brand
+     values (app/globals.css --emerald-950 / --findle-cyan). Deep navy
+     text on white; cyan only for selection + the primary action.
+
+   Logo motif (brief §2): one fine line + one node, borrowed from the
+   logo geometry. Line beneath the active pillar (.findle-pillar-underline),
+   node on the selected map pin and on the selected deposit date
+   (.findle-motif-node / .is-selected). Sample labels get a readable
+   neutral treatment (.type-sample-label) — never cyan.
+   ========================================================================== */
+
+:root {
+  /* Brand — verified existing values (see globals.css) */
+  --findle-navy: #060D36;
+  --findle-navy-text: #060D36; /* deep navy text on white */
+  --findle-cyan: #42E5F7;
+  --findle-cyan-dark: #0E7490; /* cyan text that reads on white */
+  --findle-cyan-soft: #7DEEF9;
+
+  /* Ink / surfaces — pure white site (Sam, Nov 27, 2026) */
+  --findle-ink: #101828;
+  --findle-ink-soft: #475467;
+  --findle-ink-muted: #667085;
+  --findle-bg: #ffffff;
+  --findle-card: #ffffff;
+  --findle-border: #e5e7eb;
+  --findle-sample-label: #475467; /* neutral, readable — sample labels */
+
+  /* Font families — --font-bricolage / --font-geist are set by
+     next/font/google in app/layout.tsx; Inter is the fallback. */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", Georgia, serif;
+  --font-body: var(--font-geist), "Geist", var(--font-inter), system-ui, sans-serif;
+
+  /* Type scale — desktop. Mobile overrides below. */
+  --size-ask-findl: 64px;
+  --size-page-title: 38px;
+  --size-project-name: 22px;
+  --size-search-input: 20px;
+  --size-featured-price: 32px;
+  --size-body: 16px;
+  --size-label: 14px;
+
+  /* Logo motif */
+  --motif-line-height: 1px;
+  --motif-node-size: 8px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --size-ask-findl: 42px;
+    --size-page-title: 30px;
+    --size-project-name: 20px;
+    --size-search-input: 17px;
+    --size-featured-price: 28px;
+    --size-body: 16px;
+    --size-label: 14px;
+  }
+}
+
+/* ---- Shared type classes (use these, not inline sizes) ---- */
+
+.type-ask-findl {
+  font-family: var(--font-display);
+  font-size: var(--size-ask-findl);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--findle-navy-text);
+  text-wrap: balance;
+}
+
+.type-page-title {
+  font-family: var(--font-display);
+  font-size: var(--size-page-title);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--findle-navy-text);
+  text-wrap: balance;
+}
+
+.type-project-name {
+  font-family: var(--font-body);
+  font-size: var(--size-project-name);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--findle-navy-text);
+}
+
+.type-search-input {
+  font-family: var(--font-body);
+  font-size: var(--size-search-input);
+  line-height: 1.4;
+  color: var(--findle-ink);
+}
+
+.type-featured-price {
+  font-family: var(--font-body);
+  font-size: var(--size-featured-price);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--findle-navy-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.type-label {
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  line-height: 1.5;
+  color: var(--findle-ink-muted);
+}
+
+/* Sample labels: readable neutral treatment, never cyan. */
+.type-sample-label {
+  font-family: var(--font-body);
+  font-size: var(--size-label);
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--findle-sample-label);
+}
+
+/* Brand text next to the logo image (navbar / footer). The wordmark
+   itself stays the logo artwork — this is the adjacent text only. */
+.type-brand {
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--findle-navy-text);
+}
+
+/* ---- Shared buttons (Geist, 16px body size) ----
+   Primary action = cyan bg + navy text (matches the existing "Get VIP
+   Access" button and the search submit arrow). Secondary = white bg,
+   1px border, navy text. */
+
+.findle-btn-primary {
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--findle-navy-text);
+  background: var(--findle-cyan);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 20px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.findle-btn-primary:hover {
+  background: var(--findle-cyan-soft);
+}
+
+.findle-btn-secondary {
+  font-family: var(--font-body);
+  font-size: var(--size-body);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--findle-navy-text);
+  background: var(--findle-card);
+  border: 1px solid var(--findle-border);
+  border-radius: 999px;
+  padding: 10px 20px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.findle-btn-secondary:hover {
+  border-color: var(--findle-ink-soft);
+}
+
+/* ---- Logo-geometry motif: one fine line + one node ---- */
+
+.findle-motif-line {
+  height: var(--motif-line-height);
+  background: var(--findle-cyan);
+  border: 0;
+}
+
+/* Line beneath the active pillar tab (next worker: homepage pillars). */
+.findle-pillar-underline {
+  position: relative;
+}
+.findle-pillar-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: var(--motif-line-height);
+  background: var(--findle-cyan);
+}
+
+/* Node: selected map pin / selected deposit date (next workers). */
+.findle-motif-node {
+  width: var(--motif-node-size);
+  height: var(--motif-node-size);
+  border-radius: 9999px;
+  background: var(--findle-cyan);
+  flex: none;
+}
+.findle-motif-node.is-selected {
+  box-shadow: 0 0 0 3px rgba(66, 229, 247, 0.35);
+}
+
+/* Tabular numerals for comparable amounts (saved / comparison workers). */
+.findle-amount {
+  font-variant-numeric: tabular-nums;
+}

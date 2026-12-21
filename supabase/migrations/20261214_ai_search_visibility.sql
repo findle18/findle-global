@@ -1,0 +1,11 @@
+-- AI Search Visibility (additive). Admin/team only; anon none.
+create table if not exists ai_vis_campaigns(id uuid primary key default gen_random_uuid(),name text not null unique,created_at timestamptz default now());
+create table if not exists ai_vis_questions(id uuid primary key default gen_random_uuid(),campaign_id uuid references ai_vis_campaigns(id),text text not null,city text,intent text,tags text[] default '{}',paused boolean default false,created_at timestamptz default now());
+create table if not exists ai_vis_observations(id uuid primary key default gen_random_uuid(),question_id uuid references ai_vis_questions(id),question_text text not null,engine text not null,observed_on date not null,outcome text check(outcome in('answer','no_answer','failed')),answer text,citations text[] default '{}',language text,market text,search_mode text,capture text default 'manual',is_test boolean default false,created_by uuid,created_at timestamptz default now());
+create table if not exists ai_vis_findings(id uuid primary key default gen_random_uuid(),observation_id uuid references ai_vis_observations(id),findle_mention boolean,findle_citation boolean,projects jsonb default '[]',claims jsonb default '[]',other_sources text[] default '{}',evidence jsonb,created_at timestamptz default now());
+create table if not exists ai_vis_tasks(id uuid primary key default gen_random_uuid(),observation_id uuid references ai_vis_observations(id),project_slug text,url text,reason text,suggested_edit text,owner text,status text default 'open',recheck_date date,created_at timestamptz default now());
+alter table ai_vis_campaigns enable row level security;alter table ai_vis_questions enable row level security;alter table ai_vis_observations enable row level security;alter table ai_vis_findings enable row level security;alter table ai_vis_tasks enable row level security;
+do $$ declare t text; begin foreach t in array array['ai_vis_campaigns','ai_vis_questions','ai_vis_observations','ai_vis_findings','ai_vis_tasks'] loop
+ execute format('drop policy if exists ai_vis_team_all on %I',t);
+ execute format('create policy ai_vis_team_all on %I for all to authenticated using (exists (select 1 from crm_team_members m where m.user_id=auth.uid())) with check (exists (select 1 from crm_team_members m where m.user_id=auth.uid()))',t);
+end loop; end $$;

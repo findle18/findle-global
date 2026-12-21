@@ -1,0 +1,267 @@
+/* Findle globe — scoped styles (ported from the voice worktree's
+   voice-globe.module.css for the homepage greeter, Phase A).
+   Motion vocabulary:
+   - idle: slow orbit rotation + breathing glow (calm, sales-floor safe)
+   - connecting: orbit ring sweeps faster
+   - listening: orbit thins out; reactive rings (JS-driven scale) lead
+   - processing: a restrained halo sweep around the disc
+   - speaking: reactive rings lead again (playback level)
+   - interrupted: motion snaps to rest
+   - muted / error: motion settles; error tints the rim
+   Reduced motion: every animation off; a static ring + text status
+   carry the state instead. */
+
+.globeWrap {
+  position: relative;
+  flex: none;
+}
+
+/* Ambient pulse rings — homepage greeter only (rendered when the
+   component's `ambient` prop is set). Pure CSS, two slow expanding
+   rings; they sit BEHIND the globe and never intercept taps. */
+.pulse {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(66, 229, 247, 0.5);
+  pointer-events: none;
+  animation: fglobe-pulse 3.6s ease-out infinite;
+}
+.pulseB {
+  animation-delay: 1.8s;
+}
+
+@keyframes fglobe-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.globe {
+  --vglow: rgba(66, 229, 247, 0.35);
+  position: relative;
+  display: block;
+  border-radius: 9999px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 42%, #151c67 0%, #0e144e 58%, #060d36 100%);
+  box-shadow:
+    0 0 0 1px #263c6d,
+    0 10px 34px rgba(0, 0, 0, 0.45),
+    0 0 42px 0 var(--vglow);
+  transition: box-shadow 600ms ease;
+}
+.globe:focus-visible {
+  outline: 3px solid #42e5f7;
+  outline-offset: 4px;
+}
+
+.rings,
+.orbit,
+.halo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* --- spherical wireframe over the disc ------------------------------- */
+.wire {
+  position: absolute;
+  inset: 6%;
+  opacity: 0.5;
+}
+/* The disc is larger than the wireframe globe so the logo stays fully
+   legible: wireframe reads as the "sphere", logo disc as its face. */
+.discWrap {
+  position: absolute;
+  inset: 17%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(38, 60, 109, 0.9),
+    inset 0 0 18px rgba(6, 13, 54, 0.25);
+}
+
+/* Zoom the square logo so the mesh mark (which occupies the centre of
+   the asset) fills the disc and the white margins become the sphere's
+   lit face. The asset itself is untouched. */
+.disc img {
+  transform: scale(1.55);
+}
+
+/* --- orbit ring ------------------------------------------------------- */
+.orbitSvg {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  animation: fglobe-spin 46s linear infinite;
+}
+.orbitDot {
+  fill: #42e5f7;
+}
+
+/* --- reactive rings (scale/opacity set from JS rAF) ------------------- */
+.ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(66, 229, 247, 0.85);
+  will-change: transform, opacity;
+}
+.ringA {
+  inset: 1.5%;
+}
+.ringB {
+  inset: -3.5%;
+  border-color: rgba(125, 238, 249, 0.55);
+}
+
+/* --- processing halo -------------------------------------------------- */
+.halo {
+  inset: -2%;
+  border-radius: 9999px;
+  opacity: 0;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(66, 229, 247, 0.5) 55deg,
+    transparent 120deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%, #000 71%, transparent 72%);
+  mask: radial-gradient(circle, transparent 62%, #000 63%, #000 71%, transparent 72%);
+  transition: opacity 300ms ease;
+}
+
+/* --- state treatments --------------------------------------------------- */
+.st-idle .orbitSvg {
+  animation-duration: 46s;
+}
+.st-idle .discWrap {
+  animation: fglobe-breathe 5.2s ease-in-out infinite;
+}
+.st-idle {
+  --vglow: rgba(66, 229, 247, 0.28);
+}
+
+.st-connecting .orbitSvg {
+  animation-duration: 7s;
+}
+.st-connecting {
+  --vglow: rgba(66, 229, 247, 0.5);
+}
+
+.st-listening .orbitSvg {
+  animation-duration: 70s;
+  opacity: 0.55;
+}
+.st-listening {
+  --vglow: rgba(66, 229, 247, 0.55);
+}
+
+.st-processing .halo {
+  opacity: 1;
+  animation: fglobe-spin 2.6s linear infinite;
+}
+.st-processing .orbitSvg {
+  animation-duration: 16s;
+}
+.st-processing {
+  --vglow: rgba(70, 107, 164, 0.55);
+}
+
+.st-speaking .orbitSvg {
+  animation-duration: 80s;
+  opacity: 0.5;
+}
+.st-speaking {
+  --vglow: rgba(66, 229, 247, 0.5);
+}
+
+.st-interrupted .orbitSvg,
+.st-interrupted .discWrap {
+  animation: none;
+}
+.st-interrupted {
+  --vglow: rgba(217, 217, 217, 0.25);
+}
+
+.st-muted .orbitSvg,
+.st-muted .discWrap {
+  animation: none;
+}
+.st-muted {
+  --vglow: rgba(154, 156, 168, 0.18);
+}
+
+.st-error .orbitSvg,
+.st-error .discWrap {
+  animation: none;
+}
+.st-error {
+  --vglow: rgba(248, 113, 113, 0.35);
+  box-shadow:
+    0 0 0 1.5px rgba(248, 113, 113, 0.75),
+    0 10px 34px rgba(0, 0, 0, 0.45),
+    0 0 42px 0 var(--vglow);
+}
+
+/* --- reduced motion: static globe, text carries the state ------------- */
+.reduced .orbitSvg,
+.reduced .discWrap,
+.reduced .halo,
+.reduced .pulse {
+  animation: none !important;
+}
+.reduced .halo {
+  opacity: 0;
+}
+
+@keyframes fglobe-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fglobe-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.025);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .globe .orbitSvg,
+  .globe .discWrap,
+  .globe .halo,
+  .pulse {
+    animation: none !important;
+  }
+  .globe .halo {
+    opacity: 0;
+  }
+}

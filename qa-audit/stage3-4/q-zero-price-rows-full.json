@@ -1,0 +1,43 @@
+[
+  {
+    "id": "3168d383-6e77-43fe-b891-514ca2beb484",
+    "title": "BRANTHAVEN CLASIC DR",
+    "price_text": "$0",
+    "beds_text": "See documents",
+    "sqft_text": "See Documents",
+    "selling_status": "ACTIVE",
+    "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQGqUMkvCLMmSkUrY4odQHMESxlrR4wbGy1elP6LlbZ9g&s=10",
+    "document_links": [
+      "https://drive.google.com/drive/folders/1IDQ4pQ4SMnJQVPnCG_eCd4gsaryndrQs?usp=drive_link",
+      "https://drive.google.com/drive/folders/17DB4MMsaF_FtWTkCtlqCdYeMksiOpI9t?usp=drive_link"
+    ],
+    "highlights": []
+  },
+  {
+    "id": "4fd4fa3d-393e-4b1b-b808-bf517c7b2b28",
+    "title": "EMPIRE AVALON 42\u2032",
+    "price_text": "$0",
+    "beds_text": "See documents",
+    "sqft_text": "See Documents",
+    "selling_status": "ACTIVE",
+    "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTI_Qrn6Swhib5jKhdKHQeOOWdmH5cH4yGoBv3g9Ybx5Q&s=10",
+    "document_links": [
+      "https://drive.google.com/drive/folders/1fRfwW3DwCBanjMbDzfvRqVXD1l7hzb12",
+      "https://drive.google.com/drive/folders/1RasvnSOifzEoLzVdHCI0ziLB5zhT0yyK?usp=drive_link"
+    ],
+    "highlights": []
+  },
+  {
+    "id": "fc9afd3a-66c6-48ec-968d-86bad8cf959b",
+    "title": "Classic Drive",
+    "price_text": "$1,579,900",
+    "beds_text": "TBA",
+    "sqft_text": "2910 - 6185 Sq.Ft",
+    "selling_status": "Selling Now",
+    "image_url": "https://precon-prod.s3.amazonaws.com/uploads/featured/3166/featured.png?cache=6928",
+    "document_links": [
+      "https://drive.google.com/drive/folders/1y2ZayHd3wqsNBc-09h0S399_OrrwWbla?usp=sharing"
+    ],
+    "highlights": []
+  }
+]

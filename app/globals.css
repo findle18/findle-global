@@ -1,19 +1,422 @@
+
 @import "tailwindcss";
+@import "./design-tokens.css"; /* canonical tokens — type scale, brand colours, motif (2026-11-28) */
+:root{--font-source-serif:"Source Serif 4",Georgia,serif;--font-inter:"Inter",system-ui,sans-serif;--font-bricolage:"Bricolage Grotesque",Georgia,serif;--font-geist:"Geist","Inter",system-ui,sans-serif;--font-inter-tight:"Inter Tight","Helvetica Neue",sans-serif;--font-source-code-pro:"Source Code Pro",monospace;--font-space-grotesk:"Space Grotesk",sans-serif;}
+
+/* ============ FINDLE GLOBAL — Design System ============
+   Re-themed 2026-11-27 (Sam's direction — "smoothest white"),
+   then corrected the same day (Sam: "White") — pure white
+   #FFFFFF page background site-wide. Cards lift off the white
+   page with a #E5E7EB border + subtle shadow, never a grey tint.
+   Near-black ink, restrained cyan accents only. Navy #060D36
+   retires as a page background.
+   The variable NAMES are kept (emerald = navy family, champagne =
+   cyan family) so every existing utility class keeps working; only
+   the values changed. Typography (redesign 2026-11-28): Bricolage
+   Grotesque headlines, Geist for everything else — see the canonical
+   tokens in app/design-tokens.css. Source Serif 4 / Inter stay loaded
+   as legacy fallbacks only.
+   ======================================================= */
 
 :root {
-  --background: #030305;
-  --foreground: #e2e8f0;
+  --findle-cookie-offset: 0px;
+  /* 2026-11-27 (TV forced-dark fix): this site is light-only — the white
+     background is intentional. Tell browsers that force-darken pages not
+     to invert it. Paired with the color-scheme meta in app/layout.tsx. */
+  color-scheme: light;
+  /* Findle white tokens (Sam, Nov 27, 2026 — pure white, supersedes #FAFAF8) */
+  --findle-bg: #FFFFFF; /* page background, site-wide */
+  --findle-card: #FFFFFF; /* cards, panels, inputs — lift via border + shadow */
+  --findle-ink: #101828; /* primary text (near-black) */
+  --findle-faint: #667085; /* secondary text */
+  --findle-border: #E5E7EB; /* card borders, dividers */
+  --findle-cyan: #42E5F7; /* accents only */
+  --findle-cyan-dark: #0E7490; /* cyan text that reads on white */
+
+  /* Navy family (was deep emerald) — KEPT as-is on purpose: the
+     emerald-* Tailwind utilities (bg-emerald-950/40 etc.) are used
+     by admin success banners, brief/rep surfaces and blog callouts
+     that stay on navy backgrounds. Only the page-level --bg/--ink
+     variables below flip to the light theme. */
+  --emerald-950: #060D36; /* redesign ground */
+  --emerald-900: #101758; /* dusk-70 */
+  --emerald-800: #151C67; /* dusk / surface-2 */
+  --emerald-700: #466BA4; /* denim */
+  --emerald-100: #12385D; /* cyan-20 tint */
+  --emerald-50: #0D274D; /* cyan-12 tint */
+
+  /* Cyan family (was champagne gold) — accents only, kept as-is */
+  --champagne-700: #42E5F7;
+  --champagne-500: #42E5F7; /* electric cyan */
+  --champagne-300: #7DEEF9;
+  --champagne-100: #12385D;
+  --champagne-50: #0D274D;
+
+  /* Surfaces — pure white (Sam, Nov 27, 2026) */
+  --bg: #FFFFFF;
+  --bg-soft: #FFFFFF; /* surface-1 */
+  --card: #FFFFFF;
+  --line: #E5E7EB; /* subtle grey border */
+
+  /* Text — near-black on pure white */
+  --ink: #101828;
+  --ink-soft: #475467;
+  --ink-muted: #667085; /* grey-70 */
+
+  --background: var(--bg);
+  --foreground: var(--ink);
+}
+
+/* Default-palette shades used by components, lifted for the navy
+   ground (admin success banners, muted slate text, error reds). */
+@theme {
+  --color-emerald-200: #B9F3FB;
+  --color-emerald-300: #7DEEF9;
+  --color-emerald-400: #42E5F7;
+  --color-emerald-500: #42E5F7;
+  --color-emerald-600: #25B8CC;
+  --color-slate-400: #B8C7DE;
+  --color-slate-500: #9FB2CC;
+  --color-slate-600: #9FB2CC;
+  --color-red-500: #F87171;
+  --color-red-600: #F87171;
+  --color-red-50: #2A0E14;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-emerald-950: var(--emerald-950);
+  --color-emerald-900: var(--emerald-900);
+  --color-emerald-800: var(--emerald-800);
+  --color-emerald-700: var(--emerald-700);
+  --color-emerald-100: var(--emerald-100);
+  --color-emerald-50: var(--emerald-50);
+  --color-champagne-700: var(--champagne-700);
+  --color-champagne-500: var(--champagne-500);
+  --color-champagne-300: var(--champagne-300);
+  --color-champagne-100: var(--champagne-100);
+  --color-champagne-50: var(--champagne-50);
+  --font-serif: var(--font-source-serif), Georgia, serif; /* legacy — .font-serif-d; migrate to --font-display token classes */
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", Georgia, serif;
+  --font-sans: var(--font-geist), var(--font-inter), system-ui, sans-serif;
+}
+
+/* Visible keyboard focus — cyan ring, always clear */
+:focus-visible {
+  outline: 3px solid #42E5F7;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: #12385D;
+  color: #FFFFFF;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  /* Typography redesign (2026-11-28): Geist is the body/UI face;
+     Inter stays as fallback. Sizes come from the tokens file. */
+  font-family: var(--font-geist), var(--font-inter), system-ui, sans-serif;
+  font-size: var(--size-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Legacy display serif — Source Serif 4. Kept for existing components;
+   new work uses the token classes (.type-ask-findl, .type-page-title)
+   in app/design-tokens.css. Do not point this at Bricolage: the
+   pillar-page workers migrate usages one surface at a time. */
+.font-serif-d {
+  font-family: var(--font-source-serif), Georgia, serif;
+}
+
+/* ============ Typography system ============
+   Display / page titles: Bricolage Grotesque (token classes in
+   app/design-tokens.css carry the exact sizes — use those for new work).
+   Functional text (prices, specs, buttons, nav, captions): Geist.
+   Generous line-height + clear size contrast + ample whitespace.
+   .font-serif-d above stays Source Serif 4 (legacy) until migrated.
+   ================================================ */
+
+.type-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--findle-navy-text);
+  text-wrap: balance;
+}
+.type-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--findle-navy-text);
+  text-wrap: balance;
+}
+.type-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  color: var(--findle-navy-text);
+  text-wrap: balance;
+}
+.type-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--findle-navy-text);
+}
+.type-body {
+  line-height: 1.7;
+}
+.type-lead {
+  line-height: 1.65;
+}
+.type-caption {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.type-price {
+  font-family: var(--font-body);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.type-spec {
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+/* Text never collides with imagery: guaranteed padding + contrast */
+.text-safe-pad {
+  padding: 1rem;
+}
+@media (min-width: 640px) {
+  .text-safe-pad { padding: 1.5rem; }
+}
+
+/* Elegant champagne divider */
+.champagne-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--champagne-500), transparent);
+}
+
+/* Soft card shadow (kept subtle on navy; borders carry elevation) */
+.card-lift {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+}
+.card-lift:hover {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 40px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Image zoom on hover */
+.img-zoom img {
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.img-zoom:hover img {
+  transform: scale(1.05);
+}
+
+/* Fade-in animation */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fadeUp 0.6s ease-out both;
+}
+.fade-up-1 { animation-delay: 0.08s; }
+.fade-up-2 { animation-delay: 0.16s; }
+.fade-up-3 { animation-delay: 0.24s; }
+
+/* Voice-search mic pulse (listening state, Sam Nov 27, 2026) */
+@keyframes mf-mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.45); }
+  70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+}
+
+/* Line clamp helpers */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Range slider accent */
+input[type="range"] {
+  accent-color: #42E5F7;
+}
+
+/* ============ My Findle grids (symmetry pass, 2026-11-27) ============
+   Inline styles can't do media queries, so the responsive grids live
+   here: result cards go 2-column at desktop (cards ~420px, 16px
+   gutter), 1 column on phones. The rentals row stacks full-width
+   below 640px so the pills + caption never wrap to the viewport edge. */
+.mf-results-grid {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .mf-results-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+.mf-rentals-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+  align-items: center;
+}
+
+/* ============ Buy results + map (typography redesign §3, 2026-11-28) =====
+   Desktop: results paired with the map side by side (map sticky).
+   Mobile: List / Map switch shows one pane at a time. */
+.mf-buy-layout {
+  display: grid;
+  gap: 16px;
+}
+.mf-buy-map {
+  min-width: 0;
+}
+.mf-view-switch {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+@media (min-width: 1024px) {
+  .mf-buy-layout {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+  .mf-buy-map {
+    position: sticky;
+    top: 76px;
+  }
+  .mf-view-switch {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .mf-buy-layout[data-view="map"] .mf-buy-list {
+    display: none;
+  }
+  .mf-buy-layout[data-view="list"] .mf-buy-map {
+    display: none;
+  }
+}
+@media (max-width: 639px) {
+  .mf-rentals-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mf-rentals-row > button {
+    width: 100%;
+    justify-content: center;
+  }
+  .mf-rentals-row > span {
+    text-align: center;
+  }
+}
+
+/* Selection */
+::selection {
+  background: var(--champagne-100);
+  color: #FFFFFF;
+}
+
+/* Homepage map (redesign, 2026-11-28): the Google map frame used by
+   ExploreMap. The redesign-preview stylesheet only sizes it under
+   .rd-preview; the homepage needs the same height globally so the map
+   renders when the visitor opens Map view. */
+.explore-gmap {
+  width: 100%;
+  height: 420px;
+  min-height: 320px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #0a1a2e;
+}
+@media (max-width: 640px) {
+  .explore-gmap {
+    height: 360px;
+  }
+}
+.explore-gmap-error {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #4B5563;
+}
+
+/* Text alignment pass (Sam, Dec 14, 2026): no clipped or drifting copy. */
+html,body{max-width:100%;overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+img,video,svg{max-width:100%}
+h1,h2,h3,h4{text-wrap:balance;overflow-wrap:break-word}
+p,li,td,th,label{overflow-wrap:break-word}
+button,a,input,select,textarea{font:inherit}
+button{text-align:center}
+table{max-width:100%}
+th,td{vertical-align:top}
+@media(max-width:640px){
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  th,td{min-width:88px}
+  th:first-child,td:first-child{min-width:104px}
+}
+
+@media(max-width:640px){main section,main article,main div{min-width:0} table{width:100%}}
+
+/* PR1: consent already recorded -> banner hidden before paint
+   (html[data-consent] set by inline script in app/layout.tsx). */
+html[data-consent] #findle-cookie-banner{display:none!important}
+
+/* PR3 floating pill offsets: cookie banner visible (no consent yet) pushes pill above it. */
+html:not([data-consent]) { --findle-cookie-offset: 76px; }
+
+/* ============ Batch 3 a11y (Dec 21, 2026) ============
+   Focus: the cyan ring above is low-contrast on white, so keyboard
+   focus gets a dark-teal outline + soft ring (later rule wins).
+   Reduced motion: honour the OS setting sitewide (CSS animations,
+   transitions, smooth scroll). Touch targets: coarse pointers get
+   44px-tall buttons/CTAs; inline text links are deliberately NOT
+   forced tall (that would break paragraph layout). */
+:focus-visible {
+  outline: 3px solid #0E7490;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(66, 229, 247, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (pointer: coarse) {
+  button, [role="button"], input[type="button"], input[type="submit"],
+  a[class*="cta" i], a[class*="btn" i], .sn-door, .sn-call {
+    min-height: 44px;
+  }
+  button, [role="button"] { min-width: 44px; }
 }

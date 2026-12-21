@@ -1,0 +1,72 @@
+# Findle.global — CI
+# QA Stage 3 test gate. Runs on push / PR to any branch.
+#
+# Steps: npm ci → npm test (Vitest) → npm run build → Playwright E2E
+# (Chromium) against the local production build on port 3100.
+# Any failing step fails the workflow. There is deliberately NO deploy step.
+#
+# KNOWN STATE (2026-11-05): the `npm test` script (`vitest run`) now exists —
+# the finance agent added it alongside tests/finance.test.ts. This workflow
+# relies on it. The DB integrity tests skip in CI until the two Supabase
+# secrets below are configured (read-only anon access — no service-role key,
+# no writes).
+
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Production build
+        run: npm run build
+
+      # API contract tests need a running local server (default base
+      # http://localhost:3100). Start it once here; Vitest and Playwright
+      # (reuseExistingServer) both use it.
+      - name: Start local production server
+        run: |
+          nohup npm run start -- -p 3100 > /tmp/findle-ci-server.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:3100/ > /dev/null; then echo "server up"; exit 0; fi
+            sleep 2
+          done
+          echo "local server did not start"; cat /tmp/findle-ci-server.log; exit 1
+
+      - name: Vitest unit + contract + DB integrity tests
+        run: npm test
+
+      - name: Playwright E2E (local production build, port 3100)
+        run: npm run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          if-no-files-found: ignore

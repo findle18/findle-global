@@ -1,0 +1,62 @@
+[
+  {
+    "ntitle": "mayfieldvillagerp",
+    "ncity": "brampton",
+    "ndev": "royal pine homes",
+    "n": 2,
+    "ids": "ec4f5259-c720-4649-a717-caa59ae664cb,d5ebc965-f967-46e9-b132-2b384a238100",
+    "titles": "MAYFIELD VILLAGE/RP || MAYFIELD VILLAGE/RP",
+    "createds": "2026-11-04 16:42:02.755286+00 | 2026-11-04 16:42:04.3241+00",
+    "prices": "$800000 || $750000"
+  },
+  {
+    "ntitle": "miltonvillage",
+    "ncity": "milton",
+    "ndev": "great gulf",
+    "n": 2,
+    "ids": "11168deb-fdb2-4dc5-b1ea-fd6c3f21e61e,ba7c650e-f3b0-441d-a6a7-b98293e317f2",
+    "titles": "MILTON VILLAGE || MILTON VILLAGE",
+    "createds": "2026-11-04 16:42:04.3241+00 | 2026-11-04 16:42:04.3241+00",
+    "prices": "$974990 || $900000"
+  },
+  {
+    "ntitle": "nomiurbantowns",
+    "ncity": "kitchener",
+    "ndev": "fusion homes",
+    "n": 2,
+    "ids": "4a7b55bf-be9e-459a-93d7-c9597779857a,5fafec7c-1570-4fd9-981c-5fece2d56824",
+    "titles": "NOMI URBANTOWNS || Nomi Urban Towns",
+    "createds": "2026-11-04 16:42:04.3241+00 | 2026-11-04 16:42:20.660312+00",
+    "prices": "$500000 || $549,990"
+  },
+  {
+    "ntitle": "orchardsouth",
+    "ncity": "bowmanville",
+    "ndev": "treasure hill",
+    "n": 2,
+    "ids": "08fceeaa-da0b-4a13-a812-ad70dbfe09ab,9dded125-a0f7-4ef1-9174-c1eff475b44a",
+    "titles": "Orchard South || ORCHARD SOUTH",
+    "createds": "2026-11-04 16:42:02.755286+00 | 2026-11-04 16:42:02.755286+00",
+    "prices": "$600000 || $769000"
+  },
+  {
+    "ntitle": "tidra",
+    "ncity": "woodstock",
+    "ndev": "fusion homes",
+    "n": 2,
+    "ids": "3a7e82e0-7d7c-4984-b09e-4fad9aa53197,5a58aac9-ed4a-4714-b6a3-f7f90a1f2528",
+    "titles": "TIDRA || Tidra",
+    "createds": "2026-11-04 16:42:02.755286+00 | 2026-11-04 16:42:08.148218+00",
+    "prices": "From $594,990 (incl. HST) || $589,990"
+  },
+  {
+    "ntitle": "whitehornwoods",
+    "ncity": "mississauga",
+    "ndev": "national homes",
+    "n": 2,
+    "ids": "3711d43d-c1d2-4458-9f1f-486275ed9f49,4f6b6c6f-0403-4ee9-b85e-8b99a990e902",
+    "titles": "Whitehornwoods || Whitehorn Woods",
+    "createds": "2026-11-04 16:42:05.754333+00 | 2026-11-04 16:42:12.026981+00",
+    "prices": "$900000 || $999,990"
+  }
+]

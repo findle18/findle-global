@@ -1,0 +1,163 @@
+/* Futuristic White app batch (2026-12-03, Sam: "Build app screens
+   white on preview too"). Scoped override layer for app surfaces still
+   on the old dark-navy theme: segment layouts wrap their chrome + page
+   in .fw-app and import this file. Styling only — no auth, form, data
+   or CRM logic changes. Tokens: bg #F6F8F9, paper #FFF, ink #0B1533,
+   cyan #42E5F7 (fills only), teal #0A8EA3 (readable text).
+   Exact-token attribute selectors ([class~=...]) so hover:/focus:
+   variants are not matched as base classes. */
+
+.fw-app {
+  background: #f6f8f9;
+  color: #0b1533;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  min-height: 100vh;
+}
+.fw-app h1, .fw-app h2, .fw-app h3, .fw-app h4 {
+  font-family: var(--font-inter-tight), "Inter Tight", "Helvetica Neue", sans-serif;
+  color: #0b1533;
+  letter-spacing: -0.01em;
+}
+/* Old dark page grounds -> FW page ground */
+.fw-app [class~="bg-[#060D36]"],
+.fw-app [class~="bg-[#030305]"],
+.fw-app [class~="bg-[#0C0C12]"],
+.fw-app [class~="bg-[#08090D]"],
+.fw-app [class~="bg-slate-950"],
+.fw-app [class~="bg-indigo-950"],
+.fw-app [class~="bg-indigo-900"] { background-color: #f6f8f9 !important; }
+/* Old dark card/panel grounds -> paper */
+.fw-app [class~="bg-[#0E144E]"],
+.fw-app [class~="bg-[#151C67]"],
+.fw-app [class~="bg-[#141B52]"],
+.fw-app [class~="bg-[#12385D]"],
+.fw-app [class~="bg-[#0D274D]"],
+.fw-app [class~="bg-slate-900"],
+.fw-app [class~="bg-slate-800"] { background-color: #ffffff !important; }
+/* Primary buttons/links keep the FW navy pill (Browse-projects pattern);
+   only card/panel grounds above go paper. */
+.fw-app button[class~="bg-[#151C67]"],
+.fw-app a[class~="bg-[#151C67]"],
+.fw-app button[class~="bg-[#060D36]"],
+.fw-app a[class~="bg-[#060D36]"] {
+  background-color: #0b1533 !important;
+  color: #ffffff !important;
+}
+.fw-app button[class~="bg-[#151C67]"] *,
+.fw-app a[class~="bg-[#151C67]"] *,
+.fw-app button[class~="bg-[#060D36]"] *,
+.fw-app a[class~="bg-[#060D36]"] * { color: #ffffff !important; }
+/* Ink pills restyled at source (auth pages, 2026-12-03): keep label
+   white — the text-white -> ink rule below must not win on them. */
+.fw-app button[class~="bg-[#0B1533]"],
+.fw-app a[class~="bg-[#0B1533]"] { color: #ffffff !important; }
+.fw-app button[class~="bg-[#0B1533]"] *,
+.fw-app a[class~="bg-[#0B1533]"] * { color: #ffffff !important; }
+/* Translucent dark grounds (tab bars, tints) */
+.fw-app [class*="bg-[#0E144E]/95"] { background-color: rgba(255, 255, 255, 0.95) !important; }
+.fw-app [class*="bg-[#0E144E]/"],
+.fw-app [class*="bg-[#151C67]/"] { background-color: #e6f7fa !important; }
+.fw-app [class~="bg-[#263C6D]"] { background-color: #e6f7fa !important; }
+/* Error / status tints stay semantic, lightened */
+.fw-app [class~="bg-[#33121C]"] { background-color: #fef3f2 !important; }
+.fw-app [class~="text-[#F19494]"],
+.fw-app [class~="text-[#F27D7D]"],
+.fw-app [class~="text-[#FFB4A2]"] { color: #b42318 !important; }
+.fw-app [class~="text-[#F2C14E]"],
+.fw-app [class~="text-[#FFD166]"] { color: #b54708 !important; }
+.fw-app [class~="text-[#7EE2A8]"] { color: #067647 !important; }
+/* Borders */
+.fw-app [class*="263C6D"] { border-color: #e2e8f0 !important; }
+.fw-app [class~="border-slate-800"],
+.fw-app [class~="border-slate-900"],
+.fw-app [class~="border-slate-700"],
+.fw-app [class~="border-slate-600"] { border-color: #e2e8f0 !important; }
+.fw-app [class*="divide-[#263C6D]"] > * { border-color: #e2e8f0 !important; }
+/* Text palette */
+.fw-app [class~="text-[#FFFFFF]"],
+.fw-app [class~="text-white"],
+.fw-app [class~="text-slate-100"],
+.fw-app [class~="text-slate-200"] { color: #0b1533 !important; }
+/* Opacity variants of white text (exact-token selectors above miss
+   them, leaving white-on-light invisible text — My Findle, Sam
+   2026-12-03). Map by strength to ink-soft / muted tokens. Navy
+   pill + cyan-fill rules above outrank these for their labels. */
+.fw-app [class~="text-white/90"],
+.fw-app [class~="text-white/85"],
+.fw-app [class~="text-white/80"],
+.fw-app [class~="text-white/75"] { color: #344054 !important; }
+.fw-app [class~="text-white/70"],
+.fw-app [class~="text-white/60"] { color: #475467 !important; }
+.fw-app [class~="text-white/50"],
+.fw-app [class~="text-white/40"] { color: #667085 !important; }
+/* Translucent white tints/borders vanish on the light ground */
+.fw-app [class~="bg-white/5"] { background-color: #f2f7f9 !important; }
+.fw-app [class~="bg-white/10"] { background-color: #e6f7fa !important; }
+.fw-app [class~="bg-white/20"] { background-color: #d9f2f8 !important; }
+.fw-app [class~="border-white/10"] { border-color: #e2e8f0 !important; }
+.fw-app [class~="text-[#D9D9D9]"],
+.fw-app [class~="text-slate-300"] { color: #475467 !important; }
+.fw-app [class~="text-[#9A9CA8]"],
+.fw-app [class~="text-[#8B93B8]"],
+.fw-app [class~="text-[#6A7287]"],
+.fw-app [class~="text-slate-400"],
+.fw-app [class~="text-indigo-200"] { color: #667085 !important; }
+.fw-app [class~="text-[#42E5F7]"],
+.fw-app [class~="text-[#7DEEF9]"],
+.fw-app [class~="text-[#466BA4]"],
+.fw-app [class~="text-purple-400"] { color: #0a8ea3 !important; }
+/* Cyan fills keep cyan, ink text on top (FW pattern) */
+.fw-app [class~="bg-[#42E5F7]"] { background-color: #42e5f7 !important; color: #0b1533 !important; }
+.fw-app [class~="bg-[#42E5F7]"] * { color: #0b1533 !important; }
+.fw-app [class*="bg-[#42E5F7]/"] { background-color: #e6f7fa !important; }
+/* Decorative dark gradients -> soft cyan wash */
+.fw-app [class*="radial-gradient"] {
+  background: radial-gradient(circle at 50% 0%, rgba(66, 229, 247, 0.14), transparent 70%) !important;
+}
+.fw-app [class*="bg-gradient"] { background-image: none !important; }
+/* Forms */
+.fw-app input, .fw-app select, .fw-app textarea {
+  background-color: #ffffff !important;
+  color: #0b1533 !important;
+  border-color: #d0d5dd !important;
+}
+.fw-app input::placeholder, .fw-app textarea::placeholder { color: #98a2b3 !important; }
+/* Hover/focus states that pointed at dark grounds */
+.fw-app [class*="hover:bg-"]:hover { background-color: #e6f7fa !important; }
+.fw-app [class*="hover:text-"]:hover { color: #0a8ea3 !important; }
+.fw-app [class*="hover:border-"]:hover { border-color: #42e5f7 !important; }
+.fw-app [class*="focus:border-"]:focus { border-color: #0a8ea3 !important; }
+.fw-app button[class~="bg-[#151C67]"]:hover,
+.fw-app a[class~="bg-[#151C67]"]:hover,
+.fw-app button[class~="bg-[#060D36]"]:hover,
+.fw-app a[class~="bg-[#060D36]"]:hover {
+  background-color: #0a8ea3 !important;
+  color: #ffffff !important;
+}
+/* Mono eyebrow labels */
+.fw-app [class*="uppercase"][class*="tracking-"] {
+  font-family: var(--font-source-code-pro), "Source Code Pro", monospace;
+}
+/* Nova kit (mortgage CRM + intake): retoken to Futuristic White.
+   Sidebar navy -> paper, royal blue -> teal/cyan pattern. */
+.fw-app.nova-shell, .fw-app .nova-shell {
+  --nova-bg: #f6f8f9;
+  --nova-card: #ffffff;
+  --nova-border: #e2e8f0;
+  --nova-border-strong: #d0d5dd;
+  --nova-ink: #0b1533;
+  --nova-ink-soft: #344054;
+  --nova-muted: #475467;
+  --nova-faint: #98a2b3;
+  --nova-navy: #ffffff;
+  --nova-navy-2: #e6f7fa;
+  --nova-navy-text: #344054;
+  --nova-blue: #0a8ea3;
+  --nova-blue-dark: #087a8d;
+  --nova-blue-tint: #e6f7fa;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+.fw-app .nova-sidebar { border-right: 1px solid #e2e8f0; }
+.fw-app .nova-shell h1, .fw-app .nova-shell h2, .fw-app .nova-shell h3 {
+  font-family: var(--font-inter-tight), "Inter Tight", "Helvetica Neue", sans-serif;
+}

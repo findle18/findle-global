@@ -1,0 +1,5 @@
+pre: [{'id': '939623b8-8d99-4262-9b40-b6d44eafb456', 'title': 'Merrydale Residences', 'geo_status': 'failed', 'address_text': None, 'latitude': None, 'longitude': None}, {'id': 'aef39e54-d0fa-4d17-9c20-91d123a48e55', 'title': 'Townhomes of Little Rouge', 'geo_status': 'failed', 'address_text': None, 'latitude': None, 'longitude': None}]
+update Townhomes of Little Rouge: []
+update Merrydale Residences: []
+post: [{'id': '939623b8-8d99-4262-9b40-b6d44eafb456', 'title': 'Merrydale Residences', 'geo_status': 'failed', 'address_text': '9810 Bathurst St, Vaughan, Ontario, Canada', 'latitude': None, 'longitude': None, 'geocode_source': 'nominatim'}, {'id': 'aef39e54-d0fa-4d17-9c20-91d123a48e55', 'title': 'Townhomes of Little Rouge', 'geo_status': 'failed', 'address_text': '14 Thomas Wakeling Way, Markham, Ontario, Canada', 'latitude': None, 'longitude': None, 'geocode_source': 'nominatim'}]
+OK: 2 failed rows now carry their attempted address; status/coords untouched.

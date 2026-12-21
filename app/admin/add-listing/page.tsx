@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { supabase } from '../../../lib/supabase';
+import { supabase, isAdmin } from '../../../lib/supabase';
 
 const ONTARIO_CITIES = ['TORONTO', 'MISSISSAUGA', 'OAKVILLE', 'BRAMPTON', 'WHITBY','BARRIE','VAUGHAN','BURLINGTON','OSHAWA','PICKERING','RICHMOND HILL','MARKHAM', 'CALEDON', 'NEWMARKET', 'GUELPH', 'MILTON', 'CAMBRIDGE', 'KITCHENER', 'ADJALA-TOSORONTIO', 'ALLISTON', 'STOUFFVILLE', 'BOWMANVILLE', 'WOODSTOCK', 'ORANGEVILLE','WELLAND', 'AURORA', 'BRANTFORD', 'COLLINGWOOD', 'GRIMSBY', 'HAMILTON', 'LONDON', 'NIAGARA FALLS', 'BRESLAU'];
 const STATUS_OPTIONS = ['ACTIVE', 'REGISTRATION', 'CONSTRUCTION', 'SOLD OUT'];
@@ -55,12 +55,12 @@ useEffect(() => {
   async function checkAdminAuth() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) {
-      router.push('/admin/login');
+      router.push('/admin/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
       return;
     }
-    const role = user.user_metadata?.role;
-    if (role !== 'admin') {
-      router.push('/admin/login');
+    // Admin role lives in app_metadata only (P0-1); user_metadata is user-editable.
+    if (!isAdmin(user)) {
+      router.push('/admin/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
     }
   }
   checkAdminAuth();
@@ -163,13 +163,21 @@ useEffect(() => {
             <h1 className="text-2xl font-black text-white uppercase mt-1 tracking-wider">Add Pre-con Listing</h1>
             <p className="text-[11px] text-slate-500 mt-2">MANUAL ENTRY → c21_portal_listings</p>
           </div>
-          <button
-            type="button"
-            onClick={() => router.push('/portal')}
-            className="text-[10px] tracking-widest uppercase text-slate-500 hover:text-white transition-colors"
-          >
-            ← Back to Portal
-          </button>
+          <div className="flex items-center gap-4">
+            <a
+              href="/crm"
+              className="text-[10px] tracking-widest uppercase text-emerald-400 hover:text-emerald-300 transition-colors"
+            >
+              CRM →
+            </a>
+            <button
+              type="button"
+              onClick={() => router.push('/portal')}
+              className="text-[10px] tracking-widest uppercase text-slate-500 hover:text-white transition-colors"
+            >
+              ← Back to Portal
+            </button>
+          </div>
         </header>
 
         <div className="bg-slate-950 border border-slate-900 p-1 rounded-xl flex gap-1 mb-8 font-mono text-[10px] tracking-widest">
@@ -196,7 +204,7 @@ useEffect(() => {
         {/* Status messages */}
         {errorMsg && (
           <div className="mb-6 p-3 bg-red-950/30 border border-red-500/30 rounded-xl text-[11px] text-red-400 text-center tracking-wide uppercase">
-            ⚠️ {errorMsg}
+            {errorMsg}
           </div>
         )}
         {successMsg && (

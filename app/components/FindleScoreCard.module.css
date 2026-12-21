@@ -1,0 +1,53 @@
+/* Findle Score card — Futuristic White */
+.card {
+  box-sizing: border-box;
+  max-width: 760px;
+  margin: 16px auto;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e3eaee;
+  border-radius: 20px;
+  color: #0b1533;
+  font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+}
+.head { display: flex; gap: 16px; align-items: center; }
+.ring {
+  flex: 0 0 auto;
+  width: 84px; height: 84px;
+  border-radius: 50%;
+  border: 6px solid #42e5f7;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: #f6f8f9;
+}
+.score { font-size: 30px; font-weight: 800; line-height: 1; }
+.of { font-size: 11px; color: #5b6b7c; }
+.headText { min-width: 0; }
+.eyebrow {
+  margin: 0; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #076B7A;
+  overflow-wrap: anywhere;
+}
+.label { margin: 4px 0; font-size: 24px; line-height: 1.15; }
+.confidence { margin: 0; font-size: 14px; color: #41546a; }
+.factors { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
+.factorTop {
+  display: flex; justify-content: space-between; gap: 12px;
+  font-size: 15px; font-weight: 700;
+}
+.points { color: #076B7A; white-space: nowrap; }
+.bar {
+  height: 8px; margin-top: 6px; border-radius: 999px;
+  background: #e8eff2; overflow: hidden;
+}
+.bar span { display: block; height: 100%; border-radius: 999px; background: #076B7A; }
+.evidence { margin: 6px 0 0; font-size: 13px; color: #41546a; }
+.missing { margin: 2px 0 0; font-size: 13px; color: #8a5a00; }
+.disclaimer { margin: 18px 0 0; font-size: 12.5px; line-height: 1.5; color: #5b6b7c; }
+.disclaimer a { color: #076B7A; font-weight: 700; }
+@media (max-width: 480px) {
+  .card { margin: 12px; padding: 16px; }
+  .ring { width: 72px; height: 72px; }
+  .score { font-size: 26px; }
+  .label { font-size: 21px; }
+}

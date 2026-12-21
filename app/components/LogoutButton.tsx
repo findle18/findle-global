@@ -28,7 +28,7 @@ export default function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="text-[11px] font-mono tracking-widest uppercase text-slate-400 hover:text-red-400 cursor-pointer transition duration-300"
+      className="text-[12px] font-semibold tracking-wide uppercase text-[#9A9CA8] hover:text-red-600 cursor-pointer transition duration-300"
     >
       LOGOUT
     </button>
