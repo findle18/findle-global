@@ -21,7 +21,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Pinned Dec 21, 2026: ubuntu-latest moved past the release
+    # Playwright 1.60 --with-deps apt packages support; the install
+    # step failed on every run (first CI runs after the production
+    # snapshot merge). 24.04 is the supported LTS for this Playwright.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
