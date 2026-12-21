@@ -17,11 +17,15 @@ const dep = (lines: string[] | null | undefined) => {
 };
 
 describe('seo phase2 project template', () => {
-  it('title follows §5.1 and drops city when long', () => {
-    expect(projectSeoTitle('Arbor West', 'Caivan', 'Brampton'))
-      .toBe('Arbor West by Caivan in Brampton | Prices, Deposits & Floor Plans | Findle');
-    expect(projectSeoTitle('A Very Long Project Name Residences', 'Some Long Builder Name', 'Mississauga').length)
-      .toBeLessThanOrEqual(80);
+  it('honest title names only what is on file (SEO round 2)', () => {
+    expect(projectSeoTitle('Arbor West', 'Caivan', 'Brampton', { hasPrice: true, hasDeposit: true, hasFloorPlans: true }))
+      .toBe('Arbor West in Brampton | Prices, Deposits & Floor Plans | Findle'); // by-builder dropped: full form is 67 chars
+    expect(projectSeoTitle('Nido', 'Wanson Group', 'Burnaby', { hasPrice: true, hasDeposit: false, hasFloorPlans: false }))
+      .toBe('Nido by Wanson Group in Burnaby | Prices | Findle');
+    expect(projectSeoTitle('Carbon Condos', null, 'Toronto'))
+      .toBe('Carbon Condos in Toronto | Register for Details | Findle');
+    expect(projectSeoTitle('A Very Long Project Name Residences', 'Some Long Builder Name', 'Mississauga', { hasPrice: true, hasDeposit: true, hasFloorPlans: true }).length)
+      .toBeLessThan(65);
   });
   it('Q&A never invents price/deposit/occupancy', () => {
     const qa = buildProjectQa({

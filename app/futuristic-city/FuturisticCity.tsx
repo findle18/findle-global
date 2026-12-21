@@ -283,24 +283,13 @@ export default function FuturisticCity({
           { '@type': 'ListItem', position: 3, name: cityName, item: pageUrl },
         ],
       },
-      ...(faqs.length > 0
-        ? [
-            {
-              '@type': 'FAQPage',
-              mainEntity: faqs.map((f) => ({
-                '@type': 'Question',
-                name: f.q,
-                acceptedAnswer: { '@type': 'Answer', text: f.a },
-              })),
-            },
-          ]
-        : []),
     ],
   };
 
   return (
     <div className="fw-city">
       <script
+        async
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),

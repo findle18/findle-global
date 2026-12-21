@@ -32,7 +32,7 @@ interface IndexPost {
   href: string;
 }
 
-// Legacy static posts (/blog-1..3) — out of scope for the Phase 1
+// Legacy static posts (/blogs/is-pre-construction-worth-it-2026..3) — out of scope for the Phase 1
 // redesign, but the index still links to them. NOTE: blog-3's category
 // is 'Financing Guide', which has no filter chip; it stays visible
 // under All. Its category is NOT remapped — that is a content decision
@@ -46,7 +46,7 @@ const LEGACY_POSTS: IndexPost[] = [
     readTime: '6 min read',
     date: 'August 14, 2026',
     dateISO: '2026-08-14',
-    href: '/blog-1',
+    href: '/blogs/is-pre-construction-worth-it-2026',
   },
   {
     title: 'Best Cities in Ontario for Real Estate Investment (2026)',
@@ -56,7 +56,7 @@ const LEGACY_POSTS: IndexPost[] = [
     readTime: '10 min read',
     date: 'August 18, 2026',
     dateISO: '2026-08-18',
-    href: '/blog-2',
+    href: '/blogs/best-cities-in-ontario-for-real-estate-investment-2026',
   },
   {
     title: 'How to Qualify for a Pre Construction Property Loan in Canada (2026)',
@@ -66,7 +66,7 @@ const LEGACY_POSTS: IndexPost[] = [
     readTime: '8 min read',
     date: 'August 20, 2026',
     dateISO: '2026-08-20',
-    href: '/blog-3',
+    href: '/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026',
   },
 ];
 

@@ -17,8 +17,8 @@ const STAGES = [
     stage: '1 · Research',
     question: 'Should I buy pre-construction at all — and where?',
     links: [
-      { href: '/blog-1', label: 'Is pre-construction worth it in 2026?' },
-      { href: '/blog-2', label: 'Best Ontario cities for real estate investment' },
+      { href: '/blogs/is-pre-construction-worth-it-2026', label: 'Is pre-construction worth it in 2026?' },
+      { href: '/blogs/best-cities-in-ontario-for-real-estate-investment-2026', label: 'Best Ontario cities for real estate investment' },
       { href: '/learn/builder-due-diligence', label: 'Builder due diligence — checking a builder before you sign' },
       { href: '/tools/pre-construction-comparison', label: 'Compare projects side by side' },
       { href: '/case-studies', label: 'Case studies — worked comparisons from real project sheets' },
@@ -58,7 +58,7 @@ const STAGES = [
     stage: '5 · Closing',
     question: 'What do I pay at occupancy and at final closing — and what if I no longer qualify?',
     links: [
-      { href: '/blog-3', label: 'How to qualify for a preconstruction loan' },
+      { href: '/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026', label: 'How to qualify for a preconstruction loan' },
       { href: '/learn/new-home-hst-rebates-ontario', label: 'New-home HST rebates in Ontario — the three streams' },
       { href: '/learn/pre-construction-buying-process-ontario', label: 'Buying process: occupancy vs. final closing' },
     ],

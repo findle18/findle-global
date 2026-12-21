@@ -407,10 +407,25 @@ const POST_COLUMNS =
  * Without this the stored meta title / OG image / JSON-LD would
  * silently fall back to the Phase 1 defaults on the live page.
  */
+// SEO round 2: Toronto "-2" post lists differ from the original, so
+// it is retitled (not merged) under a matching slug. DB row keeps its
+// old slug; the render layer maps old -> new and next.config 301s.
+export const BLOG_SLUG_OVERRIDES: Record<string, { slug: string; title: string }> = {
+  'toronto-pre-con-8-new-projects-to-know-2': {
+    slug: 'toronto-pre-con-8-more-new-projects-december-2026',
+    title: 'Toronto Pre-Con: 8 More New Projects (December 2026)',
+  },
+};
+export const BLOG_NEW_TO_OLD_SLUG: Record<string, string> = Object.fromEntries(
+  Object.entries(BLOG_SLUG_OVERRIDES).map(([oldSlug, v]) => [v.slug, oldSlug]),
+);
+
 export function toBlogPost(row: Record<string, unknown>): BlogPost {
   const post = row as unknown as BlogPost;
+  const override = BLOG_SLUG_OVERRIDES[post.slug];
   return {
     ...post,
+    ...(override ? { slug: override.slug, title: override.title } : {}),
     metaTitle: (row['meta_title'] as string | null) ?? null,
     ogTitle: (row['og_title'] as string | null) ?? null,
     ogImage: (row['og_image'] as string | null) ?? null,
@@ -434,7 +449,7 @@ export const fetchPostBySlug = cache(async (slug: string): Promise<BlogPost | nu
   const { data, error } = await supabase
     .from('blog_posts')
     .select(POST_COLUMNS)
-    .eq('slug', slug)
+    .eq('slug', BLOG_NEW_TO_OLD_SLUG[slug] ?? slug)
     .eq('status', 'published')
     .maybeSingle();
   if (error || !data) return null;

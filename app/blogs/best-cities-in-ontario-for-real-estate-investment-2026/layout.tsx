@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import SiteChrome from "../components/SiteChrome";
+import SiteChrome from "../../components/SiteChrome";
 
 // Chrome-only segment layout (2026-11-12): renders the shared site navbar
 // + chat widget around this segment's pages. No metadata export — this

@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import Footer from '../components/Footer';
+import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Best Cities in Ontario for Real Estate Investment (2026) | Findle',
   description: 'The 2026 data-backed ranking of the best Ontario cities to invest in real estate — Ottawa, Hamilton, London, KW & Windsor — by cash flow, appreciation & risk.',
   alternates: {
-    canonical: 'https://www.findle.global/blog-2',
+    canonical: 'https://www.findle.global/blogs/best-cities-in-ontario-for-real-estate-investment-2026',
   },
   openGraph: {
     title: 'Where Ontario\'s Smart Money Is Moving in 2026',
@@ -45,7 +45,7 @@ export default function BestOntarioCitiesRealEstateInvestment2026Page() {
             },
             datePublished: '2026-08-15',
             dateModified: '2026-08-15',
-            mainEntityOfPage: 'https://www.findle.global/blog-2',
+            mainEntityOfPage: 'https://www.findle.global/blogs/best-cities-in-ontario-for-real-estate-investment-2026',
           }),
         }}
       />

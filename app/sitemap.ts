@@ -8,6 +8,7 @@ import { ANSWER_PAGES, fetchAnswerCards } from "../lib/answer-pages";
 import { LANDINGS, SEO_PHASE2_MIN_PROJECTS, filterLandingRows, type LandingDef, type Phase2Row } from "../lib/seo-phase2";
 import { depositStatedTotal } from "../lib/city-page";
 import { groupBuilders } from "../lib/builder-pages";
+import { BLOG_SLUG_OVERRIDES } from "../lib/blog";
 
 const siteUrl = "https://www.findle.global";
 
@@ -132,9 +133,9 @@ const pageRoutes: { path: string; lastModified: string }[] = [
 
 const blogRoutes: { path: string; lastModified: string }[] = [
   { path: "/blogs", lastModified: "2026-11-03" },
-  { path: "/blog-1", lastModified: "2026-10-28" },
-  { path: "/blog-2", lastModified: "2026-10-28" },
-  { path: "/blog-3", lastModified: "2026-10-28" },
+  { path: "/blogs/is-pre-construction-worth-it-2026", lastModified: "2026-10-28" },
+  { path: "/blogs/best-cities-in-ontario-for-real-estate-investment-2026", lastModified: "2026-10-28" },
+  { path: "/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026", lastModified: "2026-10-28" },
 ];
 
 // Fallback city pages, served only if the DB read fails: the four
@@ -240,7 +241,7 @@ export default async function sitemap(props: {
       for (const row of data || []) {
         if (!row.slug) continue;
         entries.push({
-          url: `${siteUrl}/blogs/${row.slug}`,
+          url: `${siteUrl}/blogs/${BLOG_SLUG_OVERRIDES[row.slug]?.slug ?? row.slug}`,
           lastModified: row.published_at ? new Date(row.published_at) : new Date("2026-11-24"),
         });
       }
@@ -329,7 +330,7 @@ export default async function sitemap(props: {
           .sort((a, b) => a[0].localeCompare(b[0]))
           .map(([slug, ts]) => ({
             url: `${siteUrl}/cities/${slug}`,
-            lastModified: new Date(ts),
+            lastModified: new Date(String(ts).slice(0, 10)),
           }));
         // Dec 3, 2026 (Ontario local SEO): eligible landing pages join
         // the cities part — same inventory threshold as the pages
@@ -369,15 +370,16 @@ export default async function sitemap(props: {
     );
     const data: {
       id: string | null; slug: string | null; created_at: string | null;
-      price_text: string | null; beds_text: string | null; sqft_text: string | null;
-      developer: string | null; image_url: string | null; address_text: string | null;
+      price_text: string | null; price_basis: string | null;
+      developer: string | null;
       deposit_list: string[] | null; incentives_list: string[] | null;
+      highlights: string[] | null;
       selling_status: string | null;
     }[] = [];
     for (let from = 0; ; from += 1000) {
       const { data: page } = await supabase
         .from("c21_portal_listings")
-        .select("id, slug, created_at, price_text, beds_text, sqft_text, developer, image_url, address_text, deposit_list, incentives_list, selling_status")
+        .select("id, slug, created_at, price_text, price_basis, developer, deposit_list, incentives_list, highlights, selling_status")
         .order("created_at", { ascending: false })
         .range(from, from + 999);
       if (!page?.length) break;
@@ -388,9 +390,11 @@ export default async function sitemap(props: {
     for (const row of data || []) {
       if (!row.slug || seen.has(row.slug)) continue;
       seen.add(row.slug);
-      // SEO Phase 2: exclude thin (noindexed) and sold-out/cancelled
-      // projects — a noindex URL in the sitemap is contradictory.
-      // lastmod stays created_at: the table has no updated_at column.
+      // SEO round 2: exclude noindexed (Truth-facts rule, same
+      // function as project/truth pages) and sold-out/cancelled.
+      // lastmod is the DATE the record was added (created_at date
+      // only): no content-change timestamp exists, and second-level
+      // sync-burst times claimed changes that never happened.
       if (!isProjectIndexable(row) || isSoldOutOrCancelled(row)) continue;
       // SEO Phase 1b (2026-11-07): project URLs are /projects/{slug}; the
       // old /directory/c21-<uuid> form 301s to them. The slug column is
@@ -399,7 +403,7 @@ export default async function sitemap(props: {
       if (!row.slug) continue;
       entries.push({
         url: `${siteUrl}/projects/${row.slug}`,
-        lastModified: row.created_at ? new Date(row.created_at) : new Date("2026-11-04"),
+        lastModified: new Date(row.created_at ? String(row.created_at).slice(0, 10) : "2026-11-04"),
       });
     }
   } catch {

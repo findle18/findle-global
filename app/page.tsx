@@ -12,6 +12,7 @@
 // verbatim from the previous homepage — no schema added or removed.
 import type { Metadata } from 'next';
 import { getListingCount } from '../lib/counts';
+import { supabase } from '../lib/supabase';
 import SimpleHome from './cinematic/SimpleHome';
 import SharedNav from './components/SharedNav';
 import FuturisticFooter from './components/FuturisticFooter';
@@ -22,14 +23,23 @@ import './futuristic-home/futuristic-home.css';
 export const revalidate = 3600; // hourly ISR, as before.
 
 export async function generateMetadata(): Promise<Metadata> {
-  const title = 'Four doors. One home. Findle — Canada Pre-Con, Ontario Resale MLS®, Rent & Mortgage Finance';
-  // E2 + Sam Dec 3: exact live count from the single source
-  // (lib/counts.ts); omitted if the query fails — never hardcoded.
-  const liveCount = await getListingCount();
-  const countText = liveCount !== null ? liveCount.toLocaleString('en-CA') : null;
-  const description = countText
-    ? `Four doors. One home. Findle. Canada's Pre-Con projects (${countText}+), Ontario Resale MLS® homes, Rent and Mortgage Finance — four separate searches, one intelligent place to begin.`
-    : `Four doors. One home. Findle. Canada's Pre-Con projects, Ontario Resale MLS® homes, Rent and Mortgage Finance — four separate searches, one intelligent place to begin.`;
+  // SEO round 2 (Dec 21, 2026): exact title; description carries the
+  // live published project count (lib/counts.ts, never hardcoded).
+  const title = 'Pre-Construction Homes in Canada & Ontario MLS® | Findle';
+  let liveCount = await getListingCount();
+  if (liveCount === null) {
+    // Build phase: lib/counts skips its query (root layout calls it
+    // for every static page). Homepage metadata needs the exact
+    // count in the first HTML, so one direct count query here.
+    const { count } = await supabase
+      .from('c21_portal_listings')
+      .select('id', { count: 'exact', head: true });
+    liveCount = typeof count === 'number' ? count : null;
+  }
+  const description =
+    liveCount !== null
+      ? `Compare ${liveCount.toLocaleString('en-CA')} pre-construction projects across Canada with prices, deposits and incentives. Plus Ontario resale MLS®, rentals and mortgage tools.`
+      : 'Compare pre-construction projects across Canada with prices, deposits and incentives. Plus Ontario resale MLS®, rentals and mortgage tools.';
   return {
     title,
     description,
@@ -68,18 +78,24 @@ export default function HomePage() {
       {/* Organization + WebSite schema — visible facts only (name, url,
           logo, social profiles linked in the footer, site search).
           Carried over verbatim from the previous homepage. */}
+      {/* SEO round 2: RealEstateAgent company schema (values as shown
+          in the site footer) + WebSite. async hoists to <head>. */}
       <script
+        async
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             '@context': 'https://schema.org',
             '@graph': [
               {
-                '@type': 'Organization',
+                '@type': 'RealEstateAgent',
                 '@id': 'https://www.findle.global/#organization',
                 name: 'Findle',
-                url: 'https://www.findle.global/',
-                logo: 'https://www.findle.global/findle.png',
+                alternateName: 'Findle Global',
+                url: 'https://www.findle.global',
+                logo: 'https://www.findle.global/assets/findle-logo.webp',
+                telephone: '+1-905-805-4955',
+                email: 'connect@findle.global',
                 address: {
                   '@type': 'PostalAddress',
                   streetAddress: '5 Montpelier Street, Unit 313',
@@ -88,15 +104,19 @@ export default function HomePage() {
                   postalCode: 'L6Y 6H4',
                   addressCountry: 'CA',
                 },
-                description:
-                  "Four doors. One home. Findle. Canada's Pre-Con projects, Ontario Resale MLS® homes, Rent and Mortgage Finance — four separate searches, one intelligent place to begin.",
+                employee: { '@type': 'Person', name: 'Sam Sharma', jobTitle: 'REALTOR®' },
+                parentOrganization: {
+                  '@type': 'RealEstateAgent',
+                  name: 'Century 21 Property Zone Realty Inc., Brokerage',
+                },
+                areaServed: 'CA',
                 sameAs: [
-                  'https://www.facebook.com/profile.php?id=61579885229639',
                   'https://www.instagram.com/findle.global/',
-                  'https://www.youtube.com/channel/UCRexlwxb4vhhfAxxMM6ya-Q',
                   'https://www.linkedin.com/company/findle-global/',
-                  'https://www.tiktok.com/@findleglobal',
+                  'https://www.youtube.com/channel/UCRexlwxb4vhhfAxxMM6ya-Q',
                   'https://x.com/FindleGlobal',
+                  'https://www.tiktok.com/@findleglobal',
+                  'https://www.facebook.com/profile.php?id=61579885229639',
                 ],
               },
               {

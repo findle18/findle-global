@@ -35,7 +35,7 @@ import { SpecialCard } from '../../components/FindleSpecials';
 import { buildProjectQa, projectSeoTitle, COMPLIANCE_LINE } from '../../../lib/seo-phase2';
 import { VerifiedBadge, MediaBadge, MonthlyBreakdownPanel, MonthlyLine, WhatsAppAlertOptIn } from '../../components/Phase2Bayut';
 import { parsePriceDollars } from '../../../lib/phase2-bayut';
-import { isProjectIndexable } from '../../../lib/project-indexability';
+import { projectRobots } from '../../../lib/project-indexability';
 import { provinceForCity } from '../../../lib/province';
 import Link from 'next/link';
 import type { PdVerifiedUnit } from '../../futuristic-project-detail/types';
@@ -111,13 +111,25 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!project) {
     return { title: 'Project not found', robots: { index: false, follow: true } };
   }
-  const title = projectSeoTitle(project.title, project.developer, project.city); // SEO Phase 2 §5.1
+  // SEO round 2: honest title parts from what is on file only.
+  const sheet = buildTruthSheet(project);
+  const { count: floorPlanCount } = await supabase
+    .from('project_units')
+    .select('id', { count: 'exact', head: true })
+    .eq('project_id', project.id)
+    .eq('verification_state', 'verified')
+    .eq('status', 'available');
+  const title = projectSeoTitle(project.title, project.developer, project.city, {
+    hasPrice: sheet.exactPriceDollars !== null,
+    hasDeposit: sheet.depositPlans.length > 0,
+    hasFloorPlans: (floorPlanCount ?? 0) > 0,
+  });
   const description = generateMetaDescription(project);
   return {
     title,
     description,
-    // SEO Phase 2: thin projects (<4 of 7 facts, threshold B) noindex.
-    ...(isProjectIndexable(project) ? {} : { robots: { index: false, follow: true } }),
+    // SEO round 2: one Truth-facts rule, explicit index/noindex.
+    robots: projectRobots(project),
     alternates: { canonical: url },
     openGraph: {
       title,
@@ -597,20 +609,6 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
       addressCountry: 'CA',
     },
     // Offers only with an exact published starting price; band/TBA
-    // prices never become a schema price.
-    ...(parsePriceDollars(project.price_text)
-      ? {
-          offers: {
-            '@type': 'Offer',
-            priceCurrency: 'CAD',
-            price: parsePriceDollars(project.price_text),
-            availability: /sold out|cancelled/i.test(project.selling_status || '')
-              ? 'https://schema.org/SoldOut'
-              : 'https://schema.org/InStock',
-            url: `https://www.findle.global/projects/${slug}`,
-          },
-        }
-      : {}),
   };
 
   // F05: BreadcrumbList matching the visible breadcrumb trail. The existing
@@ -619,13 +617,12 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.findle.global/' },
-      { '@type': 'ListItem', position: 2, name: 'Listings', item: 'https://www.findle.global/directory' },
+      { '@type': 'ListItem', position: 1, name: 'Projects', item: 'https://www.findle.global/directory' },
       ...(project.city
         ? [
             {
               '@type': 'ListItem',
-              position: 3,
+              position: 2,
               name: project.city,
               item: `https://www.findle.global/cities/${canonicalCitySlug(project.city)}`,
             },
@@ -633,7 +630,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
         : []),
       {
         '@type': 'ListItem',
-        position: project.city ? 4 : 3,
+        position: project.city ? 3 : 2,
         name: project.title,
         item: `https://www.findle.global/projects/${slug}`,
       },
@@ -774,7 +771,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
     dateLabel: row.freshness.dateLabel || '',
   }));
 
-  // SEO/AI Phase 2 §5.3: visible Q&A, reused verbatim in FAQPage schema.
+  // Visible Q&A (SEO round 2: no FAQPage schema).
   const projectQa = buildProjectQa({
     title: project.title, developer: project.developer, city: project.city,
     priceLabel: formatPrice(project.price_text), priceBasis: priceBasisLabelProp,
@@ -782,23 +779,16 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
     homeTypes: normalized.homeTypes.state === 'known' ? normalized.homeTypes.value : null,
     statusText: displayStatusText(project.selling_status),
   });
-  const faqJsonLd = {
-    '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: projectQa.map((f) => ({ '@type': 'Question', name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  };
 
   return (
     <>
       <script
+        async
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
-      <script
+        async
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />

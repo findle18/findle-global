@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import Footer from '../components/Footer';
+import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
     title: 'How to Qualify for a Preconstruction Property Loan in Canada (2026 Guide) | Findle',
     description: 'Learn how to qualify for a preconstruction property loan in Canada in 2026, including stress test rules, interim occupancy, deposits, and closing-day risks.',
     alternates: {
-        canonical: 'https://www.findle.global/blog-3',
+        canonical: 'https://www.findle.global/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026',
     },
     openGraph: {
         title: 'The Real Way to Qualify for a Preconstruction Loan in 2026',
@@ -49,7 +49,7 @@ export default function PreconstructionLoanQualificationPage() {
                         },
                         datePublished: '2026-08-25',
                         dateModified: '2026-08-25',
-                        mainEntityOfPage: 'https://www.findle.global/blog-3',
+                        mainEntityOfPage: 'https://www.findle.global/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026',
                     }),
                 }}
             />

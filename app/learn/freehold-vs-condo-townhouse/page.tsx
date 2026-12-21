@@ -446,7 +446,7 @@ export default function FreeholdVsCondoGuidePage() {
               {' '}·{' '}
               <Link href="/guide" className="font-semibold text-[#FFFFFF] underline">Pre-Construction Buyer Guide (2026)</Link>
               {' '}·{' '}
-              <Link href="/blog-3" className="font-semibold text-[#FFFFFF] underline">How to Qualify for a Preconstruction Property Loan</Link>
+              <Link href="/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026" className="font-semibold text-[#FFFFFF] underline">How to Qualify for a Preconstruction Property Loan</Link>
             </p>
           </section>
         </div>
