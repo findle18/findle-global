@@ -30,15 +30,26 @@ describe('SAMPLE footer scope (item 2)', () => {
   ])('%s footer carries no SAMPLE sentence, brokerage wording intact', (p) => {
     const src = read(p);
     expect(src).not.toContain('marked SAMPLE are sample listings');
-    expect(src).toContain('Century 21 Property Zone Realty');
+    // Brokerage disclosure may wrap across source lines ("Century 21\n
+    // Property Zone Realty Inc.") — compare whitespace-normalised.
+    expect(src.replace(/\s+/g, ' ')).toContain(
+      'Century 21 Property Zone Realty Inc.',
+    );
   });
 
-  it('rentals/sample surfaces keep the SAMPLE sentence', () => {
-    expect(read('app/futuristic-list-rental/FuturisticListRental.tsx')).toContain(
-      'marked SAMPLE are sample listings',
-    );
+  it('sample surface keeps the SAMPLE sentence; live rentals page no longer carries it', () => {
+    // My Findle still renders SAMPLE rental fixtures, so its disclaimer
+    // stays. /list-rental retired the SAMPLE sentence when live MLS®
+    // rentals shipped (Dec 2026): it now points at real lease listings.
     expect(read('app/my-findle/MyFindleClient.tsx')).toContain(
       'marked SAMPLE are sample listings',
+    );
+    const listRental = read('app/futuristic-list-rental/FuturisticListRental.tsx');
+    expect(listRental).not.toContain('marked SAMPLE are sample listings');
+    expect(listRental).toContain('Rentals are live');
+    expect(listRental).toContain('live MLS® rental homes');
+    expect(listRental.replace(/\s+/g, ' ')).toContain(
+      'Century 21 Property Zone Realty Inc.',
     );
   });
 });

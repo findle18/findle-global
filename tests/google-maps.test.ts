@@ -11,7 +11,10 @@ describe('openfreemap map (no google)', () => {
     expect(src).not.toContain('NEXT_PUBLIC_GOOGLE_MAPS_API_KEY');
     expect(src).not.toContain('NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN');
     expect(src).not.toContain('gm_authFailure');
-    expect(src).toContain('fetch(pinsUrl,');
+    // Dec 19, 2026 map fix: pins are fetched per viewport (bbox), not
+    // one unscoped fetch(pinsUrl, ...) for the whole catalogue.
+    expect(src).toContain('fetch(`${pinsUrl}');
+    expect(src).toContain('bbox=${bbox}');
     expect(src).toContain('Satellite');
     expect(src).toContain('server.arcgisonline.com');
   });

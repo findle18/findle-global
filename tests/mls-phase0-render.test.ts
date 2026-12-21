@@ -72,6 +72,10 @@ describe('Phase 0 MLS list UI render', () => {
     const src = readFileSync('app/mls/page.tsx', 'utf8');
     expect(src).not.toContain('sold prices and price changes');
     expect(src).toContain('Sold prices are members-only and never emailed');
-    expect(src).toContain('Email alerts start once sending is switched on');
+    // Saved-search email alerts are ON (Dec 2026) — new matches and price
+    // drops only, consent-gated, never sold prices.
+    expect(src).toContain('Email alerts are on');
+    expect(src).toContain('email new matches and price drops, only with your consent');
+    expect(src).toContain('Unsubscribe anytime');
   });
 });

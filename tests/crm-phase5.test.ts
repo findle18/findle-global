@@ -183,8 +183,8 @@ describe('commission tracker (private)', () => {
 import { PAGE_ROWS, TINTS, tint, tintFor } from '../app/crm/ui';
 
 describe('Sam colour + max-5-rows direction (Dec 3 2026)', () => {
-  it('lists cap at 5 rows initially', () => {
-    expect(PAGE_ROWS).toBe(5);
+  it('lists cap at 20 rows per page (current CRM brief; supersedes Dec 3 max-5)', () => {
+    expect(PAGE_ROWS).toBe(20);
   });
   it('tints are light soothing pastels (high luminance, navy-readable)', () => {
     const lum = (hex: string) => {

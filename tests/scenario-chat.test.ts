@@ -61,7 +61,9 @@ const state = vi.hoisted(() => ({
   inserts: [] as { table: string; row: Record<string, unknown> }[],
   groqKinds: [] as string[],
   completionMode: 'ok' as 'ok' | 'throw' | 'false-negative',
-  count: 757,
+  // Mocked live catalogue count (Dec 21, 2026 scale ~2,017); the reply
+  // must state whatever the count query returns, never a hardcoded total.
+  count: 2017,
 }));
 
 vi.mock('groq-sdk', () => {
@@ -112,6 +114,14 @@ vi.mock('groq-sdk', () => {
   }
   return { default: FakeGroq };
 });
+
+// lib/counts wraps the count in Next's unstable_cache (Dec 16 speed
+// fix); outside a Next request it throws and getListingCount falls back
+// to null (no number stated). Pass through so the mocked count query
+// is what the coverage answer states.
+vi.mock('next/cache', () => ({
+  unstable_cache: (fn: unknown) => fn,
+}));
 
 vi.mock('@supabase/supabase-js', () => {
   function makeBuilder(table: string) {
@@ -275,7 +285,7 @@ describe('scenario battery — discovery', () => {
 
   it('D19 (F7): "show everything" states the real catalogue count + directory path', async () => {
     const data = await postChat({ messages: [user('Show me every project you have')] });
-    expect(data.reply).toContain('757');
+    expect(data.reply).toContain('2,017');
     expect(data.reply).toContain('/directory');
     expect(data.properties.length).toBeGreaterThan(0);
   });

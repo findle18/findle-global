@@ -298,27 +298,42 @@ describe('D05 — privacy alignment facts (audit §17)', () => {
       new URL('../app/privacy/page.tsx', import.meta.url),
       'utf8',
     );
-    // AI processing, auth, local drafts, account saving, lead handling,
-    // mortgage-intro sharing — all named.
+    // Dec 20, 2026 privacy version (Phase 5, live): AI processing, auth,
+    // guest-browser vs signed-in-account saving, chat lead capture only on
+    // in-chat agreement, consent/suppression, mortgage-intro sharing.
     expect(privacy).toContain('Groq');
     expect(privacy).toContain('Supabase');
-    expect(privacy).toContain('stay in your browser');
-    expect(privacy).toContain('saved to your account');
-    expect(privacy).toContain('lead records');
+    expect(privacy).toContain(
+      'in your browser as a guest; in your account when signed in',
+    );
+    expect(privacy).toContain('We do not save chat history on our servers');
+    expect(privacy).toContain(
+      'stored as a lead only if you agree in chat to be contacted',
+    );
+    expect(privacy).toContain('Consent records');
+    expect(privacy).toContain('one-click unsubscribe');
     expect(privacy).toContain('Nidhi Sharma');
     expect(privacy).toContain('Mortgage Alliance Company of Canada Inc.');
     expect(privacy).toContain('#10530');
-    expect(privacy).toContain('never share your financial details');
+    expect(privacy).toContain('contact details + service/property type');
+    expect(privacy).toContain('Never your financial details');
     // Published contact, not the unpublished info@ address.
     expect(privacy).toContain('connect@findle.global');
     expect(privacy).not.toContain('info@findle.global');
     // The old inaccurate lines are gone: sign-in uses session cookies,
     // and no analytics library or tracking pixel is in the codebase.
     expect(privacy).not.toContain('We do not currently use cookies');
-    expect(privacy).toContain('cookies only where needed to keep you signed in');
-    expect(privacy).toContain('November 10, 2026');
-    // Scope: Ontario live, more regions planned — not "across Canada and
-    // internationally" today.
+    expect(privacy).toContain('essential cookies keep you signed in');
+    // Analytics is consent-gated: declining means it never loads.
+    expect(privacy).toContain(
+      'Google Analytics loads only if you click Accept',
+    );
+    expect(privacy).toContain('declining means it never loads');
+    expect(privacy).toContain('Last Updated: December 20, 2026');
+    // Scope (Dec 17 Canada-wide pre-con; resale/rent Ontario MLS only) —
+    // not "across Canada and internationally" for everything.
+    expect(privacy).toContain('Canada-wide pre-construction');
+    expect(privacy).toContain('Ontario resale MLS® listings and rentals');
     expect(privacy).not.toContain('across Canada and internationally');
   });
 });
@@ -327,9 +342,23 @@ describe('D06 — copy wiring: shared constants, not duplicated prose', () => {
   const read = (rel: string) =>
     readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-  it('guide + FAQ use the shared cooling-off short answer', () => {
-    expect(read('../app/guide/page.tsx')).toContain('COOLING_OFF_SHORT_ANSWER');
-    expect(read('../app/faq/page.tsx')).toContain('COOLING_OFF_SHORT_ANSWER');
+  it('guide + FAQ carry the cooling-off split (condensed copy from lib/cooling-off.ts)', () => {
+    // Phase C rewrote guide/FAQ as condensed copy written from
+    // lib/cooling-off.ts (see the header comments in both files), so the
+    // COOLING_OFF_SHORT_ANSWER import is intentionally gone there. Pin the
+    // substantive split instead: condo s. 73 right today, no freehold
+    // statutory period today, freehold right from January 1, 2028.
+    const guide = read('../app/guide/page.tsx');
+    expect(guide).toContain('no statutory cooling-off period today');
+    expect(guide).toContain('January 1, 2028');
+    expect(guide).toContain('Condominium Act, 1998');
+    expect(guide).toContain('O. Reg. 290/26');
+    const faq = read('../app/faq/page.tsx');
+    expect(faq).toContain('condo vs a freehold home');
+    expect(faq).toContain('Condominium Act, 1998, s. 73');
+    expect(faq).toContain('no statutory cooling-off period today');
+    expect(faq).toContain('starts January 1, 2028');
+    expect(faq).toContain('O. Reg. 290/26');
   });
 
   it('every learn page + the comparison tool use the shared 2028 sentence', () => {
@@ -345,9 +374,17 @@ describe('D06 — copy wiring: shared constants, not duplicated prose', () => {
   });
 
   it('no cooling-off surface still states the stale January 1, 2027 date', () => {
+    // The guide's single January 1, 2027 mention is the Tarion freehold
+    // registration coverage-consequence deferral — not cooling-off (the
+    // cooling-off copy there says January 1, 2028). Pin that distinction
+    // so a stale cooling-off date still fails loudly.
+    const guide = read('../app/guide/page.tsx');
+    expect(guide.match(/January 1, 2027/g)).toHaveLength(1);
+    expect(guide).toContain(
+      'Tarion defers the coverage consequences to January 1, 2027',
+    );
     for (const rel of [
-      '../app/guide/page.tsx',
-      '../app/faq/page.tsx',
+            '../app/faq/page.tsx',
       '../app/learn/pre-construction-buying-process-ontario/page.tsx',
       '../app/learn/freehold-vs-condo-townhouse/page.tsx',
       '../app/learn/pre-construction-deposit-schedules/page.tsx',

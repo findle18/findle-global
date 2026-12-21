@@ -208,12 +208,16 @@ describe('§4 — strict evaluation of the audit-shaped candidate set', () => {
     price_text: 'Pricing TBA', beds_text: 'Stacked towns', highlights: [],
   };
   it('the one fully-evidenced freehold townhome is possible, not confirmed, until a unit record verifies beds + price together', () => {
-    // Phase 1 item 1.5: the band + bedroom range each confirm on their
-    // own, but no single unit is verified to satisfy both — so the
-    // combination is possible, with 'Exact unit' named.
+    // Repair 3 (Dec 18): a band price ("$600,000s") is possible-only —
+    // the budget criterion itself is unknown until an exact/unit price
+    // publishes, so 'Budget' (not a duplicate 'Exact unit' joint-gating
+    // label, which only fires when beds AND price each confirm) names
+    // what is unverified. Still never confirmed on project data alone.
     const ev = evaluateCandidate(rollingWoods, criteria);
     expect(ev.verdict).toBe('possible-match');
-    expect(ev.missingLabels).toContain('Exact unit');
+    expect(ev.criteria.find((c) => c.key === 'price')?.status).toBe('unknown');
+    expect(ev.missingLabels).toContain('Budget');
+    expect(ev.missingLabels).not.toContain('Exact unit');
     const withUnit = { ...rollingWoods, unitBeds: 3, unitPrice: 650000 };
     expect(evaluateCandidate(withUnit, criteria).verdict).toBe('confirmed-match');
   });
@@ -229,8 +233,9 @@ describe('§4 — strict evaluation of the audit-shaped candidate set', () => {
     expect(evaluateCandidate(countrysideLike, criteria).verdict).toBe('does-not-match');
   });
   it('partition under strict criteria leaves no confirmable card without a unit record', () => {
-    // Phase 1 item 1.5: Rolling Woods is possible, not confirmed, until
-    // a unit record verifies beds + price together; Maya Towns stays
+    // Rolling Woods is possible, not confirmed, until a unit record
+    // verifies beds + price together (band price = Budget unknown);
+    // Maya Towns stays
     // possible (unpublished tenure). Nothing confirms on project data.
     const p = partitionCandidates([rollingWoods, mayaLike, westfieldLike, countrysideLike], criteria);
     expect(p.confirmed.map((c) => c.row.id)).toEqual([]);

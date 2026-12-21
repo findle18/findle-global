@@ -6,7 +6,10 @@ const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'u
 describe('map legend/pins fix (Dec 14, 2026 preview)', () => {
   it('mls/rentals map: legend names sale/rent/precon/sold + approx, info box, draw, near me', () => {
     const map = read('app/mls/map.tsx');
-    for (const t of ['Sale', 'Lease', 'Pre-con', 'Sold · sign in', 'homes mapped', 'Draw area', 'Near me', 'View home', 'text-allow-overlap\': false', 'MAP_STYLE_FALLBACKS'])
+    // Dec 19, 2026 map fix: legend counts pins "in view" with the
+    // approx label (was "homes mapped"); Layers button + spiderfy
+    // for stacked pins are part of the same fix.
+    for (const t of ['Sale', 'Lease', 'Pre-con', 'Sold · sign in', 'in view · ~ = approx area', 'Layers & tools', 'spiderfy', 'Draw area', 'Near me', 'View home', 'text-allow-overlap\': false', 'MAP_STYLE_FALLBACKS'])
       expect(map).toContain(t);
     expect(read('app/mls/ui.tsx')).toContain("kind={sold?'sold':rental?'rental':'sale'}");
   });

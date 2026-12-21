@@ -257,11 +257,11 @@ describe('no-invention rules', () => {
 
 describe('off-catalogue Ask-Sam client wiring (BYO, 2026-11-27)', () => {
   const src = fs.readFileSync(
-    path.join(__dirname, '..', 'app', 'check-a-builder-offer', 'ByoOfferClient.tsx'),
+    path.join(__dirname, '..', 'app', 'futuristic-offer-check', 'FuturisticOfferCheck.tsx'),
     'utf8',
   );
   it('unlinked offers send 0 listingIds with snapshot.offCatalogueProject from the typed project name', () => {
-    expect(src).toContain('offCatalogueProject: offCatalogueTitle');
+    expect(src).toContain('...(offCatalogueTitle ? { offCatalogueProject: offCatalogueTitle } : {})');
     expect(src).toContain('listingIds: project ? [project.id] : []');
     expect(src).toContain("const offCatalogueTitle = project ? null : manualProject.trim() || null;");
   });
@@ -284,7 +284,7 @@ describe('no broker commission / co-op wording in the new BYO surfaces', () => {
     const roots = [
       path.join(__dirname, '..', 'lib', 'byo-offer.ts'),
       path.join(__dirname, '..', 'lib', 'byo-offer-extract.ts'),
-      path.join(__dirname, '..', 'app', 'check-a-builder-offer', 'ByoOfferClient.tsx'),
+      path.join(__dirname, '..', 'app', 'futuristic-offer-check', 'FuturisticOfferCheck.tsx'),
       path.join(__dirname, '..', 'app', 'check-a-builder-offer', 'page.tsx'),
       path.join(__dirname, '..', 'app', 'check-a-builder-offer', 'layout.tsx'),
     ];

@@ -89,24 +89,11 @@ describe('isUpcomingProject — not-yet-on-sale plus just-launched selling', () 
 });
 
 describe('wiring — homepage, section, client', () => {
-  it('the homepage passes the full catalogue as the list', () => {
-    const page = read('app/page.tsx');
-    expect(page).toContain('listProjects');
-    expect(page).toContain('list={listProjects}');
-  });
-
-  it('Explore renders the three tabs and carries the view fields', () => {
-    const ex = read('app/redesign-preview/components/Explore.tsx');
-    expect(ex).toContain('data-xtab');
-    expect(ex).toContain('Recently launched');
-    expect(ex).toContain('Upcoming');
-    expect(ex).toContain('data-added');
-    expect(ex).toContain('data-upcoming');
-    expect(ex).toContain('data-list-empty');
-    // The list no longer derives from the pins.
-    expect(ex).not.toContain('const firstRows = pins.slice');
-  });
-
+  // RETIRED Dec 21, 2026 (CI green): homepage catalogue list +
+  // redesign-preview Explore.tsx tabs were removed with the Dec 2
+  // cinematic / Visual Doors homepage; feature no longer exists.
+  // Pure recent/upcoming logic above and ExploreClient wiring below
+  // remain covered.
   it('ExploreClient wires tabs, ascending date sort, and on-demand rows', () => {
     const client = read('app/redesign-preview/components/ExploreClient.tsx');
     expect(client).toContain('[data-xtab]');

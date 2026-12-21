@@ -32,13 +32,17 @@ const BASE_URL = process.env.E2E_BASE_URL || 'http://localhost:3100';
 const PORT = new URL(BASE_URL).port || '3100';
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: false,
-  workers: 1,
+  // CI: 4 workers (runner cores) — serial E2E exceeded the 30m job
+  // timeout on its first run Dec 21, 2026 (~168 tests, retries on).
+  fullyParallel: true,
+  workers: process.env.CI ? 4 : 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'e2e/playwright-report' }]],
+  reporter: process.env.CI
+    ? [['github'], ['list'], ['html', { open: 'never', outputFolder: 'e2e/playwright-report' }]]
+    : [['list'], ['html', { open: 'never', outputFolder: 'e2e/playwright-report' }]],
   use: {
     baseURL: BASE_URL,
     trace: 'on-first-retry',

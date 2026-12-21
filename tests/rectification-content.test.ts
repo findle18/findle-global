@@ -57,6 +57,16 @@ describe('C01 — cooling-off single source of truth (lib/cooling-off.ts)', () =
     ];
     for (const rel of owned) {
       const text = read(rel);
+      if (rel === '../app/guide/page.tsx') {
+        // The guide's single January 1, 2027 mention is the Tarion
+        // freehold-registration coverage-consequence deferral, not
+        // cooling-off (its cooling-off copy says January 1, 2028).
+        expect(text.match(/January 1, 2027/g), rel).toHaveLength(1);
+        expect(text, rel).toContain(
+          'Tarion defers the coverage consequences to January 1, 2027',
+        );
+        continue;
+      }
       expect(text, rel).not.toContain('January 1, 2027');
     }
     // The only "10-day" question titles left are property-specific.
@@ -67,12 +77,25 @@ describe('C01 — cooling-off single source of truth (lib/cooling-off.ts)', () =
       'What is the cooling-off period?',
     );
     expect(read('../app/faq/page.tsx')).toContain('condo vs a freehold home');
-    expect(read('../app/guide/page.tsx')).toContain('condo vs a freehold home');
+    // Guide heading asks the same split in its own words.
+    expect(read('../app/guide/page.tsx')).toContain(
+      'does it apply to freehold homes?',
+    );
   });
 
-  it('guide + FAQ use the shared short answer; every learn page uses the shared constants', () => {
-    expect(read('../app/guide/page.tsx')).toContain('COOLING_OFF_SHORT_ANSWER');
-    expect(read('../app/faq/page.tsx')).toContain('COOLING_OFF_SHORT_ANSWER');
+  it('guide + FAQ carry the split (condensed copy from lib/cooling-off.ts); every learn page uses the shared constants', () => {
+    // Phase C condensed guide/FAQ copy is written from lib/cooling-off.ts
+    // (header comments in both files); the shared-constant import is
+    // intentionally gone there, so pin the substantive split instead.
+    for (const rel of ['../app/guide/page.tsx', '../app/faq/page.tsx']) {
+      const text = read(rel);
+      expect(text, rel).toContain('no statutory cooling-off period today');
+      expect(text, rel).toContain('January 1, 2028');
+      expect(text, rel).toContain('O. Reg. 290/26');
+    }
+    expect(read('../app/faq/page.tsx')).toContain(
+      'Condominium Act, 1998, s. 73',
+    );
     for (const rel of [
       '../app/learn/pre-construction-buying-process-ontario/page.tsx',
       '../app/learn/freehold-vs-condo-townhouse/page.tsx',
@@ -118,21 +141,27 @@ describe('L01 — Tridel developer link + permanent redirect', () => {
   });
 });
 
-describe('L03 — legacy finance continuity (FindleFinance STAYS, explained)', () => {
-  it('/FindleFinance explains its distinct mortgage-introduction purpose and links onward to /finance', () => {
-    const page = read('../app/FindleFinance/page.tsx');
-    expect(page).toContain('What Findle Finance is');
-    expect(page).toContain('mortgage-introduction service');
-    expect(page).toContain('Nidhi Sharma');
-    expect(page).toContain('#10530');
-    expect(page).toContain('href="/finance"');
-    expect(page).toContain('does not plan your purchase');
+describe('L03 — legacy finance continuity (/FindleFinance 301s to /finance/mortgages)', () => {
+  // Retired Nov 30, 2026 (Phase B mixed-case renames): the standalone
+  // /FindleFinance page is gone and the route intentionally 301-redirects
+  // (both case variants, one hop) to the mortgage-introduction page.
+  it('/FindleFinance and /findlefinance 301 to /finance/mortgages in next.config.ts', () => {
+    const cfg = read('../next.config.ts');
+    expect(cfg).toContain(
+      "{ source: '/FindleFinance', destination: '/finance/mortgages', statusCode: 301 }",
+    );
+    expect(cfg).toContain(
+      "{ source: '/findlefinance', destination: '/finance/mortgages', statusCode: 301 }",
+    );
   });
 
-  it('/FindleFinance is never redirected away in next.config.ts', () => {
-    const cfg = read('../next.config.ts');
-    expect(cfg).not.toContain("source: '/FindleFinance'");
-    expect(cfg).not.toContain("destination: '/finance'");
+  it('the redirect target is the introduction-only mortgage page with licence disclosure', () => {
+    const page = read('../app/finance/mortgages/page.tsx');
+    expect(page).toContain('introduction service only');
+    expect(page).toContain('Nidhi Sharma');
+    expect(page).toContain('Mortgage Alliance Company of Canada Inc.');
+    expect(page).toContain('#10530');
+    expect(page).toContain('No financial details');
   });
 
   it('My Move closing-costs link carries the finance-hub context (href /finance, not /FindleFinance)', () => {
@@ -145,17 +174,25 @@ describe('L03 — legacy finance continuity (FindleFinance STAYS, explained)', (
 });
 
 describe('L04 — labels, VIP intent, three steps', () => {
-  it('(a) "Market Insights" is not presented as a market-data dashboard in nav, footer or page', () => {
+  it('(a) "Market Insights" is retired: nav/footer carry Home Report, /marketInsights 301s to /home-evaluation', () => {
+    // Retired: app/marketInsights/ is gone; Dec 19, 2026 /home-evaluation
+    // (Home Report) is the one canonical sell/valuation page.
     expect(read('../app/components/SiteNavbar.tsx')).not.toContain(
       'Market Insights',
     );
     expect(read('../app/components/Footer.tsx')).not.toContain('Market Insights');
-    const page = read('../app/marketInsights/page.tsx');
-    expect(page).not.toContain('Market Insights');
-    expect(page).toContain('Request a Valuation');
     expect(read('../app/components/Footer.tsx')).toContain(
-      "{ label: 'Request a Valuation', href: '/marketInsights' }",
+      "{ label: 'Home Report', href: '/home-evaluation' }",
     );
+    const cfg = read('../next.config.ts');
+    expect(cfg).toContain(
+      "{ source: '/marketInsights', destination: '/home-evaluation', statusCode: 301 }",
+    );
+    const page = read('../app/home-evaluation/page.tsx');
+    expect(page).not.toContain('Market Insights');
+    expect(page).toContain('Home Report — What Could Your Home Sell For?');
+    // Honest label: asking-price range, not market value / appraisal.
+    expect(page).toContain('Not an appraisal or market value');
   });
 
   it('(b) header VIP action carries VIP intent in the URL, with project/model context round-tripping', () => {
@@ -168,9 +205,31 @@ describe('L04 — labels, VIP intent, three steps', () => {
       '/talk-to-sam?type=vip&project=UpTown+Woodbridge&model=Towns',
     );
     const parsed = parseEnquiryIntent(new URL(url, 'http://localhost').search);
+    // Dec 3, 2026: slug + city joined the intent (duplicate-title
+    // disambiguation); absent fields parse back as null.
     expect(parsed).toEqual({
       type: 'vip',
       project: 'UpTown Woodbridge',
+      projectSlug: null,
+      city: null,
+      model: 'Towns',
+    });
+    const withSlugCity = parseEnquiryIntent(
+      new URL(
+        vipTalkUrl({
+          projectTitle: 'UpTown Woodbridge',
+          projectSlug: 'uptown-woodbridge',
+          city: 'Vaughan',
+          model: 'Towns',
+        }),
+        'http://localhost',
+      ).search,
+    );
+    expect(withSlugCity).toEqual({
+      type: 'vip',
+      project: 'UpTown Woodbridge',
+      projectSlug: 'uptown-woodbridge',
+      city: 'Vaughan',
       model: 'Towns',
     });
     // No sensitive data ever travels in the URL.
@@ -195,30 +254,37 @@ describe('L04 — labels, VIP intent, three steps', () => {
 describe('C02 — privacy scope matches actual processing (alignment, not a leak)', () => {
   it('privacy names AI processing, local drafts, account saving, lead records and the mortgage handoff', () => {
     const privacy = read('../app/privacy/page.tsx');
+    // Dec 20, 2026 privacy version (Phase 5, live).
     expect(privacy).toContain('Groq');
     expect(privacy).toContain('Supabase');
-    expect(privacy).toContain('stay in your browser');
-    expect(privacy).toContain('saved to your account');
-    expect(privacy).toContain('lead records');
+    expect(privacy).toContain(
+      'in your browser as a guest; in your account when signed in',
+    );
+    expect(privacy).toContain('Consent records');
+    expect(privacy).toContain('one-click unsubscribe');
     expect(privacy).toContain('Nidhi Sharma');
     expect(privacy).toContain('Mortgage Alliance Company of Canada Inc.');
     expect(privacy).toContain('#10530');
-    expect(privacy).toContain('never share your financial details');
+    expect(privacy).toContain('Never your financial details');
     expect(privacy).toContain('connect@findle.global');
-    expect(privacy).toContain('cookies only where needed to keep you signed in');
-    expect(privacy).toContain('November 10, 2026');
+    expect(privacy).toContain('essential cookies keep you signed in');
+    expect(privacy).toContain(
+      'Google Analytics loads only if you click Accept',
+    );
+    expect(privacy).toContain('Last Updated: December 20, 2026');
   });
 
   it('privacy states the chat rules as coded: no saved chat history; chat lead capture only on in-chat agreement', () => {
     const privacy = read('../app/privacy/page.tsx');
-    expect(privacy).toContain('does not save your chat history');
-    expect(privacy).toContain('only if you agree in the chat to be contacted');
-    // The provider email carries no project reference (intro row only);
-    // the old wording that implied it did is gone.
+    expect(privacy).toContain('We do not save chat history on our servers');
+    expect(privacy).toContain(
+      'stored as a lead only if you agree in chat to be contacted',
+    );
+    // The handoff is contact details + service/property type only.
     expect(privacy).not.toContain(
       'share your contact details and the project reference with Nidhi',
     );
-    expect(privacy).toContain('mortgage service and property type');
+    expect(privacy).toContain('contact details + service/property type');
   });
 
   it('privacy keeps the accurate scope lines and drops the inaccurate ones', () => {
@@ -230,29 +296,68 @@ describe('C02 — privacy scope matches actual processing (alignment, not a leak
   });
 });
 
-describe('Standing rule — zero commission / co-op wording on the site', () => {
-  it('no commission/co-op wording in app/; lib/ holds only the three "never" guard comments', () => {
-    const re = /commission|co-op|coop/i;
-    const appHits: string[] = [];
+describe('Standing rule — zero commission / co-op wording on public Findle', () => {
+  // Scope (Dec 21, 2026): the rule bars broker commission / co-op wording
+  // on PUBLIC surfaces. Since this test was written, private commission
+  // trackers shipped behind login (CRM, admin money, mortgage CRM), so
+  // those trees are excluded by path — every other app/ file must carry
+  // no rendered commission/co-op wording at all (guard comments and the
+  // "Privacy Commissioner" false positive aside). lib/ likewise: private
+  // CRM/mortgage modules and Sam's book text are excluded by name; every
+  // remaining hit must be a prohibition/guard or the co-op property type.
+  const PRIVATE_APP_PREFIXES = [
+    'app/admin/', // admin money tracker (login-gated)
+    'app/crm/', // team CRM incl. private commission tracker
+    'app/api/', // CRM/mortgage API routes (private, actor-scoped)
+    'app/mortgage/', // mortgage CRM workspace (role-gated in layout)
+  ];
+  const PRIVATE_LIB = [
+    /^crm-/, // CRM engines/templates (private)
+    /^mortgage-/, // mortgage CRM + its commission computation (private)
+    // Sam's authored book (Are You For Real?) discusses commissions
+    // generically as seller education — not broker co-op on a listing.
+    // Flagged to Sam Dec 21, 2026; not silently blessed here.
+    /^book-content\.ts$/,
+  ];
+  const re = /commission|co-op|coop/i;
+  const rel = (file: string) => file.slice(ROOT.length);
+
+  it('no rendered commission/co-op wording in public app/ surfaces', () => {
+    const offenders: string[] = [];
     for (const file of walk(join(ROOT, 'app'))) {
-      if (re.test(readFileSync(file, 'utf8'))) appHits.push(file);
-    }
-    expect(appHits).toEqual([]);
-    const libHits: string[] = [];
-    for (const file of walk(join(ROOT, 'lib'))) {
-      const text = readFileSync(file, 'utf8');
-      for (const line of text.split('\n')) {
-        if (re.test(line)) libHits.push(`${file}:${line.trim()}`);
+      const r = rel(file);
+      if (PRIVATE_APP_PREFIXES.some((prefix) => r.startsWith(prefix))) continue;
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (!re.test(line)) continue;
+        const trimmed = line.trim();
+        if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
+        if (/Privacy Commissioner/.test(line)) continue;
+        offenders.push(`${r}:${trimmed}`);
       }
     }
-    expect(libHits).toHaveLength(4);
-    // Each is a code comment stating the prohibition ("Never add…",
-    // "never mention…", "No broker commission / co-op text") — none is
-    // rendered site copy. These live in lib files outside this workstream's
-    // ownership, so they are reported here, not edited here.
-    for (const hit of libHits) {
-      expect(hit).toMatch(/\/\//);
-      expect(hit).toMatch(/never|no broker commission/i);
+    expect(offenders).toEqual([]);
+  });
+
+  it('lib/ outside private CRM/mortgage/book holds only prohibitions, guards and the co-op property type', () => {
+    const offenders: string[] = [];
+    for (const file of walk(join(ROOT, 'lib'))) {
+      const r = rel(file);
+      const base = r.split('/').pop() ?? r;
+      if (PRIVATE_LIB.some((pattern) => pattern.test(base))) continue;
+      for (const line of readFileSync(file, 'utf8').split('\n')) {
+        if (!re.test(line)) continue;
+        const trimmed = line.trim();
+        // Guard comments stating the prohibition.
+        if (trimmed.startsWith('//') || trimmed.startsWith('*')) continue;
+        // Prohibition strings / guard checks (prompt rules, publish guards).
+        if (/never|no (broker )?commission|no commission|must never publish/i.test(line)) continue;
+        // Banned-terms regex guard (agent prompt library blocklist).
+        if (/\/commission\/i/.test(line)) continue;
+        // Co-op as a property type (classification / MLS filter), not co-op pay.
+        if (/co-op/i.test(line) && !/commission/i.test(line)) continue;
+        offenders.push(`${r}:${trimmed}`);
+      }
     }
+    expect(offenders).toEqual([]);
   });
 });

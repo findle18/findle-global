@@ -75,11 +75,19 @@ describe('parseLandingSlug', () => {
 
 describe('buildLocalSeoIndex eligibility', () => {
   it('requires >=6 active-selling projects; pipeline never counts', () => {
+    // Fixtures must name the type explicitly ("Townhome"): since the
+    // Dec 9 type-evidence tightening a bare "Town" (town centre/hall)
+    // is not townhome evidence and counts for no type landing.
+    const bareTown = buildLocalSeoIndex(
+      Array.from({ length: 6 }, (_, i) => row({ title: `Town Project ${i}` })),
+      [],
+    );
+    expect(bareTown.landings.get('brampton/townhomes')!.activeCount).toBe(0);
     const towns = Array.from({ length: 5 }, (_, i) =>
-      row({ title: `Town Project ${i}`, price_text: '$800,000' }),
+      row({ title: `Townhome Project ${i}`, price_text: '$800,000' }),
     );
     const pipeline = row({
-      title: 'Town Pipeline',
+      title: 'Townhome Pipeline',
       price_text: '$700,000',
       selling_status: 'Coming Soon',
     });
@@ -90,7 +98,7 @@ describe('buildLocalSeoIndex eligibility', () => {
     expect(landing.eligible).toBe(false);
     expect(index.eligible.map((l) => l.href)).not.toContain(landing.href);
 
-    const six = buildLocalSeoIndex([...towns, row({ title: 'Town Six' })], []);
+    const six = buildLocalSeoIndex([...towns, row({ title: 'Townhome Six' })], []);
     expect(six.landings.get('brampton/townhomes-under-900k')!.eligible).toBe(true);
   });
 
@@ -166,7 +174,7 @@ describe('buildLocalSeoIndex eligibility', () => {
 
   it('alternatives widen criteria and always include the city hub', () => {
     const rows = Array.from({ length: 7 }, (_, i) =>
-      row({ title: `Town Project ${i}`, price_text: '$850,000' }),
+      row({ title: `Townhome Project ${i}`, price_text: '$850,000' }),
     );
     const index = buildLocalSeoIndex(rows, []);
     const thin = index.landings.get('brampton/townhomes-under-500k')!;

@@ -11,11 +11,15 @@
 //   3. lib/status.ts: "Selling Now" no longer leaks "Now" as the note
 //      (the badge read "Selling · Now"); selling variants produce a
 //      clean badge, other statuses unchanged.
-//   4. Homepage sections filter/label by the shared displayStatus():
-//      app/page.tsx filters the Coming soon rail, and the redesign
-//      data module derives its status from lib/status.
+//   4. Homepage sections filter/label by the shared displayStatus().
+//      (Updated Dec 21, 2026: the Coming soon rail retired with the
+//      SimpleHome homepage; SimpleHome now derives its selling counts
+//      and hot-projects filter from lib/status, and the redesign data
+//      module still derives its status from lib/status.)
 //   5. Sold-out project pages: SoldOutPanel replaces EnquiryPanel and
-//      the calculators section is gated off.
+//      the calculators section is gated off. (Updated Dec 21, 2026:
+//      page.tsx derives/passes isSoldOut; the swap + gate now live in
+//      app/futuristic-project-detail/FuturisticProjectDetail.tsx.)
 //   6. app/sitemap.ts is force-dynamic so the projects sitemap reads
 //      the live table per request instead of freezing at build time.
 
@@ -106,12 +110,15 @@ describe('P1-1 redirects for merged duplicates + /blog', () => {
 });
 
 describe('P1-4 homepage sections use the shared displayStatus', () => {
-  it('app/page.tsx filters the Coming soon rail by displayStatus', () => {
-    const src = read('../app/page.tsx');
-    expect(src).toContain("from '../lib/status'");
-    expect(src).toContain('sets.comingSoon.filter');
-    expect(src).toContain("s === 'COMING_SOON' || s === 'REGISTRATION'");
-    expect(src).toContain('<ComingSoon projects={comingSoon} />');
+  it('SimpleHome homepage derives selling state from displayStatus', () => {
+    // The Coming soon rail this originally pinned was removed with the
+    // SimpleHome homepage (Sam, Dec 15–16, 2026); the shared-status
+    // contract now lives in SimpleHome's city counts + hot strip.
+    expect(read('../app/page.tsx')).toContain('<SimpleHome />');
+    const src = read('../app/cinematic/SimpleHome.tsx');
+    expect(src).toContain('from "../../lib/status"');
+    expect(src).toContain('displayStatus(r.selling_status).status === "SELLING"');
+    expect(src).toContain('displayStatus(r.selling_status).status !== "SELLING"');
   });
 
   it('redesign data module derives status from lib/status (no Pre-launch label)', () => {
@@ -125,10 +132,17 @@ describe('P1-4 homepage sections use the shared displayStatus', () => {
 
 describe('P1-5 sold-out project pages', () => {
   it('page swaps EnquiryPanel for SoldOutPanel and gates the calculators', () => {
-    const src = read('../app/projects/[slug]/page.tsx');
-    expect(src).toContain('SoldOutPanel');
-    expect(src).toContain("statusInfo.status === 'SOLD_OUT'");
-    expect(src).toContain('{!isSoldOut && (');
+    // page.tsx derives isSoldOut and passes it down; the panel swap and
+    // calculator gate render in FuturisticProjectDetail.
+    const page = read('../app/projects/[slug]/page.tsx');
+    expect(page).toContain("statusInfo.status === 'SOLD_OUT'");
+    expect(page).toContain('isSoldOut={isSoldOut}');
+    const detail = read('../app/futuristic-project-detail/FuturisticProjectDetail.tsx');
+    expect(detail).toContain('{isSoldOut ? (');
+    expect(detail).toContain('<SoldOutPanel');
+    expect(detail).toContain('<EnquiryPanel');
+    expect(detail).toContain('{!isSoldOut ? (');
+    expect(detail).toContain('pd-calculators');
   });
 
   it('SoldOutPanel reuses the VIP modal + talk-to-sam for the waitlist CTA', () => {

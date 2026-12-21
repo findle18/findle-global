@@ -41,12 +41,12 @@ import { EXAMPLE_RATE_PCT, EXAMPLE_AMORT_YEARS } from '../../lib/finance-assumpt
 export const metadata: Metadata = {
   title: 'Findle Finance — Know Your Numbers | Findle',
   description:
-    'Deposits, closing cash and monthly ownership estimates for Ontario pre-construction homes, plus mortgage introductions to Nidhi Sharma, Mortgage Alliance (FSRA Brokerage Licence #10530). Planning estimates only — never an offer.',
+    'Deposits, closing cash and monthly estimates for Ontario pre-construction, plus mortgage introductions (FSRA Brokerage Licence #10530). Estimates only.',
   alternates: { canonical: 'https://www.findle.global/finance' },
   openGraph: {
     title: 'Findle Finance — Know Your Numbers | Findle',
     description:
-      'Deposits, closing cash and monthly ownership estimates for Ontario pre-construction homes, plus mortgage introductions to Nidhi Sharma, Mortgage Alliance (FSRA Brokerage Licence #10530). Planning estimates only — never an offer.',
+      'Deposits, closing cash and monthly estimates for Ontario pre-construction, plus mortgage introductions (FSRA Brokerage Licence #10530). Estimates only.',
     url: 'https://www.findle.global/finance',
     type: 'website',
     siteName: 'Findle',
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Findle Finance — Know Your Numbers | Findle',
     description:
-      'Deposits, closing cash and monthly ownership estimates for Ontario pre-construction homes, plus mortgage introductions to Nidhi Sharma, Mortgage Alliance (FSRA Brokerage Licence #10530). Planning estimates only — never an offer.',
+      'Deposits, closing cash and monthly estimates for Ontario pre-construction, plus mortgage introductions (FSRA Brokerage Licence #10530). Estimates only.',
   },
 };
 
@@ -223,7 +223,7 @@ export default async function FinanceHubPage({
                 url: 'https://www.findle.global/finance',
                 name: 'Findle Finance — Know Your Numbers | Findle',
                 description:
-                  'Deposits, closing cash and monthly ownership estimates for Ontario pre-construction homes, plus mortgage introductions to Nidhi Sharma, Mortgage Alliance (FSRA Brokerage Licence #10530). Planning estimates only — never an offer.',
+                  'Deposits, closing cash and monthly estimates for Ontario pre-construction, plus mortgage introductions (FSRA Brokerage Licence #10530). Estimates only.',
                 inLanguage: 'en-CA',
               },
               {
