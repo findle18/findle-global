@@ -55,7 +55,7 @@ export interface CityPageData {
   /** URL slug ("brampton", "richmond-hill"). */
   slug: string;
   /** 'Ontario' or 'Alberta' (D1) — drives titles, H1s and labels. */
-  province: 'Ontario' | 'Alberta';
+  province: string;
   /** All of the city's rows, Selling first, then Registration /
    *  Coming soon, then the rest; newest first inside each group. */
   listings: CityListingRow[];

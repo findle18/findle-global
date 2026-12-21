@@ -64,7 +64,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // template was not used — it runs 4 cities over the 155 cap and 6
   // under the 150 floor; see phase-c working notes decision 15).
   // D1: Alberta city titles say "Alberta", never Ontario.
-  const provinceSuffix = data.province === 'Alberta' ? ', Alberta' : '';
+  const provinceSuffix = data.province !== 'Ontario' ? `, ${data.province}` : '';
   const isTop15 = C3_CITY_SLUGS.has(data.slug);
   const title = isTop15
     ? `Pre-Construction Homes in ${data.cityName} (2026) | Findle`

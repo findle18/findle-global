@@ -13,6 +13,11 @@ import type { NextConfig } from "next";
 // (2026-11-05: img-src was 'self'-only and silently blocked EVERY external
 // project photo — the site showed only placeholders/broken icons.)
 const nextConfig: NextConfig = {
+  // SEO round 2: blocking metadata for EVERY user agent (documented
+  // /.*/ form in node_modules/next/dist/docs htmlLimitedBots.md), so
+  // title/description/canonical/robots are inside <head> in the first
+  // HTML response — no streamed metadata for browsers or bots.
+  htmlLimitedBots: /.*/, 
   // Build resilience (2026-12-17): static generation queries Supabase
   // (root metadata count + page data). When the DB throttles (Disk IO
   // budget), default parallel workers hammer it and every page blows
@@ -234,6 +239,18 @@ const nextConfig: NextConfig = {
       // consolidates to it permanently, query preserved.
       { source: '/home-valuation', destination: '/home-evaluation', statusCode: 301 },
       { source: '/home-valuation/:path*', destination: '/home-evaluation', statusCode: 301 },
+      // SEO round 2 (Dec 21, 2026): literal 301s, one hop.
+      { source: '/cities/st.-albert', destination: '/cities/st-albert', statusCode: 301 },
+      { source: '/cities/st.-albert/:path*', destination: '/cities/st-albert/:path*', statusCode: 301 },
+      { source: '/cities/lévis', destination: '/cities/levis', statusCode: 301 },
+      { source: '/cities/lévis/:path*', destination: '/cities/levis/:path*', statusCode: 301 },
+      { source: '/cities/l%C3%A9vis', destination: '/cities/levis', statusCode: 301 },
+      { source: '/cities/l%C3%A9vis/:path*', destination: '/cities/levis/:path*', statusCode: 301 },
+      { source: '/blog-1', destination: '/blogs/is-pre-construction-worth-it-2026', statusCode: 301 },
+      { source: '/blog-2', destination: '/blogs/best-cities-in-ontario-for-real-estate-investment-2026', statusCode: 301 },
+      { source: '/blog-3', destination: '/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026', statusCode: 301 },
+      { source: '/blogs/toronto-pre-con-8-new-projects-to-know-2', destination: '/blogs/toronto-pre-con-8-more-new-projects-december-2026', statusCode: 301 },
+
     ];
   },
   async headers() {

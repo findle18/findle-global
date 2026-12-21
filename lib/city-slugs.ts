@@ -48,6 +48,7 @@ export const ALBERTA_CITY_SLUGS = new Set([
   'airdrie',
   'chestermere',
   'rocky-view-county',
+  'st-albert',
 ]);
 
 /** Every canonical city slug live on Nov 30, 2026 (91 stored values
@@ -87,6 +88,9 @@ export const KNOWN_CITY_SLUGS = new Set([
  *  404 or a /directory fallback. Keyed by the dot-less slug. */
 export const CITY_ALIASES: Record<string, string> = {
   'st-catharines': 'st.-catharines',
+  // SEO round 2: dot/accent spellings canonicalise to clean slugs.
+  'st.-albert': 'st-albert',
+  'lévis': 'levis',
 };
 
 /** Normalize a raw city value (URL param, stored value, link text) to
@@ -96,8 +100,11 @@ export function canonicalCitySlug(raw: string): string {
   const slug = raw
     .trim()
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .replace(/_/g, ' ')
-    .replace(/\s+/g, '-');
+    .replace(/\s+/g, '-')
+    .replace(/\.(?=-|$)/g, '');
   if (CITY_ALIASES[slug]) return CITY_ALIASES[slug];
   for (const [canonical, stored] of Object.entries(CITY_MERGES)) {
     if (stored.some((v) => v.toLowerCase().replace(/\s+/g, '-') === slug)) {
@@ -110,18 +117,27 @@ export function canonicalCitySlug(raw: string): string {
 /** Stored city values for a canonical slug (merged slugs return all
  *  their values; anything else returns the single value the slug
  *  round-trips to, for the DB lookup). */
+const STORED_VALUE_OVERRIDES: Record<string, string[]> = {
+  'st-albert': ['St. Albert'],
+  levis: ['Lévis', 'Levis'],
+};
+
 export function storedValuesForSlug(slug: string): string[] {
+  if (STORED_VALUE_OVERRIDES[slug]) return STORED_VALUE_OVERRIDES[slug];
   if (CITY_MERGES[slug]) return CITY_MERGES[slug];
   return [slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')];
 }
 
 /** 'Ontario' or 'Alberta' for a canonical slug (D1). */
-export function provinceForSlug(slug: string): 'Ontario' | 'Alberta' {
+export function provinceForSlug(slug: string): string {
+  if (slug === 'levis') return 'Quebec';
   return ALBERTA_CITY_SLUGS.has(slug) ? 'Alberta' : 'Ontario';
 }
 
 /** Display name for a canonical slug. */
 export function displayNameForSlug(slug: string): string {
+  if (slug === 'st-albert') return 'St. Albert';
+  if (slug === 'levis') return 'Lévis';
   if (CITY_DISPLAY_NAMES[slug]) return CITY_DISPLAY_NAMES[slug];
   return slug
     .split('-')

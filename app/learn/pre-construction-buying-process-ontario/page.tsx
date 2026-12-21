@@ -294,7 +294,7 @@ export default function BuyingProcessGuidePage() {
               <Cite href={SOURCES.bocRate} label="Bank of Canada, policy rate" />
               {' '}Your contract rate is not the policy rate — get a current quote from your
               lender or broker, and read the full qualification guide in{' '}
-              <Link href="/blog-3" className="font-semibold text-[#FFFFFF] underline decoration-[#42E5F7] decoration-2 underline-offset-2">
+              <Link href="/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026" className="font-semibold text-[#FFFFFF] underline decoration-[#42E5F7] decoration-2 underline-offset-2">
                 How to Qualify for a Preconstruction Property Loan
               </Link>
               .
@@ -521,7 +521,7 @@ export default function BuyingProcessGuidePage() {
               Related Findle reading:{' '}
               <Link href="/guide" className="font-semibold text-[#FFFFFF] underline">Pre-Construction Buyer Guide (2026)</Link>
               {' '}·{' '}
-              <Link href="/blog-3" className="font-semibold text-[#FFFFFF] underline">How to Qualify for a Preconstruction Property Loan</Link>
+              <Link href="/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026" className="font-semibold text-[#FFFFFF] underline">How to Qualify for a Preconstruction Property Loan</Link>
               {' '}·{' '}
               <Link href="/learn/freehold-vs-condo-townhouse" className="font-semibold text-[#FFFFFF] underline">Freehold vs. condo townhouse</Link>
             </p>

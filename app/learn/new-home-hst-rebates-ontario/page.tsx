@@ -387,7 +387,7 @@ export default function HstRebatesGuidePage() {
             </ul>
             <p className="mt-6 text-xs text-[#9A9CA8] leading-relaxed">
               Related Findle reading:{' '}
-              <Link href="/blog-1" className="font-semibold text-[#FFFFFF] underline">Is Pre-Construction Worth It in 2026?</Link>
+              <Link href="/blogs/is-pre-construction-worth-it-2026" className="font-semibold text-[#FFFFFF] underline">Is Pre-Construction Worth It in 2026?</Link>
               {' '}·{' '}
               <Link href="/learn/pre-construction-closing-costs-ontario" className="font-semibold text-[#FFFFFF] underline">Pre-construction closing costs in Ontario</Link>
               {' '}·{' '}

@@ -1,39 +1,32 @@
-// SEO Phase 2 (Dec 21, 2026): thin-project noindex, threshold B 4+
-// locked by Sam Dec 21, 2026 (see THRESHOLD-DECISION.md).
-// Facts counted (available-data variant): valid price, beds, sqft,
-// developer, image, address, deposit-or-incentives. Below 4 of 7 the
-// project page is noindex,follow and excluded from the sitemap.
-// Phase 0 impact: 292 of 1,994 dropped; live re-count Dec 21: 283.
-export interface IndexabilityRow {
-  price_text?: string | null;
-  beds_text?: string | null;
-  sqft_text?: string | null;
-  developer?: string | null;
-  image_url?: string | null;
-  address_text?: string | null;
-  deposit_list?: string[] | null;
-  incentives_list?: string[] | null;
+// SEO round 2 (Dec 21, 2026): ONE index rule for every project,
+// based only on the 7 Truth Sheet key facts shown in each page's
+// "X of 7 key facts on file" box (lib/truth-sheet.ts): builder,
+// deposit structure, levy cap, assignment, HST treatment, occupancy,
+// source + date. Price, Findle Score and status never count.
+//   fewer than 4 of 7 -> noindex, follow
+//   4 or more of 7    -> index, follow (rendered explicitly)
+// The same function drives /projects/{slug}, /truth/{slug} and the
+// projects sitemap, so the three can never disagree.
+import { buildTruthSheet, type TruthRow } from './truth-sheet';
+
+export interface IndexabilityRow extends TruthRow {
   selling_status?: string | null;
-}
-
-const has = (v?: string | null) => Boolean(v && v.trim());
-
-export function projectFactScore(row: IndexabilityRow): number {
-  let score = 0;
-  if (row.price_text && /\$\d/.test(row.price_text)) score++;
-  if (row.beds_text && /\d/.test(row.beds_text)) score++;
-  if (row.sqft_text && /\d/.test(row.sqft_text)) score++;
-  if (has(row.developer)) score++;
-  if (has(row.image_url)) score++;
-  if (has(row.address_text)) score++;
-  if ((row.deposit_list?.length ?? 0) > 0 || (row.incentives_list?.length ?? 0) > 0) score++;
-  return score;
 }
 
 export const PROJECT_INDEX_MIN_FACTS = 4;
 
+/** Truth Sheet key facts on file, 0–7. */
+export function projectFactScore(row: IndexabilityRow): number {
+  return buildTruthSheet(row).knownCount;
+}
+
 export function isProjectIndexable(row: IndexabilityRow): boolean {
   return projectFactScore(row) >= PROJECT_INDEX_MIN_FACTS;
+}
+
+/** Robots value for project + truth pages, explicit both ways. */
+export function projectRobots(row: IndexabilityRow): { index: boolean; follow: true } {
+  return { index: isProjectIndexable(row), follow: true };
 }
 
 // Sold-out / cancelled projects stay reachable but leave the sitemap.

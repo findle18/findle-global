@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { buildTruthSheet, type TruthRow } from '../../../lib/truth-sheet';
+import { projectRobots } from '../../../lib/project-indexability';
 import { formatPrice } from '../../../lib/format';
 import TruthSheetCard from '../../components/TruthSheetCard';
 import { Header, Disclaimer } from '../../mls/ui';
@@ -39,7 +40,9 @@ export async function generateMetadata({
   return {
     title: `${project.title} Truth Sheet — deposits, levy cap, assignment, HST | Findle`,
     description: `Precon Truth Sheet for ${project.title}${project.city ? ` in ${project.city}` : ''}: ${sheet.knownCount} of ${sheet.fields.length} key facts on file (builder, deposit structure, levy cap, assignment, HST treatment, occupancy, source + date). Unknowns labelled, never guessed.`,
-    alternates: { canonical: `https://www.findle.global/projects/${slug}` } // SEO Phase 1: truth canonicalizes to project (no cannibalization),
+    // SEO round 2: canonical to project page + same robots, same function.
+    robots: projectRobots(project as TruthRow),
+    alternates: { canonical: `https://www.findle.global/projects/${slug}` },
   };
 }
 
@@ -48,25 +51,9 @@ export default async function TruthPage({ params }: { params: Promise<{ slug: st
   const project = await fetchProject(slug);
   if (!project) notFound();
   const sheet = buildTruthSheet(project as TruthRow);
-  const faq = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: sheet.fields.map((f) => ({
-      '@type': 'Question',
-      name: `${project.title}: ${f.label}?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text:
-          f.state === 'on_file'
-            ? `${f.value}. ${f.note}`
-            : `Unknown — not on file in Findle's record for ${project.title}. ${f.note}`,
-      },
-    })),
-  };
   return (
     <main className={styles.page}>
       <Header />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }} />
       <div className={styles.eyebrow}>Findle · Pre-construction · Truth Sheet</div>
       <h1 className={styles.h1}>{project.title} — the truth sheet</h1>
       <p className={styles.lede}>

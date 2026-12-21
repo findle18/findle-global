@@ -1,12 +1,12 @@
 import Link from 'next/link';
-import Footer from '../components/Footer';
+import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Is Pre-Construction Worth It in 2026? | Findle',
   description: 'Pre-construction in 2026 isn\'t dead — but the math changed. A clear-eyed look at appraisal gaps, the $130K HST rebate, rates, and who should actually buy.',
   alternates: {
-    canonical: 'https://www.findle.global/blog-1',
+    canonical: 'https://www.findle.global/blogs/is-pre-construction-worth-it-2026',
   },
   openGraph: {
     title: 'Is Pre-Construction Worth It in 2026? The Honest Answer',
@@ -47,7 +47,7 @@ export default function IsBuyingPreConstructionWorthIt2026Page() {
             },
             datePublished: '2026-08-14',
             dateModified: '2026-08-14',
-            mainEntityOfPage: 'https://www.findle.global/blog-1',
+            mainEntityOfPage: 'https://www.findle.global/blogs/is-pre-construction-worth-it-2026',
           }),
         }}
       />

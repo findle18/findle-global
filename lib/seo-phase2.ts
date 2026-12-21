@@ -48,20 +48,45 @@ export function money(n: number): string {
   return `$${n.toLocaleString('en-CA')}`;
 }
 
-/** Phase 2 §5.1 title. Drops "in [City]" when builder+project run long. */
-export function projectSeoTitle(title: string, developer: string | null, city: string | null): string {
+/** SEO round 2 honest title: the middle part names only what is on
+ * file — published starting price, deposit structure, floor plans.
+ * None on file -> "Register for Details". Under 65 characters;
+ * "by {Builder}" drops first when too long. */
+export interface ProjectTitleFacts {
+  hasPrice: boolean;
+  hasDeposit: boolean;
+  hasFloorPlans: boolean;
+}
+export function projectSeoTitle(
+  title: string,
+  developer: string | null,
+  city: string | null,
+  facts: ProjectTitleFacts = { hasPrice: false, hasDeposit: false, hasFloorPlans: false },
+): string {
   const name = (title || 'Project').trim();
   const builder = (developer || '').trim();
-  const town = (city || 'Ontario').trim();
-  const withBuilder = builder && !name.toLowerCase().includes(builder.toLowerCase())
-    ? `${name} by ${builder}`
-    : name;
-  const full = `${withBuilder} in ${town} | Prices, Deposits & Floor Plans | Findle`;
-  if (full.length <= 80) return full;
-  const noCity = `${withBuilder} | Prices, Deposits & Floor Plans | Findle`;
-  if (noCity.length <= 80) return noCity;
-  const short = `${name} in ${town} | Prices & Floor Plans | Findle`;
-  return short.length <= 80 ? short : `${name} | Prices & Floor Plans | Findle`;
+  const town = (city || '').trim();
+  const parts: string[] = [];
+  if (facts.hasPrice) parts.push('Prices');
+  if (facts.hasDeposit) parts.push('Deposits');
+  if (facts.hasFloorPlans) parts.push('Floor Plans');
+  const middle =
+    parts.length === 0
+      ? 'Register for Details'
+      : parts.length === 1
+        ? parts[0]
+        : `${parts.slice(0, -1).join(', ')} & ${parts[parts.length - 1]}`;
+  const withBuilder =
+    builder && !name.toLowerCase().includes(builder.toLowerCase())
+      ? `${name} by ${builder}`
+      : name;
+  const candidates = [
+    town ? `${withBuilder} in ${town} | ${middle} | Findle` : `${withBuilder} | ${middle} | Findle`,
+    town ? `${name} in ${town} | ${middle} | Findle` : `${name} | ${middle} | Findle`,
+    `${name} | ${middle} | Findle`,
+  ];
+  for (const c of candidates) if (c.length < 65) return c;
+  return candidates[candidates.length - 1].slice(0, 64).trimEnd();
 }
 
 export interface QaItem { q: string; a: string }
