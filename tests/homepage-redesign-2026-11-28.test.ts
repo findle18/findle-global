@@ -140,9 +140,24 @@ describe('deposit timeline running totals', () => {
 describe('homepage hero — brief §1 (static source checks)', () => {
   const client = readFileSync(join(__dirname, '..', 'app/my-findle/MyFindleClient.tsx'), 'utf8');
 
-  it('headline is "Ask Findle" as the H1, on the token class (no inline size)', () => {
+  it('production homepage H1 is Visual Doors; MyFindle H1 is the tagline on the token class', () => {
+    // Dec 21, 2026 production: / renders SharedNav + SimpleHome, whose
+    // VisualDoorsHero carries the one H1. "Ask Findle" is search
+    // vocabulary now, not the headline. MyFindleClient (the /my-findle
+    // surface this file's other checks cover) keeps its H1 on the
+    // .type-ask-findl token class — no inline size.
+    const page = readFileSync(join(__dirname, '..', 'app/page.tsx'), 'utf8');
+    expect(page).toContain('<SharedNav />');
+    expect(page).toContain('<SimpleHome />');
+    const hero = readFileSync(
+      join(__dirname, '..', 'app/cinematic/VisualDoorsHero.tsx'),
+      'utf8',
+    );
+    expect(hero).toContain('<h1>Four doors.<br /><em>One home.</em><br />Findle.</h1>');
+    expect(hero.match(/<h1[\s>]/g)).toHaveLength(1);
     expect(client).toContain('<h1 className="type-ask-findl"');
-    expect(client).toContain('>Ask Findle</h1>');
+    expect(client).toContain('>Discover Tomorrow Today</h1>');
+    expect(client).not.toContain('>Ask Findle</h1>');
   });
 
   it('carries the brief\'s exact examples, one per pillar, in pillar order', () => {

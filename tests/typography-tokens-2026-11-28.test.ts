@@ -2,7 +2,8 @@
 // + font loading. Static source checks only: no live data, no Auth,
 // no network. Guards the contract the homepage + pillar-page workers
 // build on: one tokens file, the brief's exact type scale, Bricolage
-// Grotesque + Geist via next/font/google, Fraunces gone, Playfair
+// Grotesque + Geist (Google Fonts CSS link since Dec 21, 2026 —
+// next/font/google broke the Turbopack build), Fraunces gone, Playfair
 // nowhere, logo artwork untouched.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -74,13 +75,19 @@ describe('design tokens file', () => {
 });
 
 describe('font loading (app/layout.tsx)', () => {
-  it('loads Bricolage Grotesque Semibold + Geist via next/font/google', () => {
-    expect(layout).toContain('Bricolage_Grotesque');
-    expect(layout).toContain('Geist');
-    expect(layout).toContain('variable: "--font-bricolage"');
-    expect(layout).toContain('variable: "--font-geist"');
-    expect(layout).toContain('bricolage.variable');
-    expect(layout).toContain('geist.variable');
+  it('loads Bricolage Grotesque Semibold + Geist via Google Fonts CSS link', () => {
+    // Dec 21, 2026: next/font/google broke the Turbopack build (webpack
+    // OOM'd on Vercel), so fonts load via one CSS <link> in <head> and
+    // the --font-* variables are defined in globals.css :root instead.
+    expect(layout).toContain('<link rel="preconnect" href="https://fonts.googleapis.com" />');
+    expect(layout).toContain('https://fonts.gstatic.com');
+    expect(layout).toContain('family=Bricolage+Grotesque:wght@600;700');
+    expect(layout).toContain('family=Geist:wght@400;500;600;700');
+    expect(layout).toContain('&display=swap" rel="stylesheet"');
+    expect(layout).not.toContain("from \"next/font/google\"");
+    expect(layout).not.toContain('Bricolage_Grotesque');
+    expect(globals).toContain('--font-bricolage:"Bricolage Grotesque"');
+    expect(globals).toContain('--font-geist:"Geist"');
   });
 
   it('has removed Fraunces from the headline path (comments may name it)', () => {

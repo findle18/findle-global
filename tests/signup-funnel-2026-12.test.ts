@@ -26,9 +26,20 @@ describe('create-account CTA surfaces', () => {
     // Phone guard: top-bar Sign in hides below 480px, menu keeps both.
     expect(s).toContain('max-[479px]:hidden');
   });
-  it('SiteNavbar and FuturisticHeader menus offer both', () => {
+  it('SiteNavbar menu offers both; SharedNav surfaces route via Sign in', () => {
     expect(read('app/components/SiteNavbar.tsx')).toContain("source=\"header-menu\"");
-    expect(read('app/components/FuturisticHeader.tsx')).toContain("source=\"header-menu\"");
+    // Dec 21, 2026: FuturisticHeader delegates to the compact SharedNav
+    // (Four Doors + Saved Homes + Sign in + Call Sales), which carries
+    // no direct Create-free-account CTA — signup is one tap further,
+    // via the Sign in page's Create account mode. Pin that entry point
+    // so the funnel path cannot silently break.
+    expect(read('app/components/FuturisticHeader.tsx')).toContain('<SharedNav active={active} />');
+    const nav = read('app/components/SharedNav.tsx');
+    expect(nav).toContain('<Link className="sn-door" href="/sign-in"');
+    expect(nav).toContain('>Sign in</Link>');
+    const signIn = read('app/sign-in/page.tsx');
+    expect(signIn).toContain("searchParams.get('mode') === 'signup'");
+    expect(signIn).toContain('Create account');
   });
   it('CTA label is exactly Create free account', () => {
     expect(read('app/components/CreateFreeAccountLink.tsx')).toContain(
@@ -43,15 +54,22 @@ describe('guest prompts', () => {
     expect(read('app/projects/[slug]/DecisionCard.tsx')).toContain('announceGuestSave');
     expect(read('app/shortlist/ShortlistClient.tsx')).toContain('announceGuestSave');
   });
-  it('prompt mounts on home/directory/project/shortlist/chrome', () => {
+  it('prompt mounts on directory/project/shortlist/finance/chrome', () => {
     for (const p of [
-      'app/page.tsx',
       'app/directory/layout.tsx',
       'app/projects/layout.tsx',
       'app/shortlist/layout.tsx',
+      'app/finance/layout.tsx',
       'app/components/SiteChrome.tsx',
     ]) {
       expect(read(p), p).toContain('GuestSavePrompt');
+    }
+    // The Visual Doors homepage (SharedNav + SimpleHome) has no
+    // guest-save surface, so it mounts no prompt. If a save action
+    // lands there, this fails and the prompt must mount with it.
+    for (const p of ['app/cinematic/SimpleHome.tsx', 'app/cinematic/VisualDoorsHero.tsx']) {
+      expect(read(p), p).not.toContain('announceGuestSave');
+      expect(read(p), p).not.toContain('FavoriteButton');
     }
   });
   it('alerts guest gets a prompt, not a silent redirect, at the gate', () => {

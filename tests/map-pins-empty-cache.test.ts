@@ -19,8 +19,9 @@ describe('map pins/features empty-result caching', () => {
     expect(pins).toContain('failed || body.pins.length === 0');
     expect(pins).toContain("status: failed ? 503 : 200");
     expect(pins).toContain("'Cache-Control': 'no-store'");
-    // Non-empty results keep the speed cache.
-    expect(pins).toContain('s-maxage=300');
+    // Non-empty results keep the speed cache (600s since the Dec 19,
+    // 2026 slim-tuple/viewport map fix; was s-maxage=300).
+    expect(pins).toContain('s-maxage=600');
   });
 
   it('map route surfaces fetchListings error instead of cacheable empty 200', () => {

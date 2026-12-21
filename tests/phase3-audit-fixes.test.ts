@@ -121,8 +121,14 @@ describe('item 8 — document-action labels match their destinations', () => {
     );
   });
 
-  it('a price list keeps its filename label', () => {
-    expect(documentLabel('https://example.com/Price-List-November.pdf', 0)).toBe('Price List November');
+  it('a price list is labelled by type, date only when the filename carries one', () => {
+    // Days 8–30 document labelling superseded the filename label:
+    // type only from filename evidence, and a bare month with no
+    // day/year is not turned into an invented date.
+    expect(documentLabel('https://example.com/Price-List-November.pdf', 0)).toBe('Price list');
+    expect(documentLabel('https://example.com/Price-List-November-15-2026.pdf', 0)).toBe(
+      'Price list — Nov 15, 2026',
+    );
   });
 
   it('Drive folders keep their accurate labels — unless their contents were verified', () => {

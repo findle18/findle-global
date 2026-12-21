@@ -38,8 +38,13 @@ describe('Rentals active-state bug (§3 Rentals)', () => {
 describe('New Projects cards (§3)', () => {
   it('BuyCard leads with the featured price, basis and real verification date', () => {
     expect(client).toContain('className="type-featured-price"');
-    expect(client).toContain('Verified ${p.sheetDate}');
-    expect(client).toContain('Price verification date not available');
+    // Dec 3 audit: the date renders only when a verified sheet is on
+    // file; with none, nothing renders — the old repeated
+    // "Price verification date not available" label is gone for good.
+    expect(client).toContain(
+      "{p.sheetDate ? <span className=\"type-label\">{`Verified ${p.sheetDate}`}</span> : null}",
+    );
+    expect(client).not.toContain('Price verification date not available');
     expect(client).toContain('className="type-project-name"');
   });
 
@@ -59,8 +64,19 @@ describe('New Projects cards (§3)', () => {
 
   it('ListingCard carries the same price + verification-date treatment', () => {
     expect(listing).toContain('priceVerifiedDate');
-    expect(listing).toContain('Verified ${listing.priceVerifiedDate}');
-    expect(listing).toContain('Price verification date not available');
+    // Same Dec 3 treatment via the shared label helper: dated label
+    // only when a verified date is on file, otherwise nothing renders.
+    expect(listing).toContain('<VerifiedBadge verifiedDate={listing.priceVerifiedDate} />');
+    expect(listing).toContain(
+      'priceVerificationLabel({exactPricePublished:true,verifiedDate:listing.priceVerifiedDate})',
+    );
+    expect(listing).toContain('{listing.priceVerifiedDate ? (');
+    expect(listing).not.toContain('Price verification date not available');
+    // The helper's vocabulary stays honest: a starting price is never
+    // dressed up as a verified model price.
+    const uxLabels = read('lib/ux-labels.ts');
+    expect(uxLabels).toContain('Starting price verified ${opts.verifiedDate}');
+    expect(uxLabels).toContain('Model price needs confirmation');
     expect(listing).toContain('className="type-featured-price');
     expect(listing).toContain('className="type-project-name');
   });
@@ -140,7 +156,15 @@ describe('Forms / account / FAQ / articles (§3)', () => {
   it('FAQ is a light page on the token system with a narrow reading column', () => {
     expect(faq).toContain('className="type-page-title');
     expect(faq).toContain('max-w-3xl');
-    expect(faq).not.toContain('bg-[#060D36]');
+    // Page shell is white; navy #060D36 survives only as the single
+    // guide-CTA button fill (plus a hover:text), never as a page or
+    // section background.
+    expect(faq).toContain('className="min-h-screen bg-white text-[#101828] font-sans"');
+    expect(faq).not.toContain('min-h-screen bg-[#060D36]');
+    expect(faq.match(/bg-\[#060D36\]/g)).toHaveLength(1);
+    expect(faq).toContain(
+      '<a href="/guide" className="inline-block bg-[#060D36] text-white',
+    );
     expect(faq).not.toContain('bg-[#0E144E]');
   });
 

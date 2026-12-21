@@ -293,6 +293,13 @@ describe('/api/places', () => {
 describe('/api/geo', () => {
   it('GET returns inventory counts + verified pins', { timeout: 60_000 }, async (ctx) => {
     needServer(ctx);
+    // Inventory reads live Supabase; CI has no Supabase secrets yet
+    // (workflow comment: DB tests skip until configured), and the
+    // placeholder client 500s. Skip loudly in that case only.
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      console.log('[api-contract] /api/geo GET skipped: Supabase env not configured');
+      ctx.skip();
+    }
     const res = await fetch(`${BASE}/api/geo`);
     expect(res.status).toBe(200);
     const data = await res.json();

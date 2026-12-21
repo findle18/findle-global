@@ -249,7 +249,9 @@ describe('T19 unknown criteria are never a verified match', () => {
     const ev = evaluateCandidate(MAYA_TOWNS, CONSTRAINED);
     expect(ev.verdict).toBe('possible-match');
     expect(ev.priceIsProjectLevel).toBe(true);
-    expect(ev.unitPriceNote).toContain('Project starting price only');
+    // Current short caveat (lib/project-matching UNIT_PRICE_NOTE): the
+    // exact-model price is unconfirmed — same honesty, shorter copy.
+    expect(ev.unitPriceNote).toBe('Model price needs confirmation.');
     expect(ev.criteria.find((c) => c.key === 'unit-fit')?.status).toBe('unknown');
     expect(ev.missingLabels).toContain('Exact unit');
     const withUnit = { ...MAYA_TOWNS, unitBeds: 3, unitPrice: 619990 };
@@ -395,15 +397,19 @@ describe('T21 one shared saved-home representation', () => {
 describe('T22 route continuity: finance legacy route and developer repair', () => {
   const nextConfig = fs.readFileSync(new URL('../next.config.ts', import.meta.url), 'utf8');
 
-  it('/FindleFinance is never redirected or retired', () => {
-    // No redirect rule may mention the legacy finance route at all.
-    expect(nextConfig).not.toMatch(/source:\s*'\/FindleFinance'/);
-    expect(nextConfig).not.toMatch(/destination:\s*'\/FindleFinance'/);
-    // The page itself explains the route; it never redirects away.
-    const page = fs.readFileSync(new URL('../app/FindleFinance/page.tsx', import.meta.url), 'utf8');
-    expect(page).toContain('mortgage-introduction service');
-    expect(page).toContain('/finance');
-    expect(page).not.toMatch(/redirect\(|window\.location\s*=/);
+  it('/FindleFinance 301s to the canonical /finance/mortgages (Dec SEO)', () => {
+    // Intentional consolidation (Phase B, Nov 30): the legacy mixed-case
+    // route is retired as a page and permanently redirects, one hop, to
+    // the mortgage-introduction service. Both case variants land there.
+    expect(nextConfig).toContain(
+      "{ source: '/FindleFinance', destination: '/finance/mortgages', statusCode: 301 }",
+    );
+    expect(nextConfig).toContain(
+      "{ source: '/findlefinance', destination: '/finance/mortgages', statusCode: 301 }",
+    );
+    expect(fs.existsSync(new URL('../app/FindleFinance/page.tsx', import.meta.url))).toBe(false);
+    const page = fs.readFileSync(new URL('../app/finance/mortgages/page.tsx', import.meta.url), 'utf8');
+    expect(page).toContain('introduction service');
   });
 
   it('the repaired Tridel slug redirects permanently to the real profile', () => {
@@ -425,26 +431,50 @@ describe('T22 route continuity: finance legacy route and developer repair', () =
     }
   });
 
-  it('/crm is the Phase 2 team CRM, not a redirect (Dec 3, 2026)', () => {
+  it('/crm is the unified CRM; the old admin CRM redirects into it (Dec 17, 2026)', () => {
+    // CRM v2 replaced the old Release 2 admin CRM: /crm itself serves the
+    // unified (Style 1 + Phase 2 conversation-first) CRM and is not a
+    // redirect source; legacy /admin/crm URLs land on it.
     expect(nextConfig).not.toContain("source: '/crm'");
-    expect(nextConfig).toContain('CRM Phase 2');
+    expect(nextConfig).toContain('CRM v2 (2026-12-17');
+    expect(nextConfig).toContain("{ source: '/admin/crm', destination: '/crm', permanent: true }");
+    const page = fs.readFileSync(new URL('../app/crm/page.tsx', import.meta.url), 'utf8');
+    expect(page).toContain('Phase 2 conversation-first');
   });
 
-  it('Market Insights keeps its route with an accurate valuation-request label', () => {
-    const layout = fs.readFileSync(new URL('../app/marketInsights/layout.tsx', import.meta.url), 'utf8');
-    expect(layout).toContain('https://www.findle.global/marketInsights');
-    expect(layout).toContain('Request a Valuation');
+  it('Market Insights 301s to the canonical Home Report at /home-evaluation', () => {
+    // Renamed twice since this test was written: /marketInsights ->
+    // /home-valuation (Nov 30), then Dec 19 /home-evaluation (Home
+    // Report) became the one canonical sell/valuation page and
+    // /home-valuation consolidates into it — so the legacy route now
+    // 301s straight to /home-evaluation, one hop.
+    expect(nextConfig).toContain(
+      "{ source: '/marketInsights', destination: '/home-evaluation', statusCode: 301 }",
+    );
+    expect(nextConfig).toContain(
+      "{ source: '/home-valuation', destination: '/home-evaluation', statusCode: 301 }",
+    );
+    expect(fs.existsSync(new URL('../app/marketInsights/layout.tsx', import.meta.url))).toBe(false);
+    const page = fs.readFileSync(new URL('../app/home-evaluation/page.tsx', import.meta.url), 'utf8');
+    expect(page).toContain("canonical: 'https://www.findle.global/home-evaluation'");
+    expect(page).toContain('Home Report');
     const footer = fs.readFileSync(new URL('../app/components/Footer.tsx', import.meta.url), 'utf8');
-    expect(footer).toContain('Request a Valuation');
-    expect(footer).toContain('/marketInsights');
+    expect(footer).toContain('Home Report');
+    expect(footer).toContain('/home-evaluation');
     expect(footer).not.toContain('Market Insights');
+    expect(footer).not.toContain('/marketInsights');
   });
 
   it('VIP intent travels in the URL with project + model, and parses back — no sensitive data', () => {
     const url = vipTalkUrl({ projectTitle: 'UpTown Woodbridge', model: 'Collection A' });
     expect(url.startsWith('/talk-to-sam?')).toBe(true);
     const intent = parseEnquiryIntent(url.split('?')[1]);
-    expect(intent).toEqual({ type: 'vip', project: 'UpTown Woodbridge', model: 'Collection A' });
+    // Dec 3, 2026: parse also returns city + projectSlug (null when the
+    // URL does not carry them) to disambiguate duplicate project titles.
+    expect(intent).toEqual({
+      type: 'vip', project: 'UpTown Woodbridge', model: 'Collection A',
+      city: null, projectSlug: null,
+    });
     expect(vipTalkUrl()).toBe('/talk-to-sam?type=vip');
     expect(url).not.toMatch(/email|phone|budget|password/i);
     expect(parseEnquiryIntent('type=evil').type).toBeNull();

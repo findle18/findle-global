@@ -586,8 +586,9 @@ describe('Builder answers — buyer-facing surface (2026-11-27)', () => {
     ...over,
   });
 
-  it('shows an admin answer as "Sam\'s team", never the admin email', () => {
-    expect(answerDisplayName('admin@findle.global', 'admin')).toBe("Sam's team");
+  it('shows an admin answer as "Sales team", never the admin email', () => {
+    // Dec 17, 2026 public-copy rule: "Sales", not Sam, on buyer surfaces.
+    expect(answerDisplayName('admin@findle.global', 'admin')).toBe('Sales team');
     expect(answerDisplayName('Priya — Paradise Developments', 'builder')).toBe('Priya — Paradise Developments');
     expect(answerDisplayName(null, 'builder')).toBe('The builder');
   });
@@ -622,7 +623,7 @@ describe('Builder answers — buyer-facing surface (2026-11-27)', () => {
     expect(out[0].suppliedBy).toBe('Priya — Paradise');
     expect(out[0].projectTitle).toBe('Heritage Heights');
     expect(out[1].isNew).toBe(false);
-    expect(out[1].suppliedBy).toBe("Sam's team");
+    expect(out[1].suppliedBy).toBe('Sales team');
   });
   it('the answers endpoint is token-gated (no token, no answers)', () => {
     const src = readFileSync(join(process.cwd(), 'app/api/help-me-choose/session/answers/route.ts'), 'utf8');

@@ -401,7 +401,7 @@ describe('S02/T19 unknown criteria are never a confirmed match', () => {
     expect(ev.missingLabels).toEqual(expect.arrayContaining(['Bedrooms', 'Home type']));
     expect(ev.confirmedLabels).toEqual(expect.arrayContaining(['City', 'Budget']));
     expect(ev.priceIsProjectLevel).toBe(true);
-    expect(ev.unitPriceNote).toMatch(/Project starting price only/);
+    expect(ev.unitPriceNote).toBe('Model price needs confirmation.');
   });
 
   it('partition keeps REVA out of the confirmed result set', () => {

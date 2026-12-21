@@ -34,8 +34,12 @@ describe('isStrongTitleMatch — phrase names only', () => {
     expect(route).toContain('strongRows');
     // Filter extras are skipped entirely when a strong match exists.
     expect(route).toContain('if (!strongRows.length)');
-    // Place searches name their top matches in the answer text.
-    expect(route).toContain('topList');
+    // Place/criteria searches answer with the count + possible-match
+    // caveat in text (cards below carry the names); the old topList
+    // name-listing was dropped in the Dec answer-shape simplification.
+    expect(route).toContain('to explore'); // `option(s) to explore` template
+    expect(route).toContain('possible —');
+    expect(route).not.toContain('topList');
   });
 });
 

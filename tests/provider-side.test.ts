@@ -196,11 +196,14 @@ describe('provider monthly report', () => {
 // ---------------------------------------------------------------------------
 
 describe.skipIf(!hasServiceKey)('provider-side RLS — live probes', () => {
-  const anon: SupabaseClient = createClient(url, anonKey);
-  // NOTE: svc is created in beforeAll, not here — vitest still executes a
-  // skipped suite's describe body at collection time, and createClient
-  // throws when the key is empty (which is exactly the no-service-key
-  // case this suite skips for). Agent-side already uses this pattern.
+  // NOTE: anon and svc are created in beforeAll, not here — vitest still
+  // executes a skipped suite's describe body at collection time, and
+  // createClient throws when the URL/key is empty (exactly the no-env /
+  // no-service-key case this suite skips for; Dec 21, 2026: anon was
+  // still created here, so collection failed with "supabaseUrl is
+  // required" wherever .env.local was absent). Agent-side already
+  // uses this pattern.
+  let anon: SupabaseClient;
   let svc: SupabaseClient;
   let providerA: { client: SupabaseClient; id: string; token: string } | null = null;
   let providerB: { client: SupabaseClient; id: string; token: string } | null = null;
@@ -225,6 +228,7 @@ describe.skipIf(!hasServiceKey)('provider-side RLS — live probes', () => {
   }
 
   beforeAll(async () => {
+    anon = createClient(url, anonKey);
     svc = createClient(url, serviceKey);
     providerA = await makeThrowaway('a');
     providerB = await makeThrowaway('b');

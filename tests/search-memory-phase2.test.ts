@@ -282,7 +282,12 @@ describe('Phase 2 — the Brampton follow-up keeps every result honest', () => {
 
     const rw = possible.find((c) => c.row.title === 'Rolling Woods')!;
     expect(rw.evaluation.criteria.find((c) => c.key === 'occupancy')?.status).toBe('confirmed');
-    expect(possibleMatchReasons(rw.evaluation, criteria)).toEqual(['3-bedroom price needs confirmation']);
+    // Band price ("$600,000s") now makes Budget itself unknown (Dec 18
+    // repair 3), so the reason names the unconfirmed price directly
+    // instead of the old unit-fit wording.
+    expect(possibleMatchReasons(rw.evaluation, criteria)).toEqual([
+      'Pricing TBA / price needs builder confirmation — possible match only',
+    ]);
 
     const heritage = possible.find((c) => c.row.title === 'Heritage Heights')!;
     expect(possibleMatchReasons(heritage.evaluation, criteria)).toEqual(['Occupancy date not published']);
@@ -386,7 +391,12 @@ describe('Phase 2 defect fix — notice counts reconcile with the rows shown', (
       'Filler Towns 02',
       'Rolling Woods',
     ]);
-    expect(visible.notices).toEqual([]);
+    // Generic criterion notices now also cover Budget (not just
+    // occupancy): Rolling Woods' band price can't be checked, and the
+    // counts reconcile with the 3 rows shown (2 confirm + 1 unknown).
+    expect(visible.notices).toEqual([
+      "Budget: 2 confirm. 1 can't be checked from published data, shown as possible matches.",
+    ]);
   });
 });
 
