@@ -240,6 +240,9 @@ describe('monitoring wiring', () => {
     expect(ci).toContain('Validate Supabase secrets');
     expect(ci).toContain('seo-regression-check.mjs');
     expect(ci).toContain('workflow_dispatch');
+    const pkg = JSON.parse(read('package.json'));
+    expect(pkg.scripts.test).toContain('run-with-valid-supabase');
+    expect(pkg.scripts['test:e2e']).toContain('run-with-valid-supabase');
   });
   it('AI crawler permissions + llms.txt current', () => {
     const robots = read('app/robots.ts');
