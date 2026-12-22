@@ -11,7 +11,9 @@ export async function generateMetadata({
   params: Promise<{ handle: string }>;
 }): Promise<Metadata> {
   const { handle } = await params;
+  const emptyProfile = ['janvi-sikarvar', 'sneha-jagad'].includes(handle.toLowerCase());
   return {
+    ...(emptyProfile ? { robots: { index: false, follow: true } } : {}),
     title: "Agent Profile | Findle",
     description:
       "A Findle agent profile — posts, followers and help with pre-construction homes across Canada.",

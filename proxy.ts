@@ -94,6 +94,9 @@ export function proxy(req: NextRequest) {
     const url = req.nextUrl.clone(); url.pathname = '/api/indexnow-key'; url.search = '';
     return NextResponse.rewrite(url);
   }
+  // Signup Phase 1 (Dec 22): non-key .txt (robots/llms/ads) must never
+  // hit the admin gate — serve real file or 404.
+  if (pathname.endsWith('.txt')) return NextResponse.next();
   // SEO Phase 3: city alias URLs 301 to the canonical city slug
   // (exact alias segment only; landing subpaths keep their own
   // permanent redirect in the landing page).

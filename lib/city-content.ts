@@ -882,7 +882,7 @@ export const CITY_CONTENT: Record<
         title: 'Elements',
         developer: 'Trinity Point Developments',
         line: 'Freehold towns from $669,900 (exclusive of HST) to $729,900; 3 bedrooms, 1,856–1,918 sq ft; deposits $70,000 staged ($10,000 with offer, then $20,000 at 30, 90 and 180 days); occupancy Summer 2028; $177/month maintenance.',
-        flag: 'Prices are exclusive of HST and the enhanced HST rebate is proposed, not enacted — if it is unavailable the buyer pays full HST on closing (builder price list Oct 19, 2026).',
+        flag: 'Prices are exclusive of HST. Ontario\u2019s enhanced HST relief applies to eligible agreements signed from April 1, 2026 to March 31, 2027. Confirm eligibility and how the rebate is handled with the builder and a tax professional. (Builder price list Oct 19, 2026.)',
       },
     ],
     anchorNote:

@@ -130,7 +130,7 @@ export const PILOT_COMPLETENESS: Record<string, PilotCompleteness> = {
   },
   '76e1059a-6bf4-4d29-b459-824fdfbdf4e2': {
     hasDepositInfo: false,
-    note: 'No deposit structure published — nothing published for this product yet (price, plans, occupancy all unpublished). Do not import figures from other Westfield phases.',
+    note: 'No deposit structure published — nothing published for this product yet (price, plans, occupancy all unpublished).',
   },
   'e952536d-2758-4184-97d8-9be0e85490f2': {
     hasDepositInfo: false,
@@ -138,7 +138,7 @@ export const PILOT_COMPLETENESS: Record<string, PilotCompleteness> = {
   },
   '866a63b5-d9e6-439e-9d18-eba65ca48356': {
     hasDepositInfo: false,
-    note: 'No deposit structure published. Price, beds, sqft, deposits and occupancy all unpublished. Do not merge with other Heartlake-named projects.',
+    note: 'No deposit structure published. Price, beds, sqft, deposits and occupancy all unpublished.',
   },
   '2f766731-3055-4591-848c-4eb262a6ba09': {
     hasDepositInfo: false,

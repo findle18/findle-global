@@ -83,7 +83,7 @@ export default function FuturisticCity({
   localSeoLandings?: LocalSeoLanding[];
 }) {
   const cityName = data.cityName.trim().replace(/\s+/g, ' ');
-  const isAlberta = data.province === 'Alberta';
+  const isAlberta = data.province !== 'Ontario'; // non-Ontario: never Ontario-labelled (Phase 1)
   // D1: Alberta pages never sit under an "Ontario" label.
   const selling = data.statusCounts.SELLING;
   const comingSoon = data.statusCounts.COMING_SOON;
@@ -350,7 +350,7 @@ export default function FuturisticCity({
               rows for this city at render time. */}
           <header className="city-hero">
             <div className="city-grid-bg" aria-hidden="true" />
-            <div className="city-mono"><span className="city-dot" />{isAlberta ? 'Other provinces — Alberta' : 'Ontario pre-construction marketplace'}</div>
+            <div className="city-mono"><span className="city-dot" />{isAlberta ? `Other provinces — ${data.province}` : 'Ontario pre-construction marketplace'}</div>
             {/* C3 (Phase C): H1 always says "Homes" with the province
                 ("Pre-Construction Homes in <City>, Ontario/Alberta") on
                 all 87 city pages, not just the top 15. */}
@@ -396,7 +396,7 @@ export default function FuturisticCity({
                 <h2>What&apos;s the starting price of pre-construction in {cityName}?</h2>
                 <p>
                   The median starting price for pre-construction in {cityName}
-                  {isAlberta ? ', Alberta' : ''} is {money(data.medianPrice)}
+                  {isAlberta ? `, ${data.province}` : ''} is {money(data.medianPrice)}
                   {data.trackerPricedCount === data.total ? (
                     <>
                       , across all {data.total} Findle listings — every {cityName} listing publishes a

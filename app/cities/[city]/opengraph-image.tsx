@@ -37,7 +37,7 @@ export async function generateImageMetadata({
     return [
       {
         id: 'generic',
-        alt: 'Findle — Pre-construction homes in Ontario',
+        alt: 'Findle — Pre-construction homes in Canada',
         size: OG_SIZE,
         contentType: 'image/png',
       },
@@ -46,7 +46,7 @@ export async function generateImageMetadata({
   const data = await fetchCityPageData(city);
   const alt = data
     ? `Findle — Pre-construction homes in ${data.cityName}${data.province === 'Alberta' ? ', Alberta' : ''}`
-    : 'Findle — Pre-construction homes in Ontario';
+    : 'Findle — Pre-construction homes in Canada';
   return [{ id: city, alt, size: OG_SIZE, contentType: 'image/png' }];
 }
 
@@ -61,9 +61,9 @@ export default async function Image({
     <OgTitleCard
       logoSrc={logoSrc}
       eyebrow="FINDLE GLOBAL"
-      title="Pre-Construction Homes in Ontario"
+      title="Pre-Construction Homes in Canada"
       titleSize={72}
-      descriptor="Browse pre-construction homes and condos across Ontario — real prices, deposits and closing dates."
+      descriptor="Browse pre-construction homes and condos across Canada — real prices, deposits and closing dates."
     />
   );
   if (!city) {
@@ -94,9 +94,9 @@ export default async function Image({
       <OgTitleCard
         logoSrc={logoSrc}
         eyebrow="FINDLE GLOBAL"
-        title="Pre-Construction Homes in Ontario"
+        title="Pre-Construction Homes in Canada"
         titleSize={72}
-        descriptor="Browse pre-construction homes and condos across Ontario — real prices, deposits and closing dates."
+        descriptor="Browse pre-construction homes and condos across Canada — real prices, deposits and closing dates."
       />,
       { ...OG_SIZE, fonts },
     );
