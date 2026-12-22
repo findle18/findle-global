@@ -6,13 +6,15 @@ import { projectImageAlt } from '../../../lib/project-image';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import BuilderDeliveryHistory from '../../components/BuilderDeliveryHistory';
+import { BuilderPhase4 } from '../../components/Phase4Sections';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import SafeImage from '../../components/SafeImage';
 
 export const metadata: Metadata = {
-  title: 'Remington Homes Ontario | Developer Profile & Communities',
-  description: 'Remington Homes is the low-rise homebuilding division of The Remington Group. Explore its Ontario communities and projects in Markham, Vaughan, King City, Brampton, Oakville and Barrie on Findle.',
+  title: 'Remington Homes: Ontario Communities | Findle',
+  description: 'Explore Remington Homes projects in Markham, Vaughan and Brampton on Findle, with published prices and project links.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle — Pre-construction homes in Canada' }] },
   alternates: {
     canonical: 'https://www.findle.global/developers/remington-homes',
   },
@@ -32,7 +34,7 @@ export default async function RemingtonHomesPage() {
   const developerProperties = allListings.filter((item) => {
     if (!item.developer) return false;
     const itemDev = cleanString(item.developer);
-    return itemDev.includes('remington') || targetSlug.includes(itemDev);
+    return itemDev.includes('remington') && !/brad/i.test(item.developer||'') && !/calgary/i.test(item.city||'');
   });
 
   const totalProjects = developerProperties.length;

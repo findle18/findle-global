@@ -33,7 +33,8 @@ import { parseQrPlacement, qrTappableAnswers } from '../../../lib/qr-assistant';
 import FuturisticProjectDetail from '../../futuristic-project-detail/FuturisticProjectDetail';
 import { specialForProjectTitle, countdownLabel } from '../../../lib/specials';
 import { SpecialCard } from '../../components/FindleSpecials';
-import { buildProjectQa, projectSeoTitle, COMPLIANCE_LINE } from '../../../lib/seo-phase2';
+import { buildProjectQa, COMPLIANCE_LINE } from '../../../lib/seo-phase2';
+import { phase4ProjectTitle } from '../../../lib/signup-phase4';
 import { VerifiedBadge, MediaBadge, MonthlyBreakdownPanel } from '../../components/Phase2Bayut';
 import { projectRobots } from '../../../lib/project-indexability';
 import { provinceForCity } from '../../../lib/province';
@@ -120,11 +121,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .eq('project_id', project.id)
     .eq('verification_state', 'verified')
     .eq('status', 'available');
-  const title = projectSeoTitle(project.title, project.developer, project.city, {
-    hasPrice: sheet.exactPriceDollars !== null,
-    hasDeposit: sheet.depositPlans.length > 0,
-    hasFloorPlans: (floorPlanCount ?? 0) > 0,
-  });
+  const title = phase4ProjectTitle({title:project.title,developer:project.developer,city:project.city,slug,hasPrice:sheet.exactPriceDollars!==null,hasDeposit:sheet.depositPlans.length>0,hasFloorPlans:(floorPlanCount??0)>0});
   const description = generateMetaDescription(project);
   return {
     title,

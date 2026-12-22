@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -23,12 +24,14 @@ export const metadata: Metadata = {
   title: 'Freehold vs. Condo Townhouse in Ontario | Findle',
   description:
     'What freehold and condo ownership actually mean in Ontario: who owns what, monthly fees, who maintains what, and why the cooling-off rule is condo-only.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
   alternates: { canonical: 'https://www.findle.global/learn/freehold-vs-condo-townhouse' },
 };
 
 export default function FreeholdVsCondoGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'Freehold vs. Condo Townhouse in Ontario | Findle'} description={'What freehold and condo ownership actually mean in Ontario: who owns what, monthly fees, who maintains what, and why the cooling-off rule is condo-only.'} path={'/learn/freehold-vs-condo-townhouse'} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <DraftNotice />
 

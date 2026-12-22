@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -8,7 +9,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: 'Pre-Construction Closing Costs in Ontario | Findle',
     description:
       'The full closing-cost checklist for Ontario pre-construction: land transfer tax, legal fees, development charges, HST treatment and project conditions — with real builder examples.',
-    alternates: { canonical: 'https://www.findle.global/learn/pre-construction-closing-costs-ontario' },
+    openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
+  alternates: { canonical: 'https://www.findle.global/learn/pre-construction-closing-costs-ontario' },
   };
 }
 
@@ -28,6 +30,7 @@ function Cite({ href, label }: { href: string; label: string }) {
 export default function ClosingCostsPage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'Pre-Construction Closing Costs in Ontario | Findle'} description={'The full closing-cost checklist for Ontario pre-construction: land transfer tax, legal fees, development charges, HST treatment and project conditions — with real builder examples.'} path={'/learn/pre-construction-closing-costs-ontario'} />
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Draft notice */}
         <div className="mb-10 rounded-xl border-2 border-[#42E5F7] bg-[#42E5F7]/10 p-5">

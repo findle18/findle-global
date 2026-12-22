@@ -13,6 +13,8 @@ import { C3_CITY_SLUGS, getCityContent } from '../../../lib/city-content';
 import { eligibleForCity, fetchLocalSeoIndex } from '../../../lib/local-seo';
 import CityAreaGuide from './CityAreaGuide';
 import CityHubDepth from './CityHubDepth';
+import { CityPhase4 } from '../../components/Phase4Sections';
+import { PHASE4_CITIES, PHASE4_CITY_TITLES } from '../../../lib/signup-phase4';
 
 export const revalidate = 3600; // hourly ISR, same as the homepage: project data changes daily, not per second.
 
@@ -67,9 +69,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   // D1: Alberta city titles say "Alberta", never Ontario.
   const provinceSuffix = data.province !== 'Ontario' ? `, ${data.province}` : '';
   const isTop15 = C3_CITY_SLUGS.has(data.slug);
-  const title = isTop15
+  const title = PHASE4_CITY_TITLES[data.slug] ?? (isTop15
     ? `Pre-Construction Homes in ${data.cityName} (2026) | Findle`
-    : `Pre-Construction Homes in ${data.cityName}${provinceSuffix} | Findle`;
+    : `Pre-Construction Homes in ${data.cityName}${provinceSuffix} | Findle`);
   const metaPattern = getCityContent(data.storedCity)?.metaPattern;
   const pricePart =
     data.lowestPrice !== null ? `, from ${money(data.lowestPrice)}` : '';
@@ -135,6 +137,7 @@ export default async function CityPage({ params, searchParams }: PageProps) {
       localSeoLandings={localSeoLandings}
     />
     <CityHubDepth data={data} landings={localSeoLandings} />
+    {PHASE4_CITIES.has(data.slug) && <CityPhase4 city={data.cityName} slug={data.slug} listings={data.listings} total={data.total} selling={data.statusCounts.SELLING} medianPrice={data.medianPrice} minPrice={data.minPrice} maxPrice={data.maxPrice} homeTypes={data.homeTypes} depositInfoCount={data.depositInfoCount} />}
     <CityAreaGuide data={data} />
     </>
   );

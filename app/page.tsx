@@ -25,7 +25,7 @@ export const revalidate = 3600; // hourly ISR, as before.
 export async function generateMetadata(): Promise<Metadata> {
   // SEO round 2 (Dec 21, 2026): exact title; description carries the
   // live published project count (lib/counts.ts, never hardcoded).
-  const title = 'Pre-Construction Homes in Canada & Ontario MLS® | Findle';
+  const title = 'Findle Global: Pre-Construction Homes in Canada';
   let liveCount = await getListingCount();
   if (liveCount === null) {
     // Build phase: lib/counts skips its query (root layout calls it
@@ -83,7 +83,8 @@ export default function HomePage() {
             questionnaire above a second hero. */}
         <SimpleHome />
         {/* Book at LAST, immediately above footer (Sam, Dec 19). */}
-        <BookStrip />
+        <p style={{textAlign:"center",padding:"16px"}}><a href="/blogs/ontario-hst-rebate-deadline-2027">Ontario HST rebate deadline — March 31, 2027</a></p>
+      <BookStrip />
         <FuturisticFooter />
       </div>
     </>

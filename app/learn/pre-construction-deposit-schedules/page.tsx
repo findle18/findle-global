@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -13,7 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: 'Pre-Construction Deposit Schedules in Ontario | Findle',
     description:
       'How staged pre-construction deposits work in Ontario: standard vs accelerated schedules, who holds the money, and how to plan the cash — with real builder examples.',
-    alternates: { canonical: 'https://www.findle.global/learn/pre-construction-deposit-schedules' },
+    openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
+  alternates: { canonical: 'https://www.findle.global/learn/pre-construction-deposit-schedules' },
   };
 }
 
@@ -33,6 +35,7 @@ function Cite({ href, label }: { href: string; label: string }) {
 export default function DepositSchedulesPage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'Pre-Construction Deposit Schedules in Ontario | Findle'} description={'How staged pre-construction deposits work in Ontario: standard vs accelerated schedules, who holds the money, and how to plan the cash — with real builder examples.'} path={'/learn/pre-construction-deposit-schedules'} />
       <div className="max-w-4xl mx-auto px-6 py-12">
         {/* Draft notice */}
         <div className="mb-10 rounded-xl border-2 border-[#42E5F7] bg-[#42E5F7]/10 p-5">

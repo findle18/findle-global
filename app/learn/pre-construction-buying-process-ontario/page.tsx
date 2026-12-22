@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -23,12 +24,14 @@ export const metadata: Metadata = {
   title: 'The Pre-Construction Buying Process in Ontario | Findle',
   description:
     'A sourced milestone checklist for buying pre-construction in Ontario: research, worksheet, agreement and lawyer review, deposits, construction, occupancy, and final closing.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
   alternates: { canonical: 'https://www.findle.global/learn/pre-construction-buying-process-ontario' },
 };
 
 export default function BuyingProcessGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'The Pre-Construction Buying Process in Ontario | Findle'} description={'A sourced milestone checklist for buying pre-construction in Ontario: research, worksheet, agreement and lawyer review, deposits, construction, occupancy, and final closing.'} path={'/learn/pre-construction-buying-process-ontario'} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <DraftNotice />
 

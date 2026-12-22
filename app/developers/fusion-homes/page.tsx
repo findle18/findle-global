@@ -6,13 +6,15 @@ import { projectImageAlt } from '../../../lib/project-image';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import BuilderDeliveryHistory from '../../components/BuilderDeliveryHistory';
+import { BuilderPhase4 } from '../../components/Phase4Sections';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import SafeImage from '../../components/SafeImage';
 
 export const metadata: Metadata = {
-  title: 'Fusion Homes | New & Pre-Construction Communities in Ontario | Findle',
+  title: 'Fusion Homes: New Homes in Guelph & Kitchener | Findle',
   description: 'Explore Fusion Homes communities, detached homes, townhomes, urban towns, and condos across Guelph, Kitchener, Cambridge, and Southwestern Ontario on Findle.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle — Pre-construction homes in Canada' }] },
   alternates: {
     canonical: 'https://www.findle.global/developers/fusion-homes',
   },
@@ -265,6 +267,7 @@ export default async function FusionHomesPage() {
 
       </div>
 
+      <BuilderPhase4 name="Fusion Homes" projects={developerProperties} />
       <BuilderDeliveryHistory builderName="Fusion Homes" />
 
             <BuilderProfileSeo name="Fusion Homes" slug="fusion-homes" projects={developerProperties} cities={activeCities.filter((c): c is string => Boolean(c))} />
