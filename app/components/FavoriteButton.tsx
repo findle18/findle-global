@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { announceGuestSave } from '../../lib/signup-funnel';
+import { trackEvent } from '../../lib/analytics';
+import { pageTypeForPath } from '../../lib/signup-phase2';
 import {
   readSavedIds,
   readFavoriteIds,
@@ -58,6 +60,7 @@ export default function FavoriteButton({
     // Also sync to account when signed in
     try {
       const { data: { session } } = await supabase.auth.getSession();
+      if (next) trackEvent('save_project', { page_type: pageTypeForPath(window.location.pathname), method: session ? 'account' : 'guest' });
       if (next && !session) announceGuestSave('favorite-button');
       if (session?.access_token) {
         await fetch('/api/save-home', {

@@ -9,10 +9,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { trackEvent } from '../../lib/analytics';
-import { GUEST_SAVE_EVENT } from '../../lib/signup-funnel';
+import { GUEST_SAVE_EVENT, claimPrompt, releasePrompt } from '../../lib/signup-funnel';
+import { promptSuppressed } from '../../lib/signup-phase2';
 import CreateFreeAccountLink from './CreateFreeAccountLink';
 
-const DISMISS_KEY = 'findle_signup_prompt_dismissed';
+const DISMISS_KEY = 'findle_signup_prompt_dismissed_at'; // Phase 2: closed = 30d suppress
 
 export default function GuestSavePrompt() {
   const [open, setOpen] = useState(false);
@@ -21,8 +22,10 @@ export default function GuestSavePrompt() {
   useEffect(() => {
     const onSave = async (e: Event) => {
       try {
-        if (sessionStorage.getItem(DISMISS_KEY)) return;
+        const at = Number(localStorage.getItem(DISMISS_KEY) || '') || null;
+        if (promptSuppressed(at, Date.now())) return;
       } catch {}
+      if (!claimPrompt()) return; // never two prompts
       const { data } = await supabase.auth.getSession();
       if (data.session) return; // signed in: saves already sync
       const source =
@@ -40,9 +43,8 @@ export default function GuestSavePrompt() {
   if (!open) return null;
 
   const dismiss = () => {
-    try {
-      sessionStorage.setItem(DISMISS_KEY, '1');
-    } catch {}
+    try { localStorage.setItem(DISMISS_KEY, String(Date.now())); } catch {}
+    releasePrompt();
     setOpen(false);
   };
 
@@ -53,7 +55,7 @@ export default function GuestSavePrompt() {
         position: 'fixed',
         left: 12,
         right: 12,
-        bottom: 92,
+        bottom: 'calc(92px + var(--findle-cookie-offset, 0px))',
         zIndex: 60,
         maxWidth: 420,
         margin: '0 auto',
@@ -89,8 +91,8 @@ export default function GuestSavePrompt() {
         Saved on this device
       </p>
       <p style={{ margin: '0 0 14px', fontSize: 14, lineHeight: 1.45, color: '#475467' }}>
-        Create a free account to keep your saved homes on any device and set
-        launch and price alerts. Browsing and saving here stay free either way.
+        Create a free account to keep your saved homes on any device and set up
+        price, deposit and launch alerts. Browsing and saving here stay free either way.
       </p>
       <div
         style={{

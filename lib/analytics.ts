@@ -45,7 +45,10 @@ export type AnalyticsEventName =
   | 'calculator_run'
   | 'save_click'
   | 'compare_click'
-  | 'cta_click';
+  | 'cta_click'
+  // Signup Phase 2 (Dec 22, 2026): GA4 standard names + page_type/method, no PII.
+  | 'sign_up_start' | 'sign_up' | 'login' | 'save_project'
+  | 'alert_created' | 'calculator_complete' | 'lead_form_submit';
 
 export function trackEvent(
   name: AnalyticsEventName,
@@ -103,7 +106,13 @@ export const CONVERSION_TAXONOMY: Record<string, ConversionSpec> = {
   save_click: { firstParty: 'project_saved', conversion: true, description: 'Save / favourite a home or project' },
   compare_click: { firstParty: null, conversion: false, description: 'Compare CTA / add-to-compare' },
   cta_click: { firstParty: null, conversion: false, description: 'Four-doors / contextual section CTA' },
-  signup_complete: { firstParty: 'vip_registration', conversion: true, description: 'Account created (existing funnel event)' },
+  signup_complete: { firstParty: 'vip_registration', conversion: true, description: 'Account created (legacy funnel event)' },
+  sign_up: { firstParty: 'vip_registration', conversion: true, description: 'Account created (GA4 standard, Phase 2)' },
+  login: { firstParty: null, conversion: false, description: 'Sign-in completed (Phase 2)' },
+  save_project: { firstParty: 'project_saved', conversion: true, description: 'Project saved (Phase 2)' },
+  alert_created: { firstParty: null, conversion: true, description: 'Alert subscription created (Phase 2)' },
+  calculator_complete: { firstParty: 'calculator_run', conversion: true, description: 'Calculator result shown (Phase 2)' },
+  lead_form_submit: { firstParty: null, conversion: true, description: 'Lead form submitted (Phase 2)' },
   project_open: { firstParty: 'project_view', conversion: false, description: 'Project card open (existing event)' },
 };
 

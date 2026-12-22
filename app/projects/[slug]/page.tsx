@@ -21,6 +21,7 @@ import { priceBasisLabel } from '../../../lib/talk-helpers';
 import { NIDHI_WHATSAPP_URL } from '../../../lib/finance-provider';
 import QrAssistant from './QrAssistant';
 import DecisionCard from './DecisionCard';
+import AlertSubscribeBox from '../../components/AlertSubscribeBox';
 import TruthSheetCard from '../../components/TruthSheetCard';
 import { buildTruthSheet } from '../../../lib/truth-sheet';
 import FindleScoreCard from '../../components/FindleScoreCard';
@@ -981,6 +982,8 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           </div>
         )}
         <WhatsAppAlertOptIn label="Price-drop alert for this project" context="a WhatsApp alert if this project's price drops" />
+        <AlertSubscribeBox kind="project" projectSlug={slug} projectTitle={project.title} city={project.city || undefined}
+          heading={`Get price, deposit and launch updates for ${project.title}`} cta="Email me updates" />
       </section>
 
       {/* SEO/AI Phase 2 §5.2/§5.3/§5.5: answer-first Q&A (visible text =

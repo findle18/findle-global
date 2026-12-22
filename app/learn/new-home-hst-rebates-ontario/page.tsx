@@ -1,3 +1,4 @@
+import AlertSubscribeBox from '../../components/AlertSubscribeBox';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -396,6 +397,10 @@ export default function HstRebatesGuidePage() {
           </section>
         </div>
 
+        <div className="mt-16">
+          <AlertSubscribeBox kind="hst_reminder" cta="Remind me"
+            heading="Remind me before March 31, 2027" />
+        </div>
         <div className="mt-16">
           <GuideNextStep />
         </div>

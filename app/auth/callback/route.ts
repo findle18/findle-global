@@ -21,6 +21,8 @@
 import { NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { composeWelcomeEmail } from '../../../lib/project-alerts';
+import { sendAlertEmail } from '../../../lib/project-alerts-server';
 
 /** Same-site path only (must start with / and not with //). */
 function safeNext(raw: string | null): string {
@@ -78,6 +80,28 @@ export async function GET(request: Request) {
     signIn.searchParams.set('auth', 'confirm-failed');
     return NextResponse.redirect(signIn);
   }
+
+  // Signup Phase 2: brand-new account (link/Google/password-confirm)
+  // gets the gated welcome email + optional profile screen, then
+  // returns to `next`. Welcome sends ONLY when alert gates are on.
+  try {
+    const { data: { user } } = await supabase.auth.getUser();
+    const createdMs = user?.created_at ? Date.parse(user.created_at) : 0;
+    const isNew = user && Date.now() - createdMs < 15 * 60 * 1000 && !user.user_metadata?.profile_done;
+    if (isNew && user.email) {
+      await sendAlertEmail({
+        to: user.email, idempotencyKey: `welcome:${user.id}`,
+        mail: composeWelcomeEmail({
+          caslAddress: process.env.MKT_CASL_MAILING_ADDRESS?.trim() || '',
+          unsubscribeUrl: `${origin}/unsubscribe`,
+        }),
+      }).catch(() => null);
+      const profile = new URL('/sign-in', origin);
+      profile.searchParams.set('profile', '1');
+      profile.searchParams.set('next', next);
+      return NextResponse.redirect(profile);
+    }
+  } catch { /* never break confirmation */ }
 
   // D7 (navigation plan, 2026-11-28): a broker confirming by email with
   // no explicit destination lands on her workspace (/mortgage), not the
