@@ -39,11 +39,10 @@ export async function generateMetadata({
   return {
     title: `${project.title} Truth Sheet — deposits, levy cap, assignment, HST | Findle`,
     description: `Precon Truth Sheet for ${project.title}${project.city ? ` in ${project.city}` : ''}: ${sheet.knownCount} of ${sheet.fields.length} key facts on file (builder, deposit structure, levy cap, assignment, HST treatment, occupancy, source + date). Unknowns labelled, never guessed.`,
-    // Sam's truth exception (Dec 21, 2026): /truth stays noindex,follow
-    // with its canonical on the project page, even though every
-    // /projects page is now index,follow. Deliberately NOT
-    // projectRobots() — that helper is always index now.
-    robots: { index: false, follow: true },
+    // SEO round 4 Phase 1 (Sam, Dec 21, 2026): /truth is index,follow
+    // with its canonical on the project page — noindex + canonical sent
+    // Google mixed signals. Canonical still credits /projects/{slug}.
+    robots: { index: true, follow: true },
     alternates: { canonical: `https://www.findle.global/projects/${slug}` },
   };
 }

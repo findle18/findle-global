@@ -6,7 +6,7 @@ import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { groupBuilders, builderSlug } from '../lib/builder-pages';
 import { countSitemapUrls } from '../lib/seo-health';
-import { INDEXNOW_KEY, INDEXNOW_PING_ENABLED, pingIndexNow } from '../lib/indexnow';
+import { indexNowKey, indexNowEnabled } from '../lib/indexnow';
 import { faqNode, itemListNode, webApplicationNode } from '../lib/seo-schema';
 
 const read = (f: string) => readFileSync(join(process.cwd(), f), 'utf8');
@@ -147,9 +147,10 @@ describe('principal batch2 sitemap/admin/cron/indexnow', () => {
     expect(vercel.crons).toContainEqual({ path: '/api/cron/mls-alerts', schedule: '*/30 * * * *' });
   });
   it('IndexNow key file hosted, ping disabled', async () => {
-    expect(INDEXNOW_PING_ENABLED).toBe(false);
-    expect(existsSync(join(process.cwd(), `public/${INDEXNOW_KEY}.txt`))).toBe(true);
-    expect(read(`public/${INDEXNOW_KEY}.txt`).trim()).toBe(INDEXNOW_KEY);
-    await expect(pingIndexNow(['https://www.findle.global/'])).resolves.toMatchObject({ sent: false });
+    // Round 4 Phase 2: key is env-only, no key file in public/, real
+    // submission gated on INDEXNOW_ENABLED (off in tests/preview).
+    expect(indexNowEnabled()).toBe(false);
+    expect(indexNowKey()).toBe(process.env.INDEXNOW_KEY || '');
+    const { submitIndexNow } = await import('../lib/indexnow'); await expect(submitIndexNow(['https://www.findle.global/'])).resolves.toMatchObject([{ sent: false, dryRun: true }]);
   });
 });

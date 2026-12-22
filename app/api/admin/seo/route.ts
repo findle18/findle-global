@@ -36,6 +36,7 @@ import {
   SITEMAP_SNAPSHOT_GENERATED_AT,
 } from '../../../../lib/sitemap-snapshot';
 import { gscStatus, ga4Status } from '../../../../lib/seo-integrations';
+import { toCompletenessRow, compareCompleteness, completenessCsv } from '../../../../lib/seo-completeness';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -157,6 +158,35 @@ export async function GET(req: Request) {
       href: decision.canonicalPath,
     }));
 
+
+  // Phase 4 completeness: every published project, priority-sorted
+  // (top-10 city, Selling, fewest Truth facts). Floor plans = verified
+  // available project_units, same definition as the project page.
+  const floorPlanCounts = new Map<string, number>();
+  for (let from = 0; from < 50000; from += 1000) {
+    const { data, error } = await sb.from('project_units')
+      .select('project_id').eq('verification_state', 'verified').eq('status', 'available')
+      .range(from, from + 999);
+    if (error || !data?.length) break;
+    for (const u of data as { project_id: string }[]) {
+      const k = String(u.project_id);
+      floorPlanCounts.set(k, (floorPlanCounts.get(k) || 0) + 1);
+    }
+    if (data.length < 1000) break;
+  }
+  const completeness = rows
+    .filter((row, i) => !['DRAFT', 'PRIVATE', 'REMOVED'].includes(decisions[i].status))
+    .map((row) => toCompletenessRow(row, floorPlanCounts.get(String(row.id)) || 0))
+    .sort(compareCompleteness);
+
+  if (params.get('export') === 'csv' && params.get('view') === 'completeness') {
+    const list = params.get('top200') === '1' ? completeness.slice(0, 200) : completeness;
+    return new NextResponse(completenessCsv(list), {
+      headers: { ...noStore, 'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': 'attachment; filename="findle-project-completeness.csv"' },
+    });
+  }
+
   if (params.get('export') === 'csv') {
     const header = 'slug,title,city,developer,selling_status,indexing_status,indexable,in_sitemap,completeness,fact_score,missing,reason,url';
     const lines = projectList.map((p) => [
@@ -236,6 +266,7 @@ export async function GET(req: Request) {
         lastAuditAt: health?.checkedAt ?? null,
       },
       contentQueue,
+      completeness: { total: completeness.length, rows: completeness },
       projects: projectList.slice(0, 200),
       projectsMatched: projectList.length,
       filters: { city: fCity, builder: fBuilder, status: fStatus, reason: fReason },
@@ -252,7 +283,7 @@ export async function GET(req: Request) {
         },
         indexNow: {
           keyFileHosted: true,
-          keyUrl: INDEXNOW_KEY_URL,
+          keyUrl: INDEXNOW_KEY_URL(),
           pingEnabled: INDEXNOW_PING_ENABLED,
           note: 'Key file hosted only. Pinging is disabled; no submissions are sent.',
         },

@@ -187,6 +187,7 @@ const blogRoutes: Route[] = [
 // alongside the dynamic profiles enumerated from the catalogue.
 const curatedDeveloperRoutes: Route[] = [
   { path: "/developers", lastModified: "2026-12-21" },
+  { path: "/builders/featured", lastModified: "2026-12-21" },
   ...[...CURATED_BUILDER_SLUGS]
     .sort()
     .map((slug) => ({ path: `/developers/${slug}`, lastModified: "2026-12-21" })),

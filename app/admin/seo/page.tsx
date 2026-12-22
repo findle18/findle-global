@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, isAdmin } from '../../../lib/supabase';
+import { badgeSnippet } from '../../../lib/builder-badge';
 
 type SeoData = {
   generatedAt: string;
@@ -72,7 +73,21 @@ type SeoData = {
     href: string | null;
   }[];
   projectsMatched?: number;
+  completeness?: { total: number; rows: CompletenessRow[] };
 };
+type CompletenessRow = {
+  id: string | null; slug: string | null; title: string | null;
+  city: string | null; builder: string | null; sellingStatus: string | null;
+  factsOnFile: number; missingFacts: string[]; hasPrice: boolean;
+  floorPlans: number; recordDate: string | null; href: string | null;
+};
+const FACT_LABELS: Record<string, string> = {
+  builder: 'Builder', deposit: 'Deposit structure', levyCap: 'Levy / development-charge cap',
+  assignment: 'Assignment', hst: 'HST treatment', occupancy: 'Occupancy / completion',
+  source: 'Source + date',
+};
+const LABEL_TO_KEY: Record<string, string> = Object.fromEntries(
+  Object.entries(FACT_LABELS).map(([k, v]) => [v, k]));
 type QueueItem = {
   kind: string; priority: string; title: string; detail: string;
   href: string | null; count: number; gap: number | null;
@@ -97,6 +112,12 @@ export default function AdminSeoPage() {
   const [fBuilder, setFBuilder] = useState('');
   const [fStatus, setFStatus] = useState('');
   const [fReason, setFReason] = useState('');
+  const [top200Only, setTop200Only] = useState(true);
+  const [editing, setEditing] = useState<CompletenessRow | null>(null);
+  const [factDrafts, setFactDrafts] = useState<Record<string, { value: string; source: string; sourceDate: string }>>({});
+  const [saveMsg, setSaveMsg] = useState('');
+  const [badgeQuery, setBadgeQuery] = useState('');
+  const [badgeMsg, setBadgeMsg] = useState('');
 
   const load = useCallback(async (filters?: { city: string; builder: string; status: string; reason: string }) => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -145,6 +166,46 @@ export default function AdminSeoPage() {
     a.click();
     URL.revokeObjectURL(url);
   }, [fCity, fBuilder, fStatus, fReason]);
+
+  const exportCompletenessCsv = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) return;
+    const qs = new URLSearchParams({ export: 'csv', view: 'completeness' });
+    if (top200Only) qs.set('top200', '1');
+    const res = await fetch(`/api/admin/seo?${qs}`, {
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    if (!res.ok) return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'findle-project-completeness.csv'; a.click();
+    URL.revokeObjectURL(url);
+  }, [top200Only]);
+
+  const saveFacts = useCallback(async () => {
+    if (!editing?.id) return;
+    const facts = Object.entries(factDrafts)
+      .filter(([, d]) => d.value.trim())
+      .map(([key, d]) => ({ key, value: d.value.trim(), source: d.source.trim(), sourceDate: d.sourceDate }));
+    if (!facts.length) { setSaveMsg('Enter at least one fact value.'); return; }
+    if (facts.some((f) => !f.source || !f.sourceDate)) {
+      setSaveMsg('Every fact needs a source and a source date.'); return;
+    }
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.access_token) { setSaveMsg('Not signed in.'); return; }
+    const res = await fetch('/api/admin/seo/completeness', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.access_token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: editing.id, facts }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) { setSaveMsg(json.error || 'Save failed.'); return; }
+    setSaveMsg(`Saved. Now ${json.factsOnFile}/7 facts on file. IndexNow: ${
+      json.indexNow?.[0]?.dryRun ? 'dry-run (enabled after merge)' : 'submitted'}.`);
+    setEditing(null); setFactDrafts({});
+    await load();
+  }, [editing, factDrafts, load]);
 
   useEffect(() => {
     (async () => {
@@ -352,6 +413,159 @@ export default function AdminSeoPage() {
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+
+      {data.completeness ? (
+        <section style={{ ...card, marginBottom: 14 }} aria-label="Project completeness">
+          <h2 style={{ marginTop: 0 }}>Project completeness ({data.completeness.total} published projects)</h2>
+          <p style={{ fontSize: 13, opacity: 0.85 }}>
+            Priority: top-10 cities first (Toronto, Vaughan, Brampton, Mississauga, Oakville,
+            Milton, Markham, Caledon, Hamilton, Ottawa), then Selling, then fewest of the 7
+            Truth Sheet facts. Missing = Not published. Record date is the catalogue record
+            date (no updated-at column on file).
+          </p>
+          <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <label style={{ fontSize: 14 }}>
+              <input type="checkbox" checked={top200Only}
+                onChange={(e) => setTop200Only(e.target.checked)} />{' '}
+              Top 200 to fill first
+            </label>
+            <button type="button" onClick={exportCompletenessCsv}>Export completeness (CSV)</button>
+          </p>
+          {saveMsg ? <p style={{ fontSize: 14 }}>{saveMsg}</p> : null}
+          {editing ? (
+            <div style={{ border: '1px solid #263C6D', borderRadius: 12, padding: 14, marginBottom: 14 }}>
+              <h3 style={{ marginTop: 0 }}>Add missing facts — {editing.title}</h3>
+              {editing.missingFacts.map((label) => {
+                const key = LABEL_TO_KEY[label];
+                if (!key) return null;
+                const d = factDrafts[key] || { value: '', source: '', sourceDate: '' };
+                const set = (patch: Partial<typeof d>) =>
+                  setFactDrafts((prev) => ({ ...prev, [key]: { ...d, ...patch } }));
+                return (
+                  <div key={key} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 8, fontSize: 14 }}>
+                    <strong style={{ minWidth: 180 }}>{label}</strong>
+                    {key === 'hst' ? (
+                      <select value={d.value} onChange={(e) => set({ value: e.target.value })}>
+                        <option value="">Select…</option>
+                        <option value="net">Price net of HST rebate</option>
+                        <option value="inclusive">HST included</option>
+                        <option value="exclusive">HST extra</option>
+                      </select>
+                    ) : (
+                      <input value={d.value} placeholder="Value as published"
+                        onChange={(e) => set({ value: e.target.value })} style={{ minWidth: 240 }} />
+                    )}
+                    <input value={d.source} placeholder="Source (required)"
+                      onChange={(e) => set({ source: e.target.value })} />
+                    <input type="date" value={d.sourceDate} aria-label="Source date (required)"
+                      onChange={(e) => set({ sourceDate: e.target.value })} />
+                  </div>
+                );
+              })}
+              <p style={{ display: 'flex', gap: 10 }}>
+                <button type="button" onClick={saveFacts}>Save facts</button>
+                <button type="button" onClick={() => { setEditing(null); setFactDrafts({}); }}>Cancel</button>
+              </p>
+            </div>
+          ) : null}
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
+              <thead><tr>
+                {['#', 'Project', 'City', 'Builder', 'Facts', 'Missing', 'Price', 'Floor plans', 'Record date', ''].map((h) => (
+                  <th key={h} style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid #263C6D' }}>{h}</th>
+                ))}
+              </tr></thead>
+              <tbody>
+                {(top200Only ? data.completeness.rows.slice(0, 200) : data.completeness.rows).map((r, i) => (
+                  <tr key={`${r.id}-${r.slug}`}>
+                    <td style={{ padding: '6px 8px' }}>{i + 1}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.href ? <a href={r.href}>{r.title || r.slug}</a> : (r.title || r.slug)}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.city || 'Not published'}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.builder || 'Not published'}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.factsOnFile}/7</td>
+                    <td style={{ padding: '6px 8px' }}>{r.missingFacts.join(', ') || 'none'}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.hasPrice ? 'yes' : 'no'}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.floorPlans}</td>
+                    <td style={{ padding: '6px 8px' }}>{r.recordDate ? new Date(r.recordDate).toLocaleDateString('en-CA') : '—'}</td>
+                    <td style={{ padding: '6px 8px' }}>
+                      {r.missingFacts.length ? (
+                        <button type="button" onClick={() => { setEditing(r); setFactDrafts({}); setSaveMsg(''); }}>
+                          Add facts
+                        </button>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
+
+      {data.completeness ? (
+        <section style={{ ...card, marginBottom: 14 }} aria-label="Builder badge outreach list">
+          <h2 style={{ marginTop: 0 }}>Builder badge outreach ({data.completeness.rows.filter((r) => r.slug).length} projects)</h2>
+          <p style={{ fontSize: 13, opacity: 0.85 }}>
+            Every published project with its “View on Findle” badge snippet, for builder
+            outreach emails. Nothing is sent from here — copy a snippet, or export all as CSV.
+            Public explainer: <a href="/builders/featured">/builders/featured</a>
+          </p>
+          <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input value={badgeQuery} onChange={(e) => setBadgeQuery(e.target.value)}
+              placeholder="Filter by project, city or builder" style={{ minWidth: 260 }} />
+            <button type="button" onClick={() => {
+              const cell = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+              const rows = data.completeness!.rows.filter((r) => r.slug);
+              const csv = ['project,city,builder,project_url,badge_snippet',
+                ...rows.map((r) => [r.title, r.city, r.builder,
+                  `https://www.findle.global/projects/${r.slug}`,
+                  badgeSnippet(r.slug!, r.title || '')].map(cell).join(','))].join('\n');
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+              a.download = 'findle-builder-badge-snippets.csv'; a.click();
+              URL.revokeObjectURL(a.href);
+            }}>Export all snippets (CSV)</button>
+            {badgeMsg ? <span style={{ fontSize: 13 }}>{badgeMsg}</span> : null}
+          </p>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ borderCollapse: 'collapse', fontSize: 13, width: '100%' }}>
+              <thead><tr>
+                {['Project', 'City', 'Builder', 'Badge snippet', ''].map((h) => (
+                  <th key={h} style={{ textAlign: 'left', padding: '6px 8px', borderBottom: '1px solid #263C6D' }}>{h}</th>
+                ))}
+              </tr></thead>
+              <tbody>
+                {data.completeness.rows
+                  .filter((r) => r.slug && (!badgeQuery.trim() ||
+                    `${r.title} ${r.city} ${r.builder}`.toLowerCase().includes(badgeQuery.trim().toLowerCase())))
+                  .slice(0, 200)
+                  .map((r) => (
+                    <tr key={`badge-${r.id}-${r.slug}`}>
+                      <td style={{ padding: '6px 8px' }}>{r.href ? <a href={r.href}>{r.title || r.slug}</a> : (r.title || r.slug)}</td>
+                      <td style={{ padding: '6px 8px' }}>{r.city || 'Not published'}</td>
+                      <td style={{ padding: '6px 8px' }}>{r.builder || 'Not published'}</td>
+                      <td style={{ padding: '6px 8px' }}>
+                        <input readOnly value={badgeSnippet(r.slug!, r.title || '')}
+                          aria-label={`Badge snippet for ${r.title || r.slug}`}
+                          style={{ width: 340, fontFamily: 'monospace', fontSize: 11 }} />
+                      </td>
+                      <td style={{ padding: '6px 8px' }}>
+                        <button type="button" onClick={async () => {
+                          try {
+                            await navigator.clipboard.writeText(badgeSnippet(r.slug!, r.title || ''));
+                            setBadgeMsg(`Copied snippet for ${r.title || r.slug}.`);
+                          } catch { setBadgeMsg('Copy failed — select the snippet text manually.'); }
+                        }}>Copy</button>
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ fontSize: 13, opacity: 0.85 }}>Showing first 200 matches — filter to narrow, CSV exports every project.</p>
         </section>
       ) : null}
 

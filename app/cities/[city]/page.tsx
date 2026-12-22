@@ -12,6 +12,7 @@ import { fetchCityPageData } from '../../../lib/city-page';
 import { C3_CITY_SLUGS, getCityContent } from '../../../lib/city-content';
 import { eligibleForCity, fetchLocalSeoIndex } from '../../../lib/local-seo';
 import CityAreaGuide from './CityAreaGuide';
+import CityHubDepth from './CityHubDepth';
 
 export const revalidate = 3600; // hourly ISR, same as the homepage: project data changes daily, not per second.
 
@@ -133,6 +134,7 @@ export default async function CityPage({ params, searchParams }: PageProps) {
       showAll={showAll}
       localSeoLandings={localSeoLandings}
     />
+    <CityHubDepth data={data} landings={localSeoLandings} />
     <CityAreaGuide data={data} />
     </>
   );

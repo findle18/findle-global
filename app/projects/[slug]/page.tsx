@@ -37,6 +37,7 @@ import { VerifiedBadge, MediaBadge, MonthlyBreakdownPanel, MonthlyLine, WhatsApp
 import { parsePriceDollars } from '../../../lib/phase2-bayut';
 import { projectRobots } from '../../../lib/project-indexability';
 import { provinceForCity } from '../../../lib/province';
+import { badgeSnippet, badgeUrl } from '../../../lib/builder-badge';
 import Link from 'next/link';
 import type { PdVerifiedUnit } from '../../futuristic-project-detail/types';
 
@@ -1002,6 +1003,20 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           <Link href="/low-deposit-pre-construction-ontario">Lowest-deposit pre-construction homes in Ontario</Link>
         </nav>
         <p style={{ color: '#63758D', marginTop: 16 }}>{COMPLIANCE_LINE}</p>
+        {/* SEO round 4 Phase 6: builder link program — collapsed
+            "For builders" badge snippet (normal follow link). */}
+        <details style={{ marginTop: 24, border: '1px solid #DCE8EE', borderRadius: 12, padding: '12px 16px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 700 }}>For builders</summary>
+          <p style={{ color: '#40536B', lineHeight: 1.55 }}>
+            Building {project.title}? Add the “View on Findle” badge to your project
+            page — copy this snippet. <Link href="/builders/featured">How the builder badge works</Link>
+          </p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={badgeUrl(slug)} alt={`View ${project.title} on Findle`} width={220} height={48} loading="lazy" />
+          <textarea readOnly rows={3} value={badgeSnippet(slug, project.title)}
+            aria-label={`Badge HTML snippet for ${project.title}`}
+            style={{ display: 'block', width: '100%', marginTop: 10, fontFamily: 'monospace', fontSize: 12, padding: 10, borderRadius: 8, border: '1px solid #DCE8EE' }} />
+        </details>
       </section>
     </>
   );

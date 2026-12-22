@@ -251,9 +251,9 @@ export async function runSeoHealth(
 
   // IndexNow key file hosted (pinging stays disabled)
   try {
-    const { INDEXNOW_KEY } = await import('./indexnow');
+    const { indexNowKey } = await import('./indexnow'); const INDEXNOW_KEY = indexNowKey();
     const r = await fetchText(`${base}/${INDEXNOW_KEY}.txt`);
-    add('IndexNow key file hosted', r.status === 200 && r.text.trim() === INDEXNOW_KEY, `HTTP ${r.status}`);
+    add('IndexNow key file hosted', Boolean(INDEXNOW_KEY) && r.status === 200 && r.text.trim() === INDEXNOW_KEY, INDEXNOW_KEY ? `HTTP ${r.status}` : 'INDEXNOW_KEY env not set');
   } catch (e) {
     add('IndexNow key file hosted', false, e instanceof Error ? e.message : 'fetch failed');
   }
