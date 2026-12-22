@@ -10,12 +10,12 @@ const row = (over: Record<string, unknown>) => toCompletenessRow({
 } as never, 3);
 
 describe('completeness priority', () => {
-  it('top-10 city, then Selling, then fewest facts', () => {
+  it('Signup Phase 3: priority projects, then fewest facts (impressions not uploaded)', () => {
     const a = row({ title: 'A', city: 'Toronto', developer: null }); // top, selling, fewer
     const b = row({ title: 'B', city: 'Toronto' });
     const c = row({ title: 'C', city: 'Calgary', developer: null });
     const d = row({ title: 'D', city: 'Vaughan', selling_status: 'Coming Soon', developer: null });
-    expect([b, c, d, a].sort(compareCompleteness).map((r) => r.title)).toEqual(['A', 'B', 'D', 'C']);
+    expect([b, c, d, a].sort(compareCompleteness).map((r) => r.title)).toEqual(['A', 'D', 'B', 'C']);
   });
   it('reports X/7, missing, price, floor plans', () => {
     const r = row({});

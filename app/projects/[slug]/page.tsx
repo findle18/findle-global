@@ -21,7 +21,7 @@ import { priceBasisLabel } from '../../../lib/talk-helpers';
 import { NIDHI_WHATSAPP_URL } from '../../../lib/finance-provider';
 import QrAssistant from './QrAssistant';
 import DecisionCard from './DecisionCard';
-import AlertSubscribeBox from '../../components/AlertSubscribeBox';
+import { buildBuyerSummary } from '../../../lib/signup-phase3';
 import TruthSheetCard from '../../components/TruthSheetCard';
 import { buildTruthSheet } from '../../../lib/truth-sheet';
 import FindleScoreCard from '../../components/FindleScoreCard';
@@ -34,8 +34,7 @@ import FuturisticProjectDetail from '../../futuristic-project-detail/FuturisticP
 import { specialForProjectTitle, countdownLabel } from '../../../lib/specials';
 import { SpecialCard } from '../../components/FindleSpecials';
 import { buildProjectQa, projectSeoTitle, COMPLIANCE_LINE } from '../../../lib/seo-phase2';
-import { VerifiedBadge, MediaBadge, MonthlyBreakdownPanel, MonthlyLine, WhatsAppAlertOptIn } from '../../components/Phase2Bayut';
-import { parsePriceDollars } from '../../../lib/phase2-bayut';
+import { VerifiedBadge, MediaBadge, MonthlyBreakdownPanel } from '../../components/Phase2Bayut';
 import { projectRobots } from '../../../lib/project-indexability';
 import { provinceForCity } from '../../../lib/province';
 import { badgeSnippet, badgeUrl } from '../../../lib/builder-badge';
@@ -782,6 +781,28 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
     statusText: displayStatusText(project.selling_status),
   });
 
+  // Signup Phase 3 (3.1–3.3): first-screen buyer summary from DB facts
+  // only. Unverified/conflicting price keeps its honest label; a price
+  // that is not published reads "Price not released", never a guess.
+  const buyerSummary = buildBuyerSummary({
+    title: project.title,
+    builder: project.developer || null,
+    city: project.city || null,
+    homeTypes: normalized.homeTypes.state === 'known' ? normalized.homeTypes.value : null,
+    priceLabel:
+      priceShown && formatPrice(project.price_text) !== 'Pricing TBA'
+        ? formatPrice(project.price_text)
+        : null,
+    priceNote: [
+      hstNote(project.price_text),
+      priceBasisLabelProp ? `Price basis: ${priceBasisLabelProp}` : null,
+      decisionProps.priceConfidence,
+    ].filter(Boolean).join(' · '),
+    deposit: depositFact,
+    moveIn: occupancyLine,
+    lastChecked: provenanceDate(project.updated_at || project.created_at) || null,
+  });
+
   return (
     <>
       <script
@@ -827,7 +848,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
         topCards={<>
       {/* Guided-flow decision card — near the top, above the detail
           shell. SEO/JSON-LD/sources sections below are untouched. */}
-      <DecisionCard {...decisionProps} />
+      {!buyerSummary.hasMissing ? <DecisionCard {...decisionProps} /> : null}
 
       {/* Findle Special (Sam, Dec 18): current builder promotion for this
           project, countdown only on verified expiry, auto-hides when the
@@ -859,6 +880,8 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
         </a>
       </p>
 
+        </>}
+        bottomCards={<>
       {/* Precon Truth Sheet (Phase 2) — deterministic, unknowns labelled;
           full sheet at /truth/[slug], 3-way compare at /decision. */}
       <div style={{ maxWidth: 1180, margin: '0 auto', padding: '0 16px' }}>
@@ -866,8 +889,9 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
       </div>
 
       {/* Findle Score (preview) — deterministic documentation score
-          from the same normalized record; conflict/documents inputs
-          are the ones already computed for this page. */}
+          from the same normalized record; hidden on sparse pages
+          where it only duplicates the Truth Sheet (Phase 3, 3.2). */}
+      {!buyerSummary.hasMissing ? (
       <FindleScoreCard
         title={project.title}
         result={findleScore(normalized, {
@@ -882,7 +906,9 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
         })}
       />
 
+      ) : null}
         </>}
+        buyerSummary={buyerSummary}
         id={id}
         slug={slug}
         title={project.title}
@@ -938,7 +964,9 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
         answers={answers}
         answeredCount={answeredCount}
         samsRead={samsRead}
-        freshnessRows={flatFreshnessRows}
+        freshnessRows={flatFreshnessRows.filter(
+          (r) => !/^(Not published|Not recorded|Not yet verified|Not on file)/i.test(r.value),
+        )}
         related={related}
         explore={{
           id: project.id,
@@ -964,30 +992,12 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           <MediaBadge videoUrl={project.video_url || null} />
           <span style={{ fontSize: 13, color: '#52657D' }}>{latestUnitVerifiedAt ? 'Verified unit document on file for this project.' : 'No verified price document on file — confirm price and availability with the builder through Sales.'}</span>
         </div>
-        <MonthlyBreakdownPanel price={detailPrice ?? null} title={project.title} />
-        {related.length > 0 && (
-          <div>
-            <h2 style={{ fontSize: 24, letterSpacing: '-.02em', margin: '8px 0 10px' }}>Similar homes</h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 12 }}>
-              {related.slice(0, 4).map((r: any) => (
-                <article key={r.id} style={{ background: '#fff', border: '1px solid #DCE8EE', borderRadius: 16, padding: 16 }}>
-                  <strong>{r.title}</strong>
-                  <div style={{ color: '#52657D', fontSize: 13, marginTop: 2 }}>{[r.city, r.developer].filter(Boolean).join(' · ')}</div>
-                  {r.price_text && <div style={{ marginTop: 8, fontWeight: 700 }}>{formatPrice(r.price_text)}</div>}
-                  <MonthlyLine price={parsePriceDollars(r.price_text)} />
-                  <div style={{ marginTop: 8 }}><VerifiedBadge verifiedDate={null} /></div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
-        <WhatsAppAlertOptIn label="Price-drop alert for this project" context="a WhatsApp alert if this project's price drops" />
-        <AlertSubscribeBox kind="project" projectSlug={slug} projectTitle={project.title} city={project.city || undefined}
-          heading={`Get price, deposit and launch updates for ${project.title}`} cta="Email me updates" />
+        {detailPrice != null ? <MonthlyBreakdownPanel price={detailPrice} title={project.title} /> : null}
       </section>
 
       {/* SEO/AI Phase 2 §5.2/§5.3/§5.5: answer-first Q&A (visible text =
           FAQ schema above) + descriptive internal links. Futuristic White. */}
+      {!buyerSummary.hasMissing ? (
       <section aria-label={`Questions buyers ask about ${project.title}`}
         style={{ maxWidth: 1180, margin: '0 auto', padding: '8px 16px 48px', color: '#0B1533' }}>
         <h2 style={{ fontSize: 28, letterSpacing: '-.02em' }}>Questions buyers ask about {project.title}</h2>
@@ -1021,6 +1031,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
             style={{ display: 'block', width: '100%', marginTop: 10, fontFamily: 'monospace', fontSize: 12, padding: 10, borderRadius: 8, border: '1px solid #DCE8EE' }} />
         </details>
       </section>
+      ) : null}
     </>
   );
 }

@@ -4,6 +4,7 @@
 // missing = "Not published", never invented.
 import { buildTruthSheet, type TruthRow } from './truth-sheet';
 import { canonicalCitySlug } from './city-slugs';
+import { compareMissingFacts } from './signup-phase3';
 
 export const TOP_CITIES = [
   'Toronto', 'Vaughan', 'Brampton', 'Mississauga', 'Oakville',
@@ -38,8 +39,13 @@ export interface CompletenessRow {
   topCity: boolean;
 }
 
-/** Priority: top-10 city first, then Selling, then fewest facts. */
+/** Signup Phase 3 (3.5): Sam's named priority projects first, then
+ *  fewest of the 7 facts. Google impressions have not been uploaded
+ *  yet; when they are, impressions become the sort after priority.
+ *  Top-10 city / Selling remain tie-breakers only. */
 export function compareCompleteness(a: CompletenessRow, b: CompletenessRow): number {
+  const byMissing = compareMissingFacts(a, b);
+  if (byMissing !== 0) return byMissing;
   if (a.topCity !== b.topCity) return a.topCity ? -1 : 1;
   const selling = (r: CompletenessRow) => /selling/i.test(r.sellingStatus || '') && !/sold/i.test(r.sellingStatus || '');
   if (selling(a) !== selling(b)) return selling(a) ? -1 : 1;

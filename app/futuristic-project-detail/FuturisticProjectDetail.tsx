@@ -32,7 +32,6 @@ import {
   EnquiryPanel,
   SoldOutPanel,
   ExploreSection,
-  RequestFloorPlansButton,
 } from '../projects/[slug]/DetailClient';
 import { compareUrl } from '../../lib/project-resolver';
 import { canonicalCitySlug } from '../../lib/city-slugs';
@@ -49,6 +48,8 @@ import {
 } from '../../lib/compare-store';
 import type { FuturisticProjectDetailProps } from './types';
 import SharedNav from '../components/SharedNav';
+import AlertSubscribeBox from '../components/AlertSubscribeBox';
+import { sectionHasContent } from '../../lib/signup-phase3';
 import './futuristic-project-detail.css';
 
 // No-image placeholder: lib/placeholder.ts (Selling -> Now Selling graphic).
@@ -93,15 +94,11 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
     neighborhood,
     developer,
     developerPageRoute,
-    homeTypesFact,
     storeysFact,
     locationConflict,
     priceLabel,
     priceText,
-    hstNote,
     priceBasisLabel,
-    postedDate,
-    updatedDate,
     sourceDateLabel,
     bedsDisplay,
     sqftDisplay,
@@ -134,9 +131,14 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
     constructionUpdates,
     agentsOnProject,
     topCards,
+    bottomCards,
+    buyerSummary,
   } = props;
 
   const [menuOpen, setMenuOpen] = useState(false);
+  // Signup Phase 3: one alert form, opened by the one main button
+  // ("Get price updates") or the Not-released box button.
+  const [alertOpen, setAlertOpen] = useState<null | 'price' | 'missing'>(null);
   // Gallery: one media item per published asset (image, then video).
   // B6: the hero image / video poster go through the Findle-host allowlist
   // (lib/project-image.ts) — a hotlinked builder/portal URL resolves to the
@@ -229,80 +231,96 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
             <div className="pd-grid-bg" aria-hidden="true" />
             <div className="pd-hero-grid">
               <div className="pd-hero-copy">
-                <p className="pd-mono pd-developer">
-                  {developerPageRoute ? (
-                    <Link href={developerPageRoute}>{developer}</Link>
-                  ) : (
-                    developer || 'Independent builder'
-                  )}
-                </p>
+                {/* Signup Phase 3 (3.1): first screen, in order — project
+                    name, builder, city, home types, price (or "Price not
+                    released"), deposit, move-in date, Last checked, then
+                    two buttons: "Get price updates" and "Save". Missing
+                    facts are not repeated here; they are listed once in
+                    the "Not released yet" box below (3.2). */}
                 <h1>{title}</h1>
-                <p className="pd-city-line">
-                  {locationLine}
-                  {locationConflict ? ' · exact location to confirm (see Sources)' : ''}
-                </p>
-
-                <div className="pd-price-block">
-                  <div className="pd-mono">Starting from</div>
-                  <div className="pd-price">{priceLabel}</div>
-                  {hstNote ? <p className="pd-price-note">{hstNote}</p> : null}
-                  {priceBasisLabel ? (
-                    <p className="pd-price-note">Price basis: {priceBasisLabel}</p>
-                  ) : null}
-                  {postedDate ? (
-                    <p className="pd-price-note">
-                      Posted on Findle · {postedDate}
-                      {updatedDate ? ` · Record updated ${updatedDate}` : ''}
-                      {sourceDateLabel ? ` · Source: ${sourceDateLabel}` : ''}
-                    </p>
-                  ) : sourceDateLabel ? (
-                    <p className="pd-price-note">Source: {sourceDateLabel}</p>
-                  ) : null}
-                </div>
-
+                {developer ? (
+                  <p className="pd-mono pd-developer">
+                    {developerPageRoute ? (
+                      <Link href={developerPageRoute}>{developer}</Link>
+                    ) : (
+                      developer
+                    )}
+                  </p>
+                ) : null}
+                {city ? (
+                  <p className="pd-city-line">
+                    {locationLine}
+                    {locationConflict ? ' · exact location to confirm (see Sources)' : ''}
+                  </p>
+                ) : null}
+                <dl className="pd-buyer-facts">
+                  {buyerSummary.rows
+                    .filter((r) => !['title', 'builder', 'city'].includes(r.key))
+                    .map((r) => (
+                      <div key={r.key} className={r.key === 'price' ? 'pd-buyer-price' : undefined}>
+                        <dt>{r.label}</dt>
+                        <dd>
+                          {r.value}
+                          {r.note ? <span className="pd-buyer-note"> — {r.note}</span> : null}
+                        </dd>
+                      </div>
+                    ))}
+                </dl>
                 <p className="pd-provenance">
-                  <span>Where this came from:</span> added {postedDate || 'recently'}
-                  {updatedDate ? ` · record updated ${updatedDate}` : ''}
-                  {sourceDateLabel ? ` · ${sourceDateLabel}` : ''}
+                  <span>Status:</span> {statusText}
+                  {bedsDisplay ? ` · ${bedsDisplay}` : ''}
+                  {sqftDisplay ? ` · ${sqftDisplay}` : ''}
+                  {storeysFact ? ` · ${storeysFact}` : ''}
+                  {sourceDateLabel ? ` · Source: ${sourceDateLabel}` : ''}
                   {documents.length > 0
                     ? ` · builder documents on file (${documents.length})`
-                    : ' · compiled from public launch information'}
+                    : ''}
                   . Re-verified against the builder before any offer.
                 </p>
-
-                <dl className="pd-stats">
-                  <div>
-                    <dt>Home types</dt>
-                    <dd>{homeTypesFact || 'Not published'}</dd>
+                <div className="pd-hero-actions" id="pd-hero-actions">
+                  <button
+                    type="button"
+                    className="pd-btn pd-btn-dark pd-main-btn"
+                    aria-expanded={alertOpen !== null}
+                    onClick={() => setAlertOpen(alertOpen === 'price' ? null : 'price')}
+                  >
+                    Get price updates
+                  </button>
+                  <span className="pd-save pd-save-btn">
+                    <FavoriteButton listingId={id} title={title} />
+                    <span>Save</span>
+                  </span>
+                </div>
+                {buyerSummary.missing.length > 0 ? (
+                  <div className="pd-not-released" aria-label="Not released yet">
+                    <strong>Not released yet:</strong> {buyerSummary.missing.join(' · ')}
+                    <button
+                      type="button"
+                      className="pd-text-link pd-not-released-btn"
+                      aria-expanded={alertOpen === 'missing'}
+                      onClick={() => setAlertOpen(alertOpen === 'missing' ? null : 'missing')}
+                    >
+                      Tell me when this is published
+                    </button>
                   </div>
-                  <div>
-                    <dt>Occupancy</dt>
-                    <dd>{occupancyLine || 'Not published'}</dd>
+                ) : null}
+                {alertOpen ? (
+                  <div className="pd-hero-alert">
+                    <AlertSubscribeBox
+                      kind="project"
+                      projectSlug={slug}
+                      projectTitle={title}
+                      city={city || undefined}
+                      heading={
+                        alertOpen === 'missing'
+                          ? `Tell me when ${title} publishes the missing facts`
+                          : `Get price, deposit and launch updates for ${title}`
+                      }
+                      cta="Email me updates"
+                    />
                   </div>
-                  <div>
-                    <dt>Deposit structure</dt>
-                    <dd>{depositFact || 'Not published'}</dd>
-                  </div>
-                  <div>
-                    <dt>Storeys</dt>
-                    <dd>{storeysFact || 'Not published'}</dd>
-                  </div>
-                </dl>
-
-                <dl className="pd-facts-line">
-                  <div>
-                    <dt>Bedrooms</dt>
-                    <dd>{bedsDisplay || '—'}</dd>
-                  </div>
-                  <div>
-                    <dt>Size</dt>
-                    <dd>{sqftDisplay || '—'}</dd>
-                  </div>
-                  <div>
-                    <dt>Status</dt>
-                    <dd>{statusText}</dd>
-                  </div>
-                </dl>
+                ) : null}
+                {detailPrice != null || hasDeposit ? (
                 <ProjectFinanceCta
                   projectId={id}
                   slug={slug}
@@ -312,6 +330,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   depositFact={depositFact}
                   hasDeposit={hasDeposit}
                 />
+                ) : null}
               </div>
 
               <div className="pd-gallery">
@@ -371,11 +390,11 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
           {topCards}
           {/* Sticky section nav */}
           <nav className="pd-section-nav" aria-label="Project sections">
-            <a href="#overview">Overview</a>
-            <a href="#floor-plans">Floor Plans</a>
-            <a href="#costs">Costs</a>
+            {sectionHasContent(description, highlights, incentives) ? <a href="#overview">Overview</a> : null}
+            {verifiedUnits.length > 0 ? <a href="#floor-plans">Floor Plans</a> : null}
+            {hasDeposit ? <a href="#costs">Costs</a> : null}
             <a href="#location">Location</a>
-            <a href="#documents">Documents</a>
+            {documents.length > 0 ? <a href="#documents">Documents</a> : null}
           </nav>
 
           {/* Body: main sections + sticky side panel */}
@@ -384,6 +403,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
               {/* 01 Overview — hidden when wholly empty (no description,
                   highlights or incentives); labelled missing fields
                   inside populated grids elsewhere still render. */}
+              {sectionHasContent(description, highlights, incentives) ? (
               <section className="pd-section" id="overview" aria-label="Overview">
                 <SectionHead
                   num="01"
@@ -391,13 +411,9 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   title="Overview."
                   soft="What is published so far."
                 />
-                <div className="pd-overview-text">
-                  {description ? (
-                    <p>{description}</p>
-                  ) : (
-                    <p className="pd-not-published">Not published</p>
-                  )}
-                </div>
+                {description ? (
+                  <div className="pd-overview-text"><p>{description}</p></div>
+                ) : null}
                 {highlights.length > 0 ? (
                   <div className="pd-highlights">
                     {highlights.map((h, i) => (
@@ -428,11 +444,13 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   </div>
                 ) : null}
               </section>
+              ) : null}
 
               {constructionUpdates}
 
               {/* 02 Floor plans — hidden when no verified units are
                   published (no empty-state block). */}
+              {verifiedUnits.length > 0 ? (
               <section className="pd-section" id="floor-plans" aria-label="Verified floor plans">
                 <SectionHead
                   num="02"
@@ -441,7 +459,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   soft="Verified units only."
                   intro="Specific units verified against a builder document — the price shown is that unit's price, not the project's starting price. Confirm availability with the builder before any offer."
                 />
-                {verifiedUnits.length > 0 ? (
+                {(
                   <>
                     <div className="pd-filter-row" role="group" aria-label="Filter floor plans by bedrooms">
                       <button
@@ -522,14 +540,12 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                       </div>
                     )}
                   </>
-                ) : (
-                  <div className="pd-empty pd-glass">
-                    <p>No verified floor plan is published here yet — request the builder package below.</p>
-                  </div>
                 )}
               </section>
+              ) : null}
 
               {/* 03 Deposit schedule */}
+              {hasDeposit ? (
               <section className="pd-section" id="costs" aria-label="Costs and deposit schedule">
                 <SectionHead
                   num="03"
@@ -537,18 +553,9 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   title="Deposit schedule."
                   soft="As published by the builder."
                 />
-                {hasDeposit ? (
-                  <div className="pd-deposit-timeline">
-                    <DepositStructure lines={depositLines} />
-                  </div>
-                ) : (
-                  <div className="pd-empty pd-glass">
-                    <p>
-                      Deposit schedule not published yet — register for VIP access to be
-                      notified.
-                    </p>
-                  </div>
-                )}
+                <div className="pd-deposit-timeline">
+                  <DepositStructure lines={depositLines} />
+                </div>
                 <div className="pd-deposit-links">
                   <Link
                     href={`/finance/test-my-purchase?project=${encodeURIComponent(id)}`}
@@ -569,6 +576,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   </a>
                 </div>
               </section>
+              ) : null}
 
               {/* 04 Location — ExploreSection preserved as-is, container restyled */}
               <section className="pd-section pd-location" id="location" aria-label="Location">
@@ -581,6 +589,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
 
               {/* 05 Documents — after Location, matching the sticky nav order
                   Overview | Floor Plans | Costs | Location | Documents */}
+              {documents.length > 0 ? (
               <section className="pd-section" id="documents" aria-label="Documents">
                   <SectionHead
                     num="05"
@@ -588,7 +597,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                     title="Documents."
                     soft="From the builder, on file."
                   />
-                  {documents.length > 0 ? (
+                  {(
                     <div className="pd-docs">
                       {documents.map((d, i) => (
                         <a
@@ -603,14 +612,6 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                         </a>
                       ))}
                     </div>
-                  ) : (
-                    <div className="pd-empty pd-glass">
-                      <p>
-                        Floor plans and price lists for {title} aren&apos;t published here yet.
-                        Request them and we&apos;ll send the builder package for this project.
-                      </p>
-                      <RequestFloorPlansButton projectTitle={title} />
-                    </div>
                   )}
                   <p className="pd-offer-check">
                     Have a builder offer sheet for {title}?{' '}
@@ -619,8 +620,11 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                     writing.
                   </p>
               </section>
+              ) : null}
 
-              {/* 06 Plan your purchase */}
+              {/* 06 Plan your purchase — hidden when no exact price is
+                  published: calculators with no real price answer nothing. */}
+              {detailPrice != null ? (
               <section className="pd-section" aria-label="Plan your purchase">
                 <SectionHead
                   num="06"
@@ -652,6 +656,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   </>
                 ) : null}
               </section>
+              ) : null}
 
               {/* 07 Sources */}
               <section className="pd-section" aria-label="Source and freshness">
@@ -680,6 +685,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
               </section>
 
               {/* What's answered, and what's not */}
+              {answeredCount > 0 ? (
               <section className="pd-section" aria-label="What is answered">
                 <div className="pd-section-head">
                   <div>
@@ -695,7 +701,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   <p className="pd-answered-count">{answeredCount} of 6 answered</p>
                 </div>
                 <div className="pd-answers">
-                  {answers.map((x) => (
+                  {answers.filter((x) => x.a).map((x) => (
                     <div key={x.q} className="pd-answer pd-glass">
                       <div className="pd-answer-head">
                         <span className="pd-answer-mark" data-answered={Boolean(x.a)} aria-hidden="true">
@@ -718,6 +724,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                   ))}
                 </div>
               </section>
+              ) : null}
 
               {/* Findle's read */}
               {samsRead ? (
@@ -795,6 +802,9 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
               </div>
             </aside>
           </div>
+
+          {/* Signup Phase 3 (3.3): Truth Sheet + Findle Score, further down. */}
+          {bottomCards}
 
           {/* Similar projects */}
           {related.length > 0 ? (
@@ -917,20 +927,11 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
         </div>
       </footer>
 
-      {/* Mobile bottom bar: quick VIP access, compare, share */}
+      {/* Mobile bottom bar (3.4): one main button on phones. */}
       <div className="pd-bottombar pd-glass">
-        <a href="#pd-vip" className="pd-btn pd-btn-dark">
-          Get current pricing &amp; availability
+        <a href="#pd-hero-actions" className="pd-btn pd-btn-dark">
+          Get price updates
         </a>
-        <button type="button" onClick={handleCompare} className="pd-btn pd-btn-ghost">
-          Compare
-        </button>
-        <ShareButton
-          title={`${title} — Findle`}
-          text={shareText}
-          url={canonicalUrl}
-          label="Share"
-        />
       </div>
     </div>
   );
