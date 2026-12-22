@@ -8,7 +8,6 @@
 // Signed out: Sign in (styled by the host header) + Create free account.
 import { useEffect, useState } from 'react';
 import AccountMenu from './AccountMenu';
-import CreateFreeAccountLink from './CreateFreeAccountLink';
 import { supabase } from '../../lib/supabase';
 import type { AccountMenuItem } from '../../lib/nav-menu';
 
@@ -88,16 +87,12 @@ export default function AuthHeaderSlot({
       }}
     >
       <a
-        className={`${signInClassName ?? ''}${inTopBar ? ' max-[479px]:hidden' : ''}`}
-        href="/sign-in"
+        className={signInClassName ?? ''}
+        href="/sign-in?src=header"
         onClick={onNavigate}
       >
-        Sign in
+        Sign in / Join
       </a>
-      <CreateFreeAccountLink
-        source={inTopBar ? 'header' : 'header-menu'}
-        onNavigate={onNavigate}
-      />
     </span>
   );
 }

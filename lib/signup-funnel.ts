@@ -32,3 +32,16 @@ export function announceGuestSave(source: string): void {
     // A prompt must never break saving.
   }
 }
+
+/** Phase 2: never two prompts at once — first prompt to claim wins. */
+export function claimPrompt(): boolean {
+  try {
+    const w = window as unknown as { __findlePromptOpen?: boolean };
+    if (w.__findlePromptOpen) return false;
+    w.__findlePromptOpen = true;
+    return true;
+  } catch { return true; }
+}
+export function releasePrompt(): void {
+  try { (window as unknown as { __findlePromptOpen?: boolean }).__findlePromptOpen = false; } catch {}
+}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import FindleGPTWidget from "../components/FindleGPTWidget";
 import { PersistentCompareTray } from "../components/CompareTray";
 import GuestSavePrompt from "../components/GuestSavePrompt";
+import ThirdVisitPrompt from "../components/ThirdVisitPrompt";
 
 // Futuristic White — Prompt 3 (2026-11-29): the project detail page renders
 // its own floating glass-pill nav + Futuristic footer inline, so the shared
@@ -16,7 +17,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   return (
     <>
       {children}
-      <PersistentCompareTray /><GuestSavePrompt />
+      <PersistentCompareTray /><GuestSavePrompt /><ThirdVisitPrompt />
       <FindleGPTWidget />
     </>
   );

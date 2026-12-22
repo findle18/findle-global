@@ -1,5 +1,6 @@
 import FuturisticCompare from '../futuristic-compare/FuturisticCompare';
 import CompareTray from '../components/CompareTray';
+import CompareSavePrompt from '../components/CompareSavePrompt';
 
 // Futuristic White — Compare page (/compare). This page is a thin
 // server wrapper; all rendering lives in
@@ -16,7 +17,7 @@ export default function ComparePage() {
   return (
     <>
       <FuturisticCompare />
-      <CompareTray />
+      <CompareSavePrompt /><CompareTray />
     </>
   );
 }

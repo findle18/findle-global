@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   dollarsToCents,
@@ -9,6 +9,8 @@ import {
 } from '../../../lib/finance';
 import { calculateCashNeeded, RESERVE_DEFINITION } from '../../../lib/cash-needed';
 import { projectUrl } from '../../../lib/project-url';
+import AlertSubscribeBox from '../../components/AlertSubscribeBox';
+import { trackEvent } from '../../../lib/analytics';
 
 export interface ProjectPrefill {
   id: string;
@@ -126,6 +128,13 @@ export default function CashNeededCalculator({ prefill }: { prefill: ProjectPref
   }, [price, basis, plannedDown, paidDeposit, futureDeposit, ftb, legal, devKnown, devAmount, devUncapped, occApplicable, occMonthly, occMonths, reserve, toronto]);
 
   const hasPrice = calc.engine.priceCents !== null;
+  const calcTracked = useRef(false);
+  useEffect(() => {
+    if (hasPrice && !calcTracked.current) {
+      calcTracked.current = true;
+      trackEvent('calculator_complete', { page_type: 'calculator', method: 'cash_needed' });
+    }
+  }, [hasPrice]);
   const priceCents = calc.engine.priceCents;
   // HST payable on top of the price — the figure included in the totals
   // below (engine v1.3.0). The rebate is an estimate, never cash in hand,
@@ -726,6 +735,10 @@ export default function CashNeededCalculator({ prefill }: { prefill: ProjectPref
         </div>
       )}
 
+      <div className="mb-6">
+        <AlertSubscribeBox kind="calculator_result" cta="Email me this result"
+          heading="Email me this result" payload={{ tool: 'cash-needed' }} />
+      </div>
       <div className="bg-[#141B52] border border-[#466BA4] rounded-3xl p-7 text-center">
         <h3 className="text-[19px] font-bold text-[#FFFFFF] mb-2">Want these numbers checked against a real project?</h3>
         <p className="text-[14px] text-[#D9D9D9] mb-5">

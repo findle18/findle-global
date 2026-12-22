@@ -19,7 +19,7 @@ export default function SignInPill() {
 
   return (
     <a
-      href={`/sign-in?next=${encodeURIComponent(next)}`}
+      href={`/sign-in?src=header&next=${encodeURIComponent(next)}`}
       style={{
         background: '#fff',
         color: '#101828',
@@ -35,7 +35,7 @@ export default function SignInPill() {
         flexShrink: 0,
       }}
     >
-      Sign in
+      Sign in / Join
     </a>
   );
 }
