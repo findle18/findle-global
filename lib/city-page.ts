@@ -45,6 +45,8 @@ export interface CityListingRow {
   created_at?: string | null;
   /** Deposit lines as stored (text[] in the DB) — empty array when none. */
   deposit_list?: string[] | null;
+  /** Highlight lines — occupancy year source for Phase 5 city hubs. */
+  highlights?: string[] | null;
 }
 
 export interface CityPageData {
@@ -101,7 +103,7 @@ export interface CityPageData {
 }
 
 const LIST_SELECT =
-  'id, slug, title, price_text, beds_text, sqft_text, image_url, video_url, city, developer, selling_status, neighborhood, created_at, deposit_list';
+  'id, slug, title, price_text, beds_text, sqft_text, image_url, video_url, city, developer, selling_status, neighborhood, created_at, deposit_list, highlights';
 
 const TYPE_LABELS: Record<string, { plural: string; singular: string }> = {
   town: { plural: 'Townhomes', singular: 'Townhome' },

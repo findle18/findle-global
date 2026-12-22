@@ -88,6 +88,12 @@ const CITY_ALIASES: Record<string, string> = {
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // IndexNow key file /{INDEXNOW_KEY}.txt (env only, never in code)
+  const ik = (process.env.INDEXNOW_KEY || '').trim();
+  if (ik && pathname === `/${ik}.txt`) {
+    const url = req.nextUrl.clone(); url.pathname = '/api/indexnow-key'; url.search = '';
+    return NextResponse.rewrite(url);
+  }
   // SEO Phase 3: city alias URLs 301 to the canonical city slug
   // (exact alias segment only; landing subpaths keep their own
   // permanent redirect in the landing page).
@@ -135,5 +141,5 @@ export const config = {
   // redirect ran. Only the admin matcher remains.
   // B1 (Phase B): /directory is matched too, for the ?city= -> /cities/*
   // 301 (cityRedirect above). Nothing else runs on /directory.
-  matcher: ['/admin', '/admin/:path*', '/crm', '/crm/:path*', '/directory', '/cities/:city'],
+  matcher: ['/admin', '/admin/:path*', '/crm', '/crm/:path*', '/directory', '/cities/:city', '/:key.txt'],
 };
