@@ -125,6 +125,8 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: '/listings', destination: '/directory', permanent: true },
+      { source: '/tools/hst-calculator', destination: '/tools/hst-rebate-calculator', statusCode: 301 },
+      { source: '/agents/samsharma', destination: '/agents/sam-sharma', statusCode: 301 },
       // Speed Dec 16: public demo/dev experiment routes removed.
       { source: '/demo', destination: '/', permanent: true },
       { source: '/dev/:path*', destination: '/', permanent: true },

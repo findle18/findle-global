@@ -129,9 +129,24 @@ export function storedValuesForSlug(slug: string): string[] {
 }
 
 /** 'Ontario' or 'Alberta' for a canonical slug (D1). */
+// Signup Phase 1 (Dec 22, 2026): real province per city slug, from the
+// Dec 22 catalogue city list. Unlisted slugs default Ontario (the
+// catalogue's Ontario cities); any new non-Ontario city must be added
+// here — never guess in page code.
+export const CITY_PROVINCES: Record<string, string> = {
+  // British Columbia
+  abbotsford:'British Columbia',burnaby:'British Columbia','campbell-river':'British Columbia',chilliwack:'British Columbia',colwood:'British Columbia',comox:'British Columbia',coquitlam:'British Columbia',courtenay:'British Columbia',cranbrook:'British Columbia',delta:'British Columbia',duncan:'British Columbia',kamloops:'British Columbia',kelowna:'British Columbia',langford:'British Columbia',langley:'British Columbia','maple-ridge':'British Columbia',mission:'British Columbia',nanaimo:'British Columbia',nelson:'British Columbia','new-westminster':'British Columbia','north-vancouver':'British Columbia',parksville:'British Columbia',penticton:'British Columbia','port-coquitlam':'British Columbia','port-moody':'British Columbia','prince-george':'British Columbia',richmond:'British Columbia',saanich:'British Columbia',squamish:'British Columbia',surrey:'British Columbia',vancouver:'British Columbia',vernon:'British Columbia',victoria:'British Columbia','west-kelowna':'British Columbia','west-vancouver':'British Columbia','white-rock':'British Columbia',
+  // Alberta
+  airdrie:'Alberta',ardrossan:'Alberta',banff:'Alberta',beaumont:'Alberta',brooks:'Alberta',calgary:'Alberta',canmore:'Alberta',chestermere:'Alberta',cochrane:'Alberta',edmonton:'Alberta','fort-saskatchewan':'Alberta','grande-prairie':'Alberta',leduc:'Alberta',lethbridge:'Alberta','medicine-hat':'Alberta',okotoks:'Alberta','red-deer':'Alberta','rocky-view-county':'Alberta','sherwood-park':'Alberta','spruce-grove':'Alberta','st-albert':'Alberta','sylvan-lake':'Alberta',
+  // Saskatchewan / Manitoba
+  martensville:'Saskatchewan','moose-jaw':'Saskatchewan','prince-albert':'Saskatchewan',regina:'Saskatchewan',saskatoon:'Saskatchewan',warman:'Saskatchewan',brandon:'Manitoba',steinbach:'Manitoba',winnipeg:'Manitoba',
+  // Quebec
+  blainville:'Quebec',brossard:'Quebec',drummondville:'Quebec',gatineau:'Quebec',granby:'Quebec',laval:'Quebec',levis:'Quebec',longueuil:'Quebec',mirabel:'Quebec',montreal:'Quebec','quebec-city':'Quebec','saint-hyacinthe':'Quebec','saint-jerome':'Quebec',sherbrooke:'Quebec',terrebonne:'Quebec','trois-rivieres':'Quebec',
+  // Atlantic
+  bedford:'Nova Scotia',dartmouth:'Nova Scotia',halifax:'Nova Scotia',sydney:'Nova Scotia',truro:'Nova Scotia',dieppe:'New Brunswick',fredericton:'New Brunswick',moncton:'New Brunswick',charlottetown:'Prince Edward Island',summerside:'Prince Edward Island',paradise:'Newfoundland and Labrador',"st-john's":'Newfoundland and Labrador',
+};
 export function provinceForSlug(slug: string): string {
-  if (slug === 'levis') return 'Quebec';
-  return ALBERTA_CITY_SLUGS.has(slug) ? 'Alberta' : 'Ontario';
+  return CITY_PROVINCES[canonicalCitySlug(slug)] ?? 'Ontario';
 }
 
 /** Display name for a canonical slug. */

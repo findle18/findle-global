@@ -294,10 +294,12 @@ export function EnquiryPanel({
   id,
   projectTitle,
   waLink,
+  builderConfirmed = false,
 }: {
   id: string;
   projectTitle: string;
   waLink: string;
+  builderConfirmed?: boolean;
 }) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isUnlocked, setIsUnlocked] = useState(false);
@@ -324,7 +326,7 @@ export function EnquiryPanel({
         </div>
       )}
       <p className="type-spec text-[12px] text-[#667085] text-center mt-3">
-        Current price list, floor plans and availability for {projectTitle} — confirmed with the builder.
+        {builderConfirmed ? `Current price list, floor plans and availability for ${projectTitle} — confirmed with the builder.` : 'Ask us for the current price list, floor plans and availability.'}
       </p>
       <a
         href={waLink}
