@@ -54,6 +54,9 @@ export default function FindleGPTWidget({
   placement?: 'floating' | 'inline';
 } = {}) {
   const pathname = usePathname() || '/';
+  // Signup Phase 3 (3.4): on project pages the launcher is a small
+  // icon above the one-main-button bottom bar, never covering text.
+  const onProjectPage = pathname.startsWith('/projects/');
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Answers>({});
@@ -171,12 +174,16 @@ export default function FindleGPTWidget({
             fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: '0 8px 24px rgba(11,21,51,0.28)',
           } : {
             position: 'fixed', right: 16,
-            bottom: 'calc(16px + env(safe-area-inset-bottom) + var(--findle-tray-offset, 0px) + var(--findle-sticky-cta-offset, 0px) + var(--findle-cookie-offset, 0px))',
+            bottom: `calc(${onProjectPage ? '92px' : '16px'} + env(safe-area-inset-bottom) + var(--findle-tray-offset, 0px) + var(--findle-sticky-cta-offset, 0px) + var(--findle-cookie-offset, 0px))`,
             zIndex: 90,
-            background: ink, color: '#fff', border: 'none', borderRadius: 999, padding: '12px 18px',
-            fontSize: 14, fontWeight: 600, cursor: 'pointer', boxShadow: '0 8px 24px rgba(11,21,51,0.28)',
+            background: ink, color: '#fff', border: 'none', borderRadius: 999,
+            padding: onProjectPage ? '0' : '12px 18px',
+            width: onProjectPage ? 48 : undefined,
+            height: onProjectPage ? 48 : undefined,
+            fontSize: onProjectPage ? 12 : 14, fontWeight: 700, cursor: 'pointer',
+            boxShadow: '0 8px 24px rgba(11,21,51,0.28)',
           }}>
-          FindleGPT
+          {onProjectPage ? 'GPT' : 'FindleGPT'}
         </button>
       )}
       {open && (

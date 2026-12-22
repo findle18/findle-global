@@ -1605,3 +1605,29 @@
 .fw-pd a.text-white{color:#ffffff}
 .fw-pd .dc-actions .dc-btn-primary{color:#ffffff;background:#076B7A;border-color:#076B7A}
 .fw-pd .dc-actions .dc-btn-link{color:#076B7A}
+
+/* Signup Phase 3: first-screen buyer facts, one main button, missing box */
+.pd-buyer-facts{margin:18px 0 0;display:grid;gap:10px}
+.pd-buyer-facts>div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--pd-line);padding-bottom:10px}
+.pd-buyer-facts dt{font-family:var(--pd-mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--pd-ink-3);padding-top:4px;flex:0 0 auto}
+.pd-buyer-facts dd{margin:0;text-align:right;font-weight:600;color:var(--pd-ink)}
+.pd-buyer-price dd{font-size:26px;letter-spacing:-.02em}
+.pd-buyer-note{font-size:13px;font-weight:500;color:var(--pd-ink-2)}
+.pd-hero-actions{display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap}
+.pd-main-btn{flex:1 1 220px;text-align:center;justify-content:center}
+.pd-save-btn{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+.pd-not-released{margin-top:16px;border:1px solid var(--pd-line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--pd-ink-2);background:rgba(255,255,255,.7)}
+.pd-not-released-btn{display:block;margin-top:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:700}
+.pd-hero-alert{margin-top:16px}
+@media(max-width:640px){.pd-buyer-price dd{font-size:24px}.pd-hero-actions .pd-main-btn{flex-basis:100%}}
+
+/* Signup Phase 3 phone: shorter page — aside duplicates hero buttons,
+   gallery capped, tighter sections. Desktop unchanged. */
+@media(max-width:980px){.pd-aside{display:none}}
+@media(max-width:640px){
+  .pd-gallery-frame{max-height:260px;overflow:hidden}
+  .pd-gallery-frame .pd-media{height:260px;object-fit:cover;width:100%}
+  .pd-section{padding-top:36px}
+  .pd-crumb-row{padding-top:88px}
+  .pd-hero{padding-top:16px}
+}

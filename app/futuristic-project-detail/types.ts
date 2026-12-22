@@ -6,6 +6,7 @@
 import type { ReactNode } from 'react';
 import type { PriceBasis } from '../../lib/finance';
 import type { ListingSummary } from '../components/ListingCard';
+import type { BuyerSummary } from '../../lib/signup-phase3';
 
 export interface PdVerifiedUnit {
   id: string;
@@ -64,6 +65,10 @@ export interface PdDocument {
 export interface FuturisticProjectDetailProps {
   /** PR3: Decision/Special/Truth/Score rendered inside <main> after H1. */
   topCards?: ReactNode;
+  /** Signup Phase 3: Truth Sheet + Findle Score, further down (3.3). */
+  bottomCards?: ReactNode;
+  /** Signup Phase 3 first-screen buyer summary (3.1/3.2), built server-side. */
+  buyerSummary: BuyerSummary;
   /** Canonical `c21-<uuid>` route id (EnquiryPanel keys the VIP unlock on it). */
   id: string;
   slug: string;

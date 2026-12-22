@@ -173,9 +173,12 @@ describe('storeys / home types: overview and fact grid, same source', () => {
   });
 
   it('fact grid reads the normalized facts, no hardcoded Not published storeys', () => {
+    // Signup Phase 3 supersedes the old grid: missing facts are listed
+    // once in the "Not released yet" box, never as scattered
+    // "Not published" cells.
     const src = read('app/futuristic-project-detail/FuturisticProjectDetail.tsx');
-    expect(src).toContain('{storeysFact || \'Not published\'}');
-    expect(src).toContain('{homeTypesFact || \'Not published\'}');
+    expect(src).toContain('buyerSummary.rows');
+    expect(src).toContain('Not released yet');
     expect(src).not.toContain('Storeys / Units');
   });
 });
@@ -217,9 +220,12 @@ describe('dates: posted vs source/updated', () => {
   });
 
   it('hero shows updated + source dates when the record has them', () => {
+    // Signup Phase 3: hero shows "Last checked" (record updated date,
+    // built in page.tsx) plus the source label when cited.
     const detail = read('app/futuristic-project-detail/FuturisticProjectDetail.tsx');
-    expect(detail).toContain('Record updated ${updatedDate}');
     expect(detail).toContain('Source: ${sourceDateLabel}');
+    const pageSrc = read('app/projects/[slug]/page.tsx');
+    expect(pageSrc).toContain('lastChecked: provenanceDate(project.updated_at || project.created_at)');
     const page = read('app/projects/[slug]/page.tsx');
     expect(page).toContain('Record added ${added} · last updated ${updated}');
   });

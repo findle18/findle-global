@@ -14,6 +14,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase, isAdmin } from '../../../lib/supabase';
 import { badgeSnippet } from '../../../lib/builder-badge';
+import { missingFactsList, PRIORITY_PROJECTS } from '../../../lib/signup-phase3';
 
 type SeoData = {
   generatedAt: string;
@@ -419,12 +420,14 @@ export default function AdminSeoPage() {
 
       {data.completeness ? (
         <section style={{ ...card, marginBottom: 14 }} aria-label="Project completeness">
-          <h2 style={{ marginTop: 0 }}>Project completeness ({data.completeness.total} published projects)</h2>
+          <h2 style={{ marginTop: 0 }}>Projects missing facts ({missingFactsList(data.completeness.rows).length} of {data.completeness.total} published projects)</h2>
           <p style={{ fontSize: 13, opacity: 0.85 }}>
-            Priority: top-10 cities first (Toronto, Vaughan, Brampton, Mississauga, Oakville,
-            Milton, Markham, Caledon, Hamilton, Ottawa), then Selling, then fewest of the 7
-            Truth Sheet facts. Missing = Not published. Record date is the catalogue record
-            date (no updated-at column on file).
+            Google impressions have not been uploaded yet, so this list is sorted by
+            Sam&apos;s priority projects first ({PRIORITY_PROJECTS.join(', ')}), then
+            fewest of the 7 Truth Sheet facts on file. Upload impressions to re-sort
+            by search demand. Missing = Not published — add each fact with its source
+            and source date below; Sam supplies builder documents later. Record date
+            is the catalogue record date (no updated-at column on file).
           </p>
           <p style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <label style={{ fontSize: 14 }}>
@@ -479,7 +482,7 @@ export default function AdminSeoPage() {
                 ))}
               </tr></thead>
               <tbody>
-                {(top200Only ? data.completeness.rows.slice(0, 200) : data.completeness.rows).map((r, i) => (
+                {(top200Only ? missingFactsList(data.completeness.rows).slice(0, 200) : missingFactsList(data.completeness.rows)).map((r, i) => (
                   <tr key={`${r.id}-${r.slug}`}>
                     <td style={{ padding: '6px 8px' }}>{i + 1}</td>
                     <td style={{ padding: '6px 8px' }}>{r.href ? <a href={r.href}>{r.title || r.slug}</a> : (r.title || r.slug)}</td>
