@@ -72,8 +72,6 @@ export default function PwaInstall() {
     }
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);
-      window.removeEventListener('error', onError);
-      window.removeEventListener('unhandledrejection', onRejection);
       if (timer) clearTimeout(timer);
     };
   }, []);
