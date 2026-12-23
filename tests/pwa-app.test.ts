@@ -47,31 +47,23 @@ describe('PWA manifest', () => {
   });
 });
 
-describe('PWA service worker safety', () => {
+describe('PWA service worker kill switch (Dec 23, 2026)', () => {
   const sw = read('public/sw.js');
 
-  it('never caches private surfaces', () => {
-    for (const p of ['/api/', '/crm', '/admin', '/auth', '/sign-in', '/mls', '/my-portal']) {
-      expect(sw).toContain(`'${p}'`);
-    }
+  it('has no fetch handler — navigations can never be broken by the SW', () => {
+    expect(sw).not.toContain("addEventListener('fetch'");
+    expect(sw).not.toContain('respondWith');
   });
 
-  it('navigations are network-first with offline fallback, HTML uncached', () => {
-    expect(sw).toContain("request.mode === 'navigate'");
-    expect(sw).toContain('caches.match(OFFLINE_URL)');
-    expect(sw).not.toMatch(/cache\.put\(request[^)]*\)[\s\S]{0,80}navigate/);
+  it('clears every cache and unregisters itself on activation', () => {
+    expect(sw).toContain('caches.delete');
+    expect(sw).toContain('self.registration.unregister()');
+    expect(sw).toContain('self.skipWaiting()');
   });
 
-  it('exact segment match so /my does not block public /my-listings', () => {
-    expect(sw).toContain("p.endsWith('/') ? p : p + '/'");
-  });
-
-  it('precaches offline shell + icons only', () => {
-    expect(sw).toContain("'/offline'");
-    expect(sw).toContain("'/icons/icon-512.png'");
-    const precache = sw.slice(sw.indexOf('const PRECACHE'), sw.indexOf('];', sw.indexOf('const PRECACHE')));
-    expect(precache).not.toContain('/crm');
-    expect(precache).not.toContain('/api');
+  it('never reloads clients (no reload loop with re-registration)', () => {
+    expect(sw).not.toContain('navigate(');
+    expect(sw).not.toContain('location.reload');
   });
 });
 

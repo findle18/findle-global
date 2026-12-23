@@ -37,7 +37,9 @@ export default function PwaInstall() {
     window.addEventListener('unhandledrejection', onRejection);
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
+        .then((reg) => reg.update())
+        .catch(() => {});
     }
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||
