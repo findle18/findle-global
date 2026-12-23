@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -18,12 +19,14 @@ export const metadata: Metadata = {
   title: 'Pre-Construction Delays: What to Do When Closing Slips | Findle',
   description:
     'A checklist for delayed pre-construction closings: the Tarion delayed-closing framework, what to do at each milestone, interim occupancy, and the documents to keep.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
   alternates: { canonical: 'https://www.findle.global/learn/pre-construction-delays-checklist' },
 };
 
 export default function DelaysChecklistGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'Pre-Construction Delays: What to Do When Closing Slips | Findle'} description={'A checklist for delayed pre-construction closings: the Tarion delayed-closing framework, what to do at each milestone, interim occupancy, and the documents to keep.'} path={'/learn/pre-construction-delays-checklist'} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <DraftNotice note="This guide explains delayed closings. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only. Do not rely on it for a purchase decision — compensation amounts and notice rules change, and must be confirmed with Tarion and your lawyer for your agreement." />
 

@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import type { Metadata } from 'next';
@@ -18,12 +19,14 @@ export const metadata: Metadata = {
   title: 'Reading Floor Plans: What the Plan Tells You (and What It Does Not) | Findle',
   description:
     'How to read a pre-construction floor plan: dimensions and what "approx." means, ceiling heights, what is included vs an upgrade, and what the rendering does not show.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
   alternates: { canonical: 'https://www.findle.global/learn/reading-floor-plans' },
 };
 
 export default function ReadingFloorPlansGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'Reading Floor Plans: What the Plan Tells You (and What It Does Not) | Findle'} description={'How to read a pre-construction floor plan: dimensions and what "approx." means, ceiling heights, what is included vs an upgrade, and what the rendering does not show.'} path={'/learn/reading-floor-plans'} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <DraftNotice note="This guide explains how to read floor plans. It has not yet been reviewed by a qualified professional (real-estate lawyer). It is published for review only. Do not rely on it for a purchase decision — the agreement governs, and measurement methods must be confirmed with the builder and your lawyer." />
 

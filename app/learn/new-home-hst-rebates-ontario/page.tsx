@@ -1,3 +1,4 @@
+import LearnSchema from '../../components/LearnSchema';
 import AlertSubscribeBox from '../../components/AlertSubscribeBox';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
@@ -19,12 +20,14 @@ export const metadata: Metadata = {
   title: 'New-Home HST Rebates in Ontario: The Three Streams | Findle',
   description:
     'The Ontario enhanced HST relief, the federal first-time buyer GST rebate, and the Ontario first-time buyer provincial rebate — who qualifies, the price tiers, the April 1, 2026 – March 31, 2027 window, and the price-basis rule.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle Learn' }] },
   alternates: { canonical: 'https://www.findle.global/learn/new-home-hst-rebates-ontario' },
 };
 
 export default function HstRebatesGuidePage() {
   return (
     <main className="min-h-screen bg-[#060D36] text-[#FFFFFF] font-sans selection:bg-[#151C67]/30">
+        <LearnSchema title={'New-Home HST Rebates in Ontario: The Three Streams | Findle'} description={'The Ontario enhanced HST relief, the federal first-time buyer GST rebate, and the Ontario first-time buyer provincial rebate — who qualifies, the price tiers, the April 1, 2026 – March 31, 2027 window, and the price-basis rule.'} path={'/learn/new-home-hst-rebates-ontario'} />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <DraftNotice note="This guide explains tax rebates. It has not yet been reviewed by a qualified tax adviser. It is published for review only. Do not rely on it for a purchase decision — confirm your eligibility and any amount with your lawyer and tax adviser. Findle's own blog-1 rebate section contradicts itself and is under the same qualified review; this guide does not repeat its figures." />
 
@@ -412,6 +415,6 @@ export default function HstRebatesGuidePage() {
         </p>
       </div>
       <Footer />
-    </main>
+    <p style={{padding:"16px"}}><a href="/blogs/ontario-hst-rebate-deadline-2027">Ontario HST rebate deadline — March 31, 2027</a></p></main>
   );
 }

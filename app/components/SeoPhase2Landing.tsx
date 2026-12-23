@@ -178,6 +178,6 @@ export default async function SeoPhase2Landing({ slug }: { slug: string }) {
         <p className="ls-note">{COMPLIANCE_LINE} How Findle verifies data: <Link href="/methodology">methodology</Link>.</p>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-    </div></main>
+    </div><p style={{padding:"16px"}}><a href="/blogs/ontario-hst-rebate-deadline-2027">Ontario HST rebate deadline — March 31, 2027</a></p></main>
   );
 }

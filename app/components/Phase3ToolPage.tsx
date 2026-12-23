@@ -14,7 +14,7 @@ export function toolMetadata(slug: string): Metadata {
     title: `${t.h1} | Findle`,
     description: t.meta.slice(0, 155),
     alternates: { canonical: url },
-    openGraph: { title: `${t.h1} | Findle`, description: t.meta.slice(0, 155), url, type: 'website' },
+    openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle tool' }], title: `${t.h1} | Findle`, description: t.meta.slice(0, 155), url, type: 'website' },
     twitter: { card: 'summary_large_image', title: `${t.h1} | Findle`, description: t.meta.slice(0, 155) },
   };
 }
@@ -57,6 +57,7 @@ export default function Phase3ToolPage({ slug }: { slug: string }) {
         <section style={{ marginTop: 28 }}>
           <h2 style={{ fontSize: 24, margin: '0 0 12px' }}>Estimate your HST</h2>
           <HstCalculator />
+          <p><Link href="/blogs/ontario-hst-rebate-deadline-2027">Ontario HST rebate deadline guide — March 31, 2027</Link></p>
         </section>
       )}
       {t.slug === 'deal-score' && (

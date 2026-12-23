@@ -6,13 +6,15 @@ import { projectImageAlt } from '../../../lib/project-image';
 import Link from 'next/link';
 import Footer from '../../components/Footer';
 import BuilderDeliveryHistory from '../../components/BuilderDeliveryHistory';
+import { BuilderPhase4 } from '../../components/Phase4Sections';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import SafeImage from '../../components/SafeImage';
 
 export const metadata: Metadata = {
-  title: 'CountryWide Homes | Pre-Construction & New Communities in Ontario | Findle',
-  description: 'Explore CountryWide Homes\' pre-construction detached, semi-detached, and freehold townhomes across Vaughan, Richmond Hill, Brampton, and the GTA on Findle.',
+  title: 'CountryWide Homes: Vaughan & GTA Projects | Findle',
+  description: 'Explore CountryWide Homes\' pre-construction detached, semi-detached, and freehold townhomes across Vaughan, Richmond Hill, Aurora, Markham, Bradford, Caledon, and the GTA on Findle.',
+  openGraph: { images: [{ url: '/og-share.jpg', width: 1200, height: 630, alt: 'Findle — Pre-construction homes in Canada' }] },
   alternates: {
     canonical: 'https://www.findle.global/developers/countrywide-homes',
   },
@@ -251,6 +253,7 @@ export default async function CountryWideHomesPage() {
 
       </div>
 
+      <BuilderPhase4 name="CountryWide Homes" projects={developerProperties} />
       <BuilderDeliveryHistory builderName="CountryWide Homes" />
 
             <BuilderProfileSeo name="CountryWide Homes" slug="countrywide-homes" projects={developerProperties} cities={activeCities.filter((c): c is string => Boolean(c))} />
