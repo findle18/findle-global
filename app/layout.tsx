@@ -96,8 +96,18 @@ export default function RootLayout({
             then a manual reload worked). The server HTML that just
             loaded is already good; unregistering in the background
             makes the NEXT navigation worker-free with no reload.
-            No worker is registered anywhere now. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).catch(function(){})}if(window.caches){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).catch(function(){})}}catch(e){}" }} />
+            No worker is registered anywhere now.
+            First-tap guard (Dec 23, PR17): Sam's browser still failed
+            the FIRST tap into every section after PR16. The current
+            page stays controlled by the leftover worker even after
+            unregister() resolves, so a client-side (RSC) tap loads
+            chunks through the worker's stale cache-first handler and
+            Next falls back to a hard navigation through the worker —
+            "couldn't load". If a worker controls this page, intercept
+            the first same-origin link tap, wait for unregister +
+            cache clear, then hard-navigate worker-free. Pages with
+            no controller are untouched. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var sw=('serviceWorker' in navigator)?navigator.serviceWorker:null;var heal=Promise.all([sw?sw.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).catch(function(){}):null,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).catch(function(){}):null]);if(sw&&sw.controller){document.addEventListener('click',function(e){try{var t=e.target;var a=(t&&t.closest)?t.closest('a[href]'):null;if(!a||a.target==='_blank')return;var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;if(u.pathname===location.pathname&&u.hash)return;e.preventDefault();e.stopPropagation();var done=false;var go=function(){if(!done){done=true;location.assign(u.href)}};heal.then(go);setTimeout(go,1500);}catch(_){}},true);}}catch(e){}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* SEO round 2: company JSON-LD in <head> first HTML. */}
