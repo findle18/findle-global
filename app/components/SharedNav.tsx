@@ -7,7 +7,13 @@
 // menu button, no horizontal scroll, nothing off-screen.
 // Self-contained inline styles + one style tag so it renders
 // identically inside every shell. Server component: zero client JS.
-import Link from 'next/link';
+// Plain <a> hard navigations, NOT next/link (Dec 23, 2026): with a
+// leftover v1/v2 service worker controlling the page, client-side
+// RSC taps into /mls, /rentals, /finance failed first tap in Sam's
+// and the cloud browser ("couldn't load", reload OK) while
+// /directory passed. A hard navigation is reload-equivalent and
+// proven to load; it also stops RSC prefetch through the stale
+// worker. Reliability of the four doors beats soft-nav speed.
 const DOORS = [
   { key: 'precon', href: '/directory', label: 'Pre-Con', aria: 'Pre-Con — browse Canada pre-construction projects' },
   { key: 'resale', href: '/mls', label: 'Resale', aria: 'Resale — search Ontario resale MLS homes' },
@@ -65,24 +71,24 @@ export default function SharedNav({ active }: { active?: SharedNavDoor }) {
       <style>{CSS}</style>
       <nav aria-label="Findle — Four doors. One home. Findle." className="sn-crown" style={{ maxWidth: 1240, margin: '0 auto' }}>
         <div className="sn-top">
-          <Link href="/" aria-label="Findle Global home" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', flex: 'none' }}>
+          <a href="/" aria-label="Findle Global home" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none', flex: 'none' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img decoding="async" className="sn-logo" src="/assets/findle-logo.webp" alt="Findle" width={120} height={120}
               style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', display: 'block', boxShadow: '0 10px 24px rgba(37,99,235,.28)' }} />
             <span className="sn-word">Findle<small>Global</small></span>
-          </Link>
+          </a>
           <div className="sn-acts">
-            <Link className="sn-door" href="/sign-in" data-signin="1" style={{ flex: 'none' }}>Sign in</Link>
+            <a className="sn-door" href="/sign-in" data-signin="1" style={{ flex: 'none' }}>Sign in</a>
             <a className="sn-call" href="tel:+19058054955" aria-label="Call Sales Team at 905-805-4955">Call Sales</a>
           </div>
         </div>
         <div className="sn-doors" aria-label="Four doors">
           {DOORS.map((d) => (
-            <Link className="sn-door" key={d.key} href={d.href} aria-label={d.aria}
+            <a className="sn-door" key={d.key} href={d.href} aria-label={d.aria}
               data-active={active === d.key ? '1' : undefined}
-              aria-current={active === d.key ? 'page' : undefined}>{d.label}</Link>
+              aria-current={active === d.key ? 'page' : undefined}>{d.label}</a>
           ))}
-          <Link className="sn-door" href="/my" data-saved="1">Saved Homes</Link>
+          <a className="sn-door" href="/my" data-saved="1">Saved Homes</a>
         </div>
       </nav>
     </header>

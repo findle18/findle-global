@@ -88,6 +88,25 @@ describe('PWA install UI + shell', () => {
     expect(install).toContain('display-mode: standalone');
   });
 
+  it('first-tap guard: controlled page hard-navigates after heal, doors are plain anchors', () => {
+    // Dec 23, 2026: directory passed first tap, /mls /rentals
+    // /finance failed ("couldn't load", reload OK) in browsers with
+    // a leftover v1/v2 worker. Doors must hard-navigate (plain <a>,
+    // no next/link RSC/prefetch through the stale worker), and the
+    // layout guard intercepts other same-origin taps while a worker
+    // controls the page, waiting for unregister+cache clear first.
+    const nav = read('app/components/SharedNav.tsx');
+    expect(nav).not.toContain("from 'next/link'");
+    expect(nav).not.toContain('<Link');
+    for (const href of ['/directory', '/mls', '/rentals', '/finance']) {
+      expect(nav).toContain(`href: '${href}'`);
+    }
+    expect(layout).toContain('sw.controller');
+    expect(layout).toContain('location.assign');
+    expect(layout).toContain('controllerchange');
+    expect(layout).not.toContain('location.reload');
+  });
+
   it('never auto-reloads (first load must succeed without reload)', () => {
     expect(install).not.toContain('location.reload');
     expect(install).not.toContain('findle-chunk-reloaded');
