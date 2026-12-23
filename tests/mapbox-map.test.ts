@@ -75,8 +75,11 @@ describe('toggle + search-area URL param preservation', () => {
       const got = Object.fromEntries(new URLSearchParams(href.split('?')[1]));
       expect(got).toEqual({ ...sp, view: 'map' });
       const back = viewHref(path, got, 'list');
+      // List is the default view: no view param (view=list redirects
+      // to the clean URL on /rentals — Dec 22, 2026 audit).
+      const { view: _view, ...rest } = sp;
       expect(Object.fromEntries(new URLSearchParams(back.split('?')[1])))
-        .toEqual({ ...sp, view: 'list' });
+        .toEqual(rest);
     }
   });
   it('search-this-area adds bbox and keeps every existing param + map view', () => {

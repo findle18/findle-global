@@ -222,7 +222,7 @@ export default function TalkToSamPage() {
           <nav className="flex gap-4 text-[13px]">
             <a href="/ask" className="text-[#D9D9D9] hover:text-[#FFFFFF]">Findle</a>
             <a href="/directory" className="text-[#D9D9D9] hover:text-[#FFFFFF]">Explore</a>
-            <a href="/my-move" className="text-[#D9D9D9] hover:text-[#FFFFFF]">My Move</a>
+            <a href="/my" className="text-[#D9D9D9] hover:text-[#FFFFFF]">My Move</a>
             <a href="/talk-to-sam" className="text-[#FFFFFF] font-bold">Talk to Findle Expert</a>
           </nav>
         </div>

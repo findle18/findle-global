@@ -72,7 +72,7 @@ export default function Footer() {
                 { label: 'Pre-Con Condos', href: '/pre-construction/condos' },
                 { label: 'Pre-Con Towns', href: '/pre-construction/townhomes' },
                 { label: 'FindleGPT', href: '/ask' },
-                { label: 'My Move', href: '/my-move' },
+                { label: 'My Move', href: '/my' },
                 { label: 'Finance hub', href: '/finance' },
                 { label: 'City guides', href: '/cities' },
                 { label: 'Builders & developers', href: '/developers' },

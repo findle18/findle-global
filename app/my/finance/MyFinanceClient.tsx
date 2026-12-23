@@ -20,7 +20,7 @@ export default function MyFinanceClient() {
       <h1 className="text-[26px] font-bold">My Finance Plan</h1>
       <p className="mt-1 text-[14px] text-white/70">
         Your Findle Finance plan — the same plan as{' '}
-        <Link href="/my-move" className="text-[#42E5F7] underline">My Move</Link>. Every result shows the
+        <Link href="/my" className="text-[#42E5F7] underline">My Move</Link>. Every result shows the
         assumptions behind it; nothing is calculated from invented figures.
       </p>
 

@@ -120,6 +120,12 @@ export function canonicalCitySlug(raw: string): string {
 const STORED_VALUE_OVERRIDES: Record<string, string[]> = {
   'st-albert': ['St. Albert'],
   levis: ['Lévis', 'Levis'],
+  // Dec 22, 2026 broken-link audit: these three sitemap city hubs 404'd
+  // because the slug round-trip ("Saint Jerome" / "St Thomas" /
+  // "Trois Rivieres") never matches the stored accented/dotted values.
+  'saint-jerome': ['Saint-Jérôme', 'Saint-Jerome', 'Saint Jerome'],
+  'st-thomas': ['St. Thomas', 'St Thomas', 'Saint Thomas'],
+  'trois-rivieres': ['Trois-Rivières', 'Trois-Rivieres', 'Trois Rivieres'],
 };
 
 export function storedValuesForSlug(slug: string): string[] {
@@ -153,6 +159,9 @@ export function provinceForSlug(slug: string): string {
 export function displayNameForSlug(slug: string): string {
   if (slug === 'st-albert') return 'St. Albert';
   if (slug === 'levis') return 'Lévis';
+  if (slug === 'saint-jerome') return 'Saint-Jérôme';
+  if (slug === 'st-thomas') return 'St. Thomas';
+  if (slug === 'trois-rivieres') return 'Trois-Rivières';
   if (CITY_DISPLAY_NAMES[slug]) return CITY_DISPLAY_NAMES[slug];
   return slug
     .split('-')
