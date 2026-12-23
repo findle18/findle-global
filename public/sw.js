@@ -1,16 +1,29 @@
-/* Findle service worker — safe caching only.
-   NEVER caches: API, CRM, admin, mortgage, auth, account or VOW/sold
-   responses. Pages are network-first; only static assets are cached. */
-const CACHE = 'findle-static-v1';
+/* Findle service worker v2 — safe caching only (Dec 23, 2026 PWA test).
+   NEVER caches: API, CRM, admin, mortgage, auth, account, MLS or
+   VOW/sold responses. Pages are network-first and page HTML is never
+   cached; only static assets (hashed chunks, icons, fonts, images)
+   are cached. Bump CACHE on any change so old shells retire. */
+const CACHE = 'findle-static-v2';
 const OFFLINE_URL = '/offline';
+const PRECACHE = [
+  OFFLINE_URL,
+  '/manifest.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+  '/icons/apple-touch-icon.png',
+];
 const NEVER_CACHE = [
-  '/api/', '/crm', '/admin', '/mortgage', '/sign-in', '/my', '/my-portal',
-  '/alerts', '/messages', '/mls/sold', '/auth',
+  '/api/', '/crm', '/admin', '/mortgage', '/sign-in', '/sign-up',
+  '/my', '/my-portal', '/alerts', '/messages', '/mls', '/rentals',
+  '/auth', '/finance/mortgages', '/email-preferences',
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.add(OFFLINE_URL)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -22,12 +35,17 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (NEVER_CACHE.some((p) => url.pathname === p || url.pathname.startsWith(p + '/') || url.pathname.startsWith(p))) return;
+  // Exact segment match only — '/my' must not block public '/my-listings'.
+  if (NEVER_CACHE.some((p) => url.pathname === p || url.pathname.startsWith(p.endsWith('/') ? p : p + '/'))) return;
 
   // Navigations: network-first, offline fallback. Page HTML is never cached.
   if (request.mode === 'navigate') {
@@ -35,7 +53,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets only: cache-first.
+  // Static assets only: cache-first (hashed chunks are immutable).
   const isStatic =
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/icons/') ||

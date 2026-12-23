@@ -19,13 +19,34 @@ export default function PwaInstall() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    // Stale-chunk recovery (Dec 23, 2026): after a deploy, an open tab
+    // or installed PWA can hold HTML pointing at deleted JS chunks
+    // ("page couldn't load"). Reload exactly once per session.
+    const onChunkError = (message: string) => {
+      if (!/ChunkLoadError|Loading chunk .* failed|Failed to fetch dynamically imported module|Importing a module script failed/i.test(message)) return;
+      try {
+        if (sessionStorage.getItem('findle-chunk-reloaded')) return;
+        sessionStorage.setItem('findle-chunk-reloaded', '1');
+      } catch { return; }
+      window.location.reload();
+    };
+    const onError = (e: ErrorEvent) => onChunkError(String(e.message || ''));
+    const onRejection = (e: PromiseRejectionEvent) =>
+      onChunkError(String((e.reason as { message?: string })?.message || e.reason || ''));
+    window.addEventListener('error', onError);
+    window.addEventListener('unhandledrejection', onRejection);
+
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
     }
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    if (standalone) return;
+    if (standalone) {
+      // Installed app: keep chunk recovery, skip install UI. Listeners
+      // live for the page lifetime by design.
+      return;
+    }
     try {
       const at = Number(localStorage.getItem(DISMISS_KEY) || 0);
       if (at && Date.now() - at < DISMISS_DAYS * 864e5) return;
@@ -49,6 +70,8 @@ export default function PwaInstall() {
     }
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt);
+      window.removeEventListener('error', onError);
+      window.removeEventListener('unhandledrejection', onRejection);
       if (timer) clearTimeout(timer);
     };
   }, []);
@@ -73,7 +96,8 @@ export default function PwaInstall() {
     <div
       role="dialog"
       aria-label="Add Findle to your home screen"
-      className="fixed bottom-24 left-4 z-40 w-[calc(100vw-7rem)] max-w-xs rounded-2xl border border-slate-200 bg-white p-4 shadow-xl sm:bottom-6"
+      className="fixed left-4 z-40 w-[calc(100vw-7rem)] max-w-xs rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
+      style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px) + var(--findle-cookie-offset, 0px))' }}
     >
       <div className="flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -82,7 +106,7 @@ export default function PwaInstall() {
           <p className="text-sm font-semibold text-[#0A1F44]">Get the Findle app</p>
           <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
             {showIos
-              ? 'Tap Share, then “Add to Home Screen”.'
+              ? 'In Safari: tap Share, scroll down, tap “Add to Home Screen”, then Add.'
               : 'Add Findle to your home screen — no app store needed.'}
           </p>
         </div>
