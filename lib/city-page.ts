@@ -18,6 +18,7 @@
 // uses parseExactLeadingPrice, which refuses decade-band floors
 // ("$600,000s") as exact prices.
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { supabase } from './supabase';
 import { displayStatus, type DisplayStatus } from './status';
 import { parseExactLeadingPrice, typeSignal } from './project-matching';
@@ -140,7 +141,7 @@ export function citySlug(city: string): string {
   return city.trim().toLowerCase().replace(/\s+/g, '-');
 }
 
-export const fetchCityPageData = cache(
+const fetchCityPageDataUncached = cache(
   async (slugParam: string): Promise<CityPageData | null> => {
     // B1 (Phase B): the slug is canonicalised through the slug map, so
     // legacy/merged spellings (/cities/bradford, /cities/stouffville,
@@ -187,6 +188,14 @@ export const fetchCityPageData = cache(
     const rows = data as CityListingRow[];
     return buildCityPageData(slug, rows);
   },
+);
+// Phase 5: public city data cached 5 min across requests (no user data in
+// CityPageData — listings/counts only), so ?status= views and repeat
+// visits skip the Supabase read. Price changes show within 5 minutes.
+export const fetchCityPageData = unstable_cache(
+  async (slug: string) => fetchCityPageDataUncached(slug),
+  ['city-page-data'],
+  { revalidate: 300, tags: ['city-page-data'] },
 );
 
 // C3 (Phase C, 2026-12-01) — Price Ranges Tracker method

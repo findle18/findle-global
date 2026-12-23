@@ -28,7 +28,7 @@
 // must stay free of Request-time APIs so static rendering survives.
 import type { ReactNode } from "react";
 import SharedNav from "./SharedNav";
-import FindleGPTWidget from "./FindleGPTWidget";
+import LazyFindleGPTWidget from "./LazyFindleGPTWidget";
 import { PersistentCompareTray } from "./CompareTray";
 import GuestSavePrompt from "./GuestSavePrompt";
 
@@ -39,7 +39,7 @@ export default function SiteChrome({ children }: { children: ReactNode }) {
       {children}
       <PersistentCompareTray />
       <GuestSavePrompt />
-      <FindleGPTWidget />
+      <LazyFindleGPTWidget />
     </>
   );
 }

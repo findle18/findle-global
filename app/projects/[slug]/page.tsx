@@ -19,7 +19,7 @@ import { parsePriceBand } from '../../../lib/finance';
 import { classifyPriceEvidence, detectLocationConflict, detectPriceConflict } from '../../../lib/project-conflicts';
 import { priceBasisLabel } from '../../../lib/talk-helpers';
 import { NIDHI_WHATSAPP_URL } from '../../../lib/finance-provider';
-import QrAssistant from './QrAssistant';
+import QrAssistantGate from './QrAssistantGate';
 import DecisionCard from './DecisionCard';
 import { buildBuyerSummary } from '../../../lib/signup-phase3';
 import TruthSheetCard from '../../components/TruthSheetCard';
@@ -29,7 +29,7 @@ import { findleScore } from '../../../lib/findle-score';
 import { fieldStatusFromTruth } from '../../../lib/field-status';
 import ConstructionUpdates from '../../components/ConstructionUpdates';
 import AgentsOnProject from '../../components/AgentsOnProject';
-import { parseQrPlacement, qrTappableAnswers } from '../../../lib/qr-assistant';
+import { qrTappableAnswers } from '../../../lib/qr-assistant';
 import FuturisticProjectDetail from '../../futuristic-project-detail/FuturisticProjectDetail';
 import { specialForProjectTitle, countdownLabel } from '../../../lib/specials';
 import { SpecialCard } from '../../components/FindleSpecials';
@@ -83,7 +83,6 @@ interface Project {
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ src?: string }>;
 }
 
 // SEO Phase 1b (2026-11-07): the canonical detail URL is
@@ -241,14 +240,15 @@ const getDeveloperPageRoute = (developerName?: string): string | null => {
   return null;
 };
 
-export default async function ProjectDetailPage({ params, searchParams }: PageProps) {
+export const revalidate = 300; // Phase 5: public ISR cache, price change visible <=5 min. No cookies/headers/searchParams read here; saved state is client-side.
+
+export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const project = await fetchProject(slug);
   if (!project) notFound();
   // QR-powered sales assistant (2026-11-26): a scan lands on this same
   // stable branded URL with ?src=qr-sign / ?src=qr-brochure. The panel
   // renders only for those two values — DetailClient is untouched.
-  const qrPlacement = parseQrPlacement((await searchParams)?.src ?? null);
   // `id` stays the `c21-<uuid>` route id on purpose: EnquiryPanel keys the
   // VIP unlock in localStorage on it (`findle_unlocked_${id}`), and
   // FinancePreview / ?project= both strip the `c21-` prefix themselves.
@@ -814,9 +814,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
       />
 
       {/* QR assistant — renders only on a QR scan (?src=qr-sign / ?src=qr-brochure) */}
-      {qrPlacement && (
-        <QrAssistant
-          placement={qrPlacement}
+      <QrAssistantGate
           projectId={id}
           slug={slug}
           title={project.title}
@@ -838,8 +836,7 @@ export default async function ProjectDetailPage({ params, searchParams }: PagePr
           })}
           parkingFacts={{ title: project.title }}
           depositSearchHref={`/tools/deposit-search?city=${encodeURIComponent((project.city || 'Brampton').toLowerCase())}&project=${encodeURIComponent(id)}`}
-        />
-      )}
+      />
 
       <FuturisticProjectDetail
         topCards={<>
