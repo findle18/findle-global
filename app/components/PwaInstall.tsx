@@ -97,7 +97,7 @@ export default function PwaInstall() {
       role="dialog"
       aria-label="Add Findle to your home screen"
       className="fixed left-4 z-40 w-[calc(100vw-7rem)] max-w-xs rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
-      style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }}
+      style={{ bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px) + var(--findle-cookie-offset, 0px))' }}
     >
       <div className="flex items-start gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
