@@ -76,18 +76,21 @@ describe('PWA install UI + shell', () => {
     expect(install).not.toContain('serviceWorker.register');
     expect(install).toContain('getRegistrations');
     expect(install).toContain('r.unregister()');
-    expect(layout).toContain('findle-sw-healed');
     expect(layout).toContain('getRegistrations');
+    // Self-heal must NEVER reload: reloading before the async
+    // unregister finishes sends the reload through the broken
+    // worker ("couldn't load" first load, manual reload OK).
+    expect(layout).not.toContain('location.reload');
+    expect(layout).not.toContain('findle-sw-healed');
     expect(install).toContain('beforeinstallprompt');
     expect(install).toContain('Add to Home Screen');
     expect(install).toContain('DISMISS_DAYS');
     expect(install).toContain('display-mode: standalone');
   });
 
-  it('stale-chunk recovery reloads exactly once per session', () => {
-    expect(install).toContain('ChunkLoadError');
-    expect(install).toContain('findle-chunk-reloaded');
-    expect(install).toContain('sessionStorage.getItem');
+  it('never auto-reloads (first load must succeed without reload)', () => {
+    expect(install).not.toContain('location.reload');
+    expect(install).not.toContain('findle-chunk-reloaded');
   });
 
   it('apple meta, manifest link, viewport-fit cover', () => {

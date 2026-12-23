@@ -19,23 +19,11 @@ export default function PwaInstall() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    // Stale-chunk recovery (Dec 23, 2026): after a deploy, an open tab
-    // or installed PWA can hold HTML pointing at deleted JS chunks
-    // ("page couldn't load"). Reload exactly once per session.
-    const onChunkError = (message: string) => {
-      if (!/ChunkLoadError|Loading chunk .* failed|Failed to fetch dynamically imported module|Importing a module script failed/i.test(message)) return;
-      try {
-        if (sessionStorage.getItem('findle-chunk-reloaded')) return;
-        sessionStorage.setItem('findle-chunk-reloaded', '1');
-      } catch { return; }
-      window.location.reload();
-    };
-    const onError = (e: ErrorEvent) => onChunkError(String(e.message || ''));
-    const onRejection = (e: PromiseRejectionEvent) =>
-      onChunkError(String((e.reason as { message?: string })?.message || e.reason || ''));
-    window.addEventListener('error', onError);
-    window.addEventListener('unhandledrejection', onRejection);
-
+    // No auto-reload on chunk errors (Dec 23, 2026): reloading while
+    // a leftover worker still controls the page sends the reload
+    // navigation through that broken worker — "page couldn't load"
+    // on first load, manual reload OK. Server HTML renders without
+    // the chunk; the next navigation is worker-free.
     // No service worker is registered (Dec 23, 2026): the v1/v2
     // workers broke navigations in the iOS in-app browser, and
     // re-registering the kill-switch kept a controller alive.
