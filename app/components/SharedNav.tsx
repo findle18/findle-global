@@ -14,6 +14,8 @@
 // /directory passed. A hard navigation is reload-equivalent and
 // proven to load; it also stops RSC prefetch through the stale
 // worker. Reliability of the four doors beats soft-nav speed.
+import AuthHeaderSlot from './AuthHeaderSlot';
+
 const DOORS = [
   { key: 'precon', href: '/directory', label: 'Pre-Con', aria: 'Pre-Con — browse Canada pre-construction projects' },
   { key: 'resale', href: '/mls', label: 'Resale', aria: 'Resale — search Ontario resale MLS homes' },
@@ -36,7 +38,7 @@ const CSS = `
 .sn-word small{display:block;font-size:8px;letter-spacing:.32em;color:#667085;text-transform:uppercase;margin-top:3px;font-weight:700}
 .sn-acts{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 .sn-acts a{white-space:nowrap;text-decoration:none;border-radius:999px;font-weight:700}
-.sn-acts [data-signin]{padding:10px 13px;font-size:13.5px;color:#07102b;background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 6px 18px rgba(8,17,46,.08)}
+.sn-acts .sn-signin{padding:10px 13px;font-size:13.5px;color:#07102b;background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 6px 18px rgba(8,17,46,.08)}
 .sn-call{padding:11px 14px;font-size:13.5px;color:#fff!important;background:linear-gradient(120deg,#07102b,#1d4ed8);box-shadow:0 12px 26px rgba(29,78,216,.32)}
 .sn-doors{position:relative;display:flex;padding:22px 8px 13px}
 .sn-doors:before{content:"";position:absolute;left:9%;right:9%;top:14px;height:1px;
@@ -55,12 +57,12 @@ const CSS = `
 @media(min-width:641px){
  .sn-top{padding:15px 22px 0}.sn-word{font-size:27px}
  .sn-doors{padding:24px 18px 15px;max-width:820px}
- .sn-door{font-size:15px}.sn-acts [data-signin]{font-size:14px;padding:11px 16px}
+ .sn-door{font-size:15px}.sn-acts .sn-signin{font-size:14px;padding:11px 16px}
  .sn-call{font-size:14px;padding:12px 18px}}
 @media(max-width:400px){
  .sn-top{padding:11px 12px 0;gap:7px}.sn-word{font-size:20px}
  .sn-logo{width:38px!important;height:38px!important}
- .sn-acts{gap:6px}.sn-acts [data-signin]{padding:9px 10px;font-size:12.5px}
+ .sn-acts{gap:6px}.sn-acts .sn-signin{padding:9px 10px;font-size:12.5px}
  .sn-call{padding:10px 11px;font-size:12.5px}
  .sn-door{font-size:12.5px}.sn-doors{padding:20px 4px 11px}}
 `;
@@ -78,7 +80,7 @@ export default function SharedNav({ active }: { active?: SharedNavDoor }) {
             <span className="sn-word">Findle<small>Global</small></span>
           </a>
           <div className="sn-acts">
-            <a className="sn-door" href="/sign-in" data-signin="1" style={{ flex: 'none' }}>Sign in</a>
+            <AuthHeaderSlot signInClassName="sn-signin" />
             <a className="sn-call" href="tel:+19058054955" aria-label="Call Sales Team at 905-805-4955">Call Sales</a>
           </div>
         </div>
