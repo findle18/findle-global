@@ -179,13 +179,17 @@ test.describe('Help me choose', () => {
     await page.screenshot({ path: `${SHOT}/preview-project-page.png`, fullPage: false });
   });
 
-  test('project page mobile 390px: button reachable, no overflow, >= 44px', async ({ page }) => {
+  test('project page mobile 390px: one main button, no overflow, >= 44px', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/projects/five-oaks-oakville');
-    const btn = page.getByTestId('help-me-choose-button');
-    await expect(btn).toBeVisible({ timeout: 30_000 });
-    await btn.scrollIntoViewIfNeeded();
-    await expectPhoneClean(page, ['[data-testid="help-me-choose-button"]']);
+    // Phase 3 (Sam, Dec 22, 2026): phone gets one main button; the
+    // enquiry aside (with Help me choose) is hidden <=980px, compare
+    // stays reachable via the Compare tray button.
+    await expect(page.getByTestId('help-me-choose-button')).toBeHidden();
+    const main = page.locator('.pd-main-btn');
+    await expect(main).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('button', { name: /Compare \(\d+ of 3\)/ })).toBeVisible();
+    await expectPhoneClean(page, ['.pd-main-btn']);
     await page.screenshot({ path: `${SHOT}/preview-project-page-mobile-390.png`, fullPage: false });
   });
 

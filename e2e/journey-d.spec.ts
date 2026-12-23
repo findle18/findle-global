@@ -77,13 +77,14 @@ test.describe('Journey D — saved homes', () => {
   test('sign-in rejects invalid synthetic credentials (no session created)', async ({
     page,
   }) => {
-    await page.goto('/sign-in');
+    // Phase 2 (Dec 22, 2026): new devices open Create account;
+    // ?mode=signin pins the sign-in form, password behind a toggle.
+    await page.goto('/sign-in?mode=signin');
     await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
     await page.getByLabel('Email', { exact: true }).fill('test+qa@example.com');
-    // Exact: the show/hide eye button is also labelled "Show password",
-    // so a loose getByLabel('Password') is a strict-mode violation.
+    await page.getByRole('button', { name: 'Use a password instead' }).click();
     await page.locator('#signin-password').fill('WrongPass123!');
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await page.getByRole('button', { name: 'Sign in with password' }).click();
     // Supabase rejects unknown/wrong credentials (or, in a sandbox with
     // no browser egress to supabase.co, the auth call errors/times out);
     // either way the page must surface an error and must NOT show the

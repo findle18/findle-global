@@ -256,15 +256,14 @@ test.describe('Phase E — T26 mobile (390px)', () => {
     await expect(page.getByText(/0 confirmed · \d+ possible/)).toBeVisible();
     await page.goto(SEATONVILLE);
     await expect(page.getByRole('heading', { name: 'Seatonville by Arista Homes', exact: true, level: 1 })).toBeVisible();
-    // Project VIP entry is now "Get current pricing & availability"
-    // (opens the same VipModal; "Get VIP Access" left the header).
-    const vip = page.getByRole('button', { name: /Get current pricing & availability/i }).first();
+    // Phase 3 (Dec 22, 2026): phone main button is "Get price
+    // updates", opening the inline alert box (VIP aside hidden mobile).
+    const vip = page.locator('.pd-main-btn');
     await vip.focus();
     await page.keyboard.press('Enter');
-    await expect(page.getByPlaceholder('Your name')).toBeVisible();
-    await expect(page.getByPlaceholder('you@email.com')).toBeVisible();
-    await page.getByRole('button', { name: 'Close' }).click();
-    await expect(page.getByPlaceholder('Your name')).toBeHidden();
+    await expect(page.getByPlaceholder('you@example.com')).toBeVisible();
+    await vip.click();
+    await expect(page.getByPlaceholder('you@example.com')).toBeHidden();
   });
 });
 
