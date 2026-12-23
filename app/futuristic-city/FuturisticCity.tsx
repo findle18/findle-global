@@ -18,7 +18,6 @@
 // figures live in the anchors section, flagged where confirmation is
 // still needed. No broker-payment text anywhere.
 import Link from 'next/link';
-import AuthHeaderSlot from '../components/AuthHeaderSlot';
 import CityProjectGrid from './CityProjectGrid';
 import FwFooterSocial from '../components/FwFooterSocial';
 import MarketPulseCard from '../components/MarketPulseCard';
@@ -276,43 +275,7 @@ export default function FuturisticCity({
         }}
       />
 
-      <nav className="city-nav">
-        <div className="city-wrap">
-          <div className="city-nav-in city-glass">
-            <a href="/" className="city-logo" aria-label="Findle Global home">
-              <img decoding="async" className="city-logo-full" src="/assets/findle-logo.webp" alt="Findle" />
-            </a>
-            <div className="city-links">
-              <a href="/directory">Projects</a>
-              <a href="/ask">FindleGPT</a>
-              <a href="/finance">Finance</a>
-              <a href="/cities">Cities</a>
-              <a href="/my">Saved homes</a>
-            </div>
-            <div className="city-nav-cta">
-              <AuthHeaderSlot signInClassName="city-btn city-btn-ghost" />
-              <a className="city-btn city-btn-dark" href="/directory">
-                Browse projects <span className="city-arr">↗</span>
-              </a>
-              <details className="city-menu">
-                <summary className="city-menu-btn" aria-label="Open menu">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path d="M4 7h16M4 12h16M4 17h16" />
-                  </svg>
-                </summary>
-                <div className="city-menu-sheet">
-                  <a href="/directory">Projects</a>
-                  <a href="/ask">FindleGPT</a>
-                  <a href="/finance">Finance</a>
-                  <a href="/about">About</a>
-                  <a href="/blogs">Blog</a>
-                  <AuthHeaderSlot />
-                </div>
-              </details>
-            </div>
-          </div>
-        </div>
-      </nav>
+      {/* Header: shared SharedNav via SiteChrome (Account + Call Sales) — no second city nav. */}
 
       <main className="city-main">
         <div className="city-wrap">
