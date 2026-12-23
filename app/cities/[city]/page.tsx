@@ -16,11 +16,20 @@ import CityHubDepth from './CityHubDepth';
 import { CityPhase4 } from '../../components/Phase4Sections';
 import { PHASE4_CITIES, PHASE4_CITY_TITLES } from '../../../lib/signup-phase4';
 
-export const revalidate = 300; // Phase 5: 5-min ISR; ?status= views stay dynamic but share cached city data (lib/city-page).
+export const revalidate = 300; // Phase 5: 5-min ISR (bare city URL = canonical).
+
+// Cache fix (Dec 22, 2026): revalidate alone left this route dynamic
+// (private/no-store) — a dynamic segment needs generateStaticParams
+// for on-demand ISR. Empty array = nothing prerendered at build, every
+// city generated on first hit then cached 300s (dynamicParams defaults
+// true, so unknown slugs still reach notFound()). ?status=/?show= are
+// read client-side (CityProjectGrid), never from server searchParams.
+export function generateStaticParams() {
+  return [];
+}
 
 interface PageProps {
   params: Promise<{ city: string }>;
-  searchParams?: Promise<{ status?: string | string[]; show?: string | string[] }>;
 }
 
 function money(n: number): string {
@@ -32,24 +41,10 @@ function money(n: number): string {
 // filtering the project grid to that status (header totals, FAQ and counts
 // stay city-wide — they describe the city, not the view). Only the
 // directory's status values are recognised; anything else is ignored.
-// ?show=all expands the grid past the 12-card cap (the old "view all in
-// the directory" links pointed at /directory?city=, which no longer
-// exists). Canonical is always the bare city URL.
-const STATUS_LABELS: Record<string, string> = {
-  selling: 'Selling',
-  'coming-soon': 'Coming soon',
-  registration: 'Registration',
-  'sold-out': 'Sold out',
-  'on-hold': 'On hold',
-  cancelled: 'Cancelled',
-};
-
-function parseStatus(raw: string | string[] | undefined): string | null {
-  const v = Array.isArray(raw) ? raw[0] : raw;
-  if (!v) return null;
-  const norm = v.trim().toLowerCase().replace(/\s+/g, '-');
-  return STATUS_LABELS[norm] ? norm : null;
-}
+// ?show=all expands the grid past the 12-card cap. Canonical is always
+// the bare city URL. Cache fix (Dec 22, 2026): both params are parsed
+// client-side (lib/city-filter + CityProjectGrid) so this route stays
+// ISR-cached instead of dynamic/no-store.
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { city } = await params;
@@ -112,13 +107,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function CityPage({ params, searchParams }: PageProps) {
+export default async function CityPage({ params }: PageProps) {
   const { city } = await params;
   const data = await fetchCityPageData(city);
   if (!data) notFound();
-  const sp = (await searchParams) || {};
-  const statusFilter = parseStatus(sp.status);
-  const showAll = sp.show === 'all';
   // Dec 3, 2026 (Ontario local SEO): eligible landing pages for this
   // city, linked from the hub. Alberta/sparse cities get none.
   let localSeoLandings: ReturnType<typeof eligibleForCity> = [];
@@ -130,12 +122,7 @@ export default async function CityPage({ params, searchParams }: PageProps) {
 
   return (
     <>
-    <FuturisticCity
-      data={data}
-      statusFilter={statusFilter}
-      showAll={showAll}
-      localSeoLandings={localSeoLandings}
-    />
+    <FuturisticCity data={data} localSeoLandings={localSeoLandings} />
     <CityHubDepth data={data} landings={localSeoLandings} />
     {PHASE4_CITIES.has(data.slug) && <CityPhase4 city={data.cityName} slug={data.slug} listings={data.listings} total={data.total} selling={data.statusCounts.SELLING} medianPrice={data.medianPrice} minPrice={data.minPrice} maxPrice={data.maxPrice} homeTypes={data.homeTypes} depositInfoCount={data.depositInfoCount} />}
     <CityAreaGuide data={data} />
