@@ -126,6 +126,9 @@ export default function AccountMenu({
               top: 'calc(100% + 6px)',
               zIndex: 60,
               minWidth: 248,
+              // Never fall off-screen on phone: cap height, scroll inside.
+              maxHeight: 'calc(100dvh - 96px)',
+              overflowY: 'auto',
               background: '#fff',
               border: '1px solid #E5E7EB',
               borderRadius: 12,

@@ -17,7 +17,15 @@ export interface AccountMenuItem {
 }
 
 export function buildAccountMenuItems(roles: NavRoles): AccountMenuItem[] {
-  const items: AccountMenuItem[] = [{ href: '/', label: 'My Findle', sub: 'Search homes' }];
+  const items: AccountMenuItem[] = [];
+  // Sam (Dec 23, 2026): CRM must be visible in the Account dropdown —
+  // it was buried last (below the fold on phone). Admin/Sam role only,
+  // first item, plain "CRM" label. Server-resolved role only; the
+  // /crm page and its APIs keep their own gates.
+  if (roles.isAdmin) {
+    items.push({ href: '/crm', label: 'CRM', sub: 'Findle CRM — leads & agents' });
+  }
+  items.push({ href: '/', label: 'My Findle', sub: 'Search homes' });
 
   // A broker with no other role (Nidhi) sees only her own workspace —
   // no client surfaces. Every other role keeps them (plan §2.2).
@@ -69,13 +77,10 @@ export function buildAccountMenuItems(roles: NavRoles): AccountMenuItem[] {
   }
 
   if (roles.isAdmin) {
-    // D1: "Admin" opens /crm — never bare /admin (404). Findle CRM
-    // and Admin are the same destination, kept as two entries to match
-    // the plan matrix (§2.2).
-    items.push(
-      { href: '/crm', label: 'Findle CRM', sub: 'Leads & agents' },
-      { href: '/crm', label: 'Admin', sub: 'Site admin' },
-    );
+    // D1: "Admin" opens /crm — never bare /admin (404). The CRM entry
+    // itself is first in the menu (above); Admin stays as the second
+    // entry to the same destination (plan matrix §2.2).
+    items.push({ href: '/crm', label: 'Admin', sub: 'Site admin' });
   }
 
   return items;
