@@ -7,7 +7,6 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import { dueInLabel, savedProjectPriceDisplay } from '../../lib/client-app';
 import { formatMoney, torontoToday } from '../../lib/deals';
@@ -32,7 +31,6 @@ interface AlertRow {
 }
 
 export default function MyHomeClient() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [userEmail, setUserEmail] = useState<string | null>(null);
@@ -47,8 +45,12 @@ export default function MyHomeClient() {
       data: { session },
     } = await supabase.auth.getSession();
     if (!session?.user) {
-      router.push('/sign-in?next=/my');
-      return;
+      // Hard replace, not router.push: soft RSC navigation is what
+      // failed in Sam's in-app browser ("couldn't load" on
+      // /sign-in?next=/my, Dec 23). Keep loading=true (see effect)
+      // so the signed-in home never renders for a signed-out user.
+      window.location.replace('/sign-in?next=/my');
+      return true;
     }
     setUserEmail(session.user.email || null);
     try {
@@ -105,12 +107,17 @@ export default function MyHomeClient() {
       for (const role of latest.values()) if (role === 'agent') count += 1;
       setUnreadMessages(count);
     }
-  }, [router]);
+  }, []);
 
   useEffect(() => {
-    loadAll().catch((err: unknown) => {
-      setError(err instanceof Error ? err.message : 'Could not load your home.');
-    }).finally(() => setLoading(false));
+    loadAll()
+      .then((redirecting) => {
+        if (!redirecting) setLoading(false);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Could not load your home.');
+        setLoading(false);
+      });
   }, [loadAll]);
 
   if (loading) {
