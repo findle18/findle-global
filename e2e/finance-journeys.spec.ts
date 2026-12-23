@@ -142,7 +142,11 @@ test.describe('Findle Finance — guest journeys', () => {
 
   test('project directory page shows the finance preview with a Test My Purchase entry point', async ({ page }) => {
     await page.goto(`/directory/c21-${NGT_ID}`);
-    await expect(page.getByText('Planning estimates only — not an offer, approval or affordability assessment.')).toBeVisible();
+    // Phase 3 (Dec 22, 2026): finance preview section renders only with
+    // an exact price; North Gate's price is not exact-classified, so the
+    // hero afford entry + planning-estimates disclaimer is the surface.
+    await expect(page.getByRole('heading', { name: 'Can I afford this?' })).toBeVisible();
+    await expect(page.getByText(/Planning estimates only/).first()).toBeVisible();
     await expect(page.getByRole('link', { name: /Test My Purchase/ }).first()).toBeVisible();
   });
 

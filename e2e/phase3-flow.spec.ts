@@ -133,8 +133,10 @@ test.describe('Phase 3 flow journey', () => {
       await expect(projectLink).toBeVisible();
       await projectLink.click();
       await expect(page).toHaveURL(/\/projects\//);
-      await expect(page.getByText('Why consider it')).toBeVisible();
-      await expect(page.getByText('What needs confirmation')).toBeVisible();
+      // Signup Phase 3 (Dec 22, 2026): hero answers first (Get price
+      // updates + Save), empty sections hidden, DecisionCard hidden on
+      // sparse pages — present sections keep canonical order.
+      await expect(page.locator('.pd-main-btn')).toBeVisible();
       const docOrder = await page.evaluate(() => {
         const ids = ['overview', 'floor-plans', 'costs', 'location', 'documents'];
         return ids.map((id) => {
@@ -142,10 +144,11 @@ test.describe('Phase 3 flow journey', () => {
           return el ? Array.from(document.querySelectorAll('[id]')).indexOf(el) : -1;
         });
       });
-      expect(docOrder.every((v, i) => v >= 0 && (i === 0 || v > docOrder[i - 1]))).toBe(true);
+      const present = docOrder.filter((v) => v >= 0);
+      expect(present.length).toBeGreaterThanOrEqual(2);
+      expect(present.every((v, i) => i === 0 || v > present[i - 1])).toBe(true);
       const nav = page.getByRole('navigation', { name: 'Project sections' });
-      await expect(nav.getByRole('link', { name: 'Overview' })).toBeVisible();
-      await expect(nav.getByRole('link', { name: 'Documents' })).toBeVisible();
+      await expect(nav.getByRole('link', { name: 'Location' })).toBeVisible();
       await expect(page.getByRole('region', { name: 'Compare tray' })).toBeVisible();
       await expectNoOverflow(page);
     });

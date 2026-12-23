@@ -40,10 +40,10 @@ describe('guided flow spec validation Dec 9', () => {
   });
   it('honest homepage metadata', () => {
     const page = read('app/page.tsx');
-    // SEO round 2 exact title; description carries the live published
+    // Signup Phase 4 exact title (Sam, Dec 22, 2026); description carries the live published
     // count (never hardcoded) and names resale MLS® + rentals.
     expect(page).toContain(
-      "const title = 'Pre-Construction Homes in Canada & Ontario MLS® | Findle';",
+      "const title = 'Findle Global: Pre-Construction Homes in Canada';",
     );
     expect(page).toContain('await getListingCount()');
     expect(page).toContain(

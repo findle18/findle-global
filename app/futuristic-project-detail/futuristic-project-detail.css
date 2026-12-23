@@ -1614,7 +1614,7 @@
 .pd-buyer-price dd{font-size:26px;letter-spacing:-.02em}
 .pd-buyer-note{font-size:13px;font-weight:500;color:var(--pd-ink-2)}
 .pd-hero-actions{display:flex;gap:12px;align-items:center;margin-top:20px;flex-wrap:wrap}
-.pd-main-btn{flex:1 1 220px;text-align:center;justify-content:center}
+.pd-main-btn{flex:1 1 220px;text-align:center;justify-content:center;min-height:44px}
 .pd-save-btn{display:inline-flex;align-items:center;gap:8px;font-weight:700}
 .pd-not-released{margin-top:16px;border:1px solid var(--pd-line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--pd-ink-2);background:rgba(255,255,255,.7)}
 .pd-not-released-btn{display:block;margin-top:8px;background:none;border:0;padding:0;cursor:pointer;font:inherit;font-weight:700}
