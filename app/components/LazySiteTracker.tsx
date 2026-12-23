@@ -7,7 +7,17 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 import { CONSENT_EVENT, readConsent } from '../../lib/consent';
-const SiteTracker = dynamic(() => import('./SiteTracker'), { ssr: false });
+// Dec 23, 2026: tracker is optional — a lazy-chunk failure (deploy
+// skew on ISR pages) must never blank the page. Render nothing instead.
+const SiteTracker = dynamic(
+  () =>
+    import('./SiteTracker').catch(() => ({
+      default: function SiteTrackerUnavailable() {
+        return null;
+      },
+    })),
+  { ssr: false },
+);
 export default function LazySiteTracker() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
