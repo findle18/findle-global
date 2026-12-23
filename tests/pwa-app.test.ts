@@ -88,7 +88,7 @@ describe('PWA install UI + shell', () => {
     expect(install).toContain('display-mode: standalone');
   });
 
-  it('first-tap guard: controlled page hard-navigates after heal, doors are plain anchors', () => {
+  it('sitewide hard-nav: every same-origin tap hard-navigates, doors are plain anchors', () => {
     // Dec 23, 2026: directory passed first tap, /mls /rentals
     // /finance failed ("couldn't load", reload OK) in browsers with
     // a leftover v1/v2 worker. Doors must hard-navigate (plain <a>,
@@ -103,7 +103,10 @@ describe('PWA install UI + shell', () => {
     }
     expect(layout).toContain('sw.controller');
     expect(layout).toContain('location.assign');
-    expect(layout).toContain('controllerchange');
+    expect(layout).toContain('__findleHardNav');
+    expect(layout).toContain('__findleRscGuard');
+    expect(layout).toContain("hasAttribute('download')");
+    expect(layout).toContain('metaKey');
     expect(layout).not.toContain('location.reload');
   });
 
