@@ -51,7 +51,7 @@ export default function CreateFreeAccountLink({
     <a
       className={className}
       style={className ? style : { ...PILL, ...style }}
-      href={signupHref(next ?? '/my-move', source)}
+      href={signupHref(next ?? '/my', source)}
       onClick={(e) => {
         trackEvent('signup_cta_click', { source, path: window.location.pathname });
         if (!next) {

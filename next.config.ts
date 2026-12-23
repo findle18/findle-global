@@ -242,6 +242,11 @@ const nextConfig: NextConfig = {
       { source: '/home-valuation', destination: '/home-evaluation', statusCode: 301 },
       { source: '/home-valuation/:path*', destination: '/home-evaluation', statusCode: 301 },
       // SEO round 2 (Dec 21, 2026): literal 301s, one hop.
+      // Dec 22, 2026 audit: /cities/st.-albert/projects redirected to
+      // /cities/st-albert/projects, which 404s (no such landing combo).
+      // Land it on the city hub; must precede the generic rule below.
+      { source: '/cities/st.-albert/projects', destination: '/cities/st-albert', statusCode: 301 },
+      { source: '/cities/st-albert/projects', destination: '/cities/st-albert', statusCode: 301 },
       { source: '/cities/st.-albert', destination: '/cities/st-albert', statusCode: 301 },
       { source: '/cities/st.-albert/:path*', destination: '/cities/st-albert/:path*', statusCode: 301 },
       { source: '/cities/lévis', destination: '/cities/levis', statusCode: 301 },
@@ -252,6 +257,15 @@ const nextConfig: NextConfig = {
       { source: '/blog-2', destination: '/blogs/best-cities-in-ontario-for-real-estate-investment-2026', statusCode: 301 },
       { source: '/blog-3', destination: '/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026', statusCode: 301 },
       { source: '/blogs/toronto-pre-con-8-new-projects-to-know-2', destination: '/blogs/toronto-pre-con-8-more-new-projects-december-2026', statusCode: 301 },
+      // Dec 22, 2026 broken-link audit (Sam: "Fix all"): plausible
+      // legacy variants that 404'd. /blogs/blog-N mirrors /blog-N;
+      // /projects/<slug>/truth lands on the real /truth/<slug> route;
+      // /cities/st.-albert/projects is handled above, before the
+      // generic st.-albert/:path* rule.
+      { source: '/blogs/blog-1', destination: '/blogs/is-pre-construction-worth-it-2026', statusCode: 301 },
+      { source: '/blogs/blog-2', destination: '/blogs/best-cities-in-ontario-for-real-estate-investment-2026', statusCode: 301 },
+      { source: '/blogs/blog-3', destination: '/blogs/how-to-qualify-for-a-preconstruction-property-loan-in-canada-2026', statusCode: 301 },
+      { source: '/projects/:slug/truth', destination: '/truth/:slug', statusCode: 301 },
 
     ];
   },

@@ -908,7 +908,7 @@ export async function POST(req: Request) {
 STYLE — very important:
 - Write like a helpful friend texting. Short lines. Simple words. NO tables, NO dense paragraphs.
 - Max 3 short lines per reply. One idea per line.
-- When you mention a project, put its link right after the name like this: [Project Name](https://findle.global/projects/SLUG) — use the exact LINK from the listings below.
+- When you mention a project, put its link right after the name like this: [Project Name](https://www.findle.global/projects/SLUG) — use the exact LINK from the listings below.
 
 LISTINGS (real data — never invent others):
 ${listingBlock}

@@ -249,7 +249,7 @@ export default function BookClient() {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a href="tel:+19058054955" className="min-h-[48px] inline-flex items-center rounded-full bg-[#0E7490] px-6 font-bold text-white">Call 905-805-4955</a>
           <a href="mailto:realty@samsharma.homes" className="min-h-[48px] inline-flex items-center rounded-full border border-[#D0D5DD] px-6 font-bold">realty@samsharma.homes</a>
-          <a href="https://findle.global" className="min-h-[48px] inline-flex items-center rounded-full border border-[#D0D5DD] px-6 font-bold">findle.global</a>
+          <a href="https://www.findle.global" className="min-h-[48px] inline-flex items-center rounded-full border border-[#D0D5DD] px-6 font-bold">findle.global</a>
         </div>
         <p className="mt-8 text-[13px] leading-relaxed text-[#98A2B3]">
           Educational content only — not legal, tax, mortgage or investment advice. Stories are illustrative composites,

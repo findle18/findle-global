@@ -12,6 +12,11 @@ import {
 } from "../lib/builder-pages";
 import { canonicalDeveloperName, developerKey } from "../lib/developer-aliases";
 import { BLOG_SLUG_OVERRIDES } from "../lib/blog";
+import {
+  canonicalAgentHandle,
+  canonicalProjectSlug,
+  canonicalSitemapUrl,
+} from "../lib/sitemap-canonical";
 import { evaluateProjectIndexing } from "../lib/project-indexability";
 import {
   resolveSitemapPart,
@@ -311,7 +316,10 @@ function projectEntries(rows: CatalogueRow[]): MetadataRoute.Sitemap {
   const latest = new Map<string, string>();
   for (const row of rows) {
     if (!row.slug) continue;
-    const segment = slugPathSegment(row.slug);
+    // Dec 22, 2026 audit: retired duplicate slugs (e.g.
+    // northgate-trails-ajax) redirect to the canonical project URL;
+    // the sitemap lists the canonical URL only, deduped below.
+    const segment = slugPathSegment(canonicalProjectSlug(row.slug.trim()));
     if (!segment) continue;
     const isDuplicateRow = seen.has(segment);
     seen.add(segment);
@@ -509,7 +517,12 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
       .limit(1000);
     if (error) throw error;
     for (const row of data || []) {
-      const handle = String(row.handle || "").trim().toLowerCase();
+      // Dec 22, 2026 audit: the samsharma handle 301s to sam-sharma
+      // (already a static page route); canonicalise so the sitemap
+      // lists only /agents/sam-sharma, deduped below.
+      const handle = canonicalAgentHandle(
+        String(row.handle || "").trim().toLowerCase(),
+      );
       if (!handle || RESERVED_AGENT_HANDLES.has(handle)) continue;
       const segment = slugPathSegment(handle);
       if (!segment) continue;
@@ -598,5 +611,14 @@ export default async function sitemap(props: {
     fresh = null;
   }
   const resolved = resolveSitemapPart(part, fresh);
-  return fromSnapshotEntries(resolved.entries);
+  // Canonical-only safety net: whichever source served (fresh or the
+  // committed last-known-good snapshot, which still carries retired
+  // slugs), redirecting URLs are rewritten to their canonical form
+  // and deduped (Dec 22, 2026 broken-link audit).
+  return dedupe(
+    fromSnapshotEntries(resolved.entries).map((entry) => ({
+      ...entry,
+      url: canonicalSitemapUrl(entry.url),
+    })),
+  );
 }

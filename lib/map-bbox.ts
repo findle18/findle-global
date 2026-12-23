@@ -72,9 +72,12 @@ export function buildMapUrl(path: string, current: ParamInput, updates: Record<s
   return qs ? `${path}?${qs}` : path;
 }
 
-/** List/Map toggle href that keeps every filter param. */
+/** List/Map toggle href that keeps every filter param. List is the
+ *  default view, so it carries no `view` param — the clean-URL repair
+ *  on /rentals (and canonical search params) strips `view=list`, and
+ *  linking to it cost a 307 hop (Dec 22, 2026 broken-link audit). */
 export function viewHref(path: string, current: ParamInput, view: 'list' | 'map'): string {
-  return buildMapUrl(path, current, { view });
+  return buildMapUrl(path, current, { view: view === 'list' ? null : view });
 }
 
 /** "Search this area" href: current params + new bbox, staying in map view. */
