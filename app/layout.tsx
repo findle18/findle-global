@@ -85,6 +85,16 @@ export default function RootLayout({
       className="h-full antialiased"
     >
       <head>
+        {/* SW self-heal (Dec 23, 2026): the v1/v2 service workers broke
+            navigations in Sam's iOS in-app browser ("page couldn't
+            load") and re-registering the kill-switch worker kept a
+            controller alive. This inline script runs before any JS
+            chunk: it unregisters every worker, deletes every cache,
+            and reloads exactly once per session if a worker was
+            controlling this page, so the next load is worker-free.
+            It also recovers stale-chunk errors even when hydration
+            never starts. No worker is registered anywhere now. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{if('serviceWorker' in navigator){var hadController=!!navigator.serviceWorker.controller;navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){});if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k)})}).catch(function(){})}if(hadController&&!sessionStorage.getItem('findle-sw-healed')){sessionStorage.setItem('findle-sw-healed','1');location.reload()}}window.addEventListener('error',function(e){var m=String((e&&e.message)||'');if(/ChunkLoadError|Loading chunk|Failed to fetch dynamically imported module|Importing a module script failed/.test(m)&&!sessionStorage.getItem('findle-chunk-reloaded')){sessionStorage.setItem('findle-chunk-reloaded','1');location.reload()}},true)}catch(e){}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* SEO round 2: company JSON-LD in <head> first HTML. */}
