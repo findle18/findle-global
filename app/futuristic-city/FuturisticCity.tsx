@@ -19,14 +19,13 @@
 // still needed. No broker-payment text anywhere.
 import Link from 'next/link';
 import AuthHeaderSlot from '../components/AuthHeaderSlot';
-import ListingCard from '../components/ListingCard';
+import CityProjectGrid from './CityProjectGrid';
 import FwFooterSocial from '../components/FwFooterSocial';
 import MarketPulseCard from '../components/MarketPulseCard';
 import { marketPulse } from '../../lib/market-pulse';
 import { C3_CITY_SLUGS, CITY_NEIGHBOURS, getCityContent } from '../../lib/city-content';
 import type { CityPageData } from '../../lib/city-page';
 import type { LocalSeoLanding } from '../../lib/local-seo';
-import { displayStatus } from '../../lib/status';
 import { formatPrice } from '../../lib/format';
 import { projectUrl } from '../../lib/project-url';
 import { cleanCuratedParagraphs, hasStaleCount, liveLocalContext } from '../../lib/city-stats-copy';
@@ -64,19 +63,18 @@ function money(n: number): string {
   return `$${n.toLocaleString('en-CA')}`;
 }
 
-// B1 (Phase B): statusFilter honours ?status= on the city URL (the
-// /directory?city=x&status=y combined view, redirected here); showAll
-// expands the grid past the 12-card cap (?show=all). Both keep the
-// canonical at the bare city URL.
+// B1 (Phase B): ?status= / ?show=all on the city URL (the
+// /directory?city=x&status=y combined view, redirected here) filter /
+// expand the project grid; canonical stays the bare city URL. Cache
+// fix (Dec 22, 2026): those params are read client-side by
+// CityProjectGrid — reading server searchParams here made the route
+// dynamic (private, no-store) despite revalidate = 300. This server
+// component always renders the bare-URL view.
 export default function FuturisticCity({
   data,
-  statusFilter = null,
-  showAll = false,
   localSeoLandings = [],
 }: {
   data: CityPageData;
-  statusFilter?: string | null;
-  showAll?: boolean;
   /** Dec 3, 2026 (Ontario local SEO): this city's eligible landing
    *  pages (lib/local-seo threshold), linked with city-leading
    *  anchors. Empty for Alberta / sparse cities. */
@@ -102,26 +100,8 @@ export default function FuturisticCity({
   // Market Pulse (preview, Dec 13, 2026): dated snapshot computed
   // from the same live rows — no trend/forecast claims.
   const pulse = marketPulse(data, new Date(), today);
-  const statusLabel =
-    statusFilter === 'coming-soon'
-      ? 'Coming soon'
-      : statusFilter === 'sold-out'
-        ? 'Sold out'
-        : statusFilter === 'on-hold'
-          ? 'On hold'
-          : statusFilter === 'registration'
-            ? 'Registration'
-            : statusFilter === 'cancelled'
-              ? 'Cancelled'
-              : statusFilter === 'selling'
-                ? 'Selling'
-                : null;
-  const filteredListings = statusFilter
-    ? data.listings.filter((r) => displayStatus(r.selling_status).status === statusFilter.toUpperCase().replace(/-/g, '_'))
-    : data.listings;
-  const grid = showAll ? filteredListings : filteredListings.slice(0, GRID_LIMIT);
-  const showAllHref = statusFilter ? `?status=${statusFilter}&show=all` : '?show=all';
-  const bareCityHref = `/cities/${data.slug}`;
+  // ItemList JSON-LD describes the canonical bare-URL grid.
+  const grid = data.listings.slice(0, GRID_LIMIT);
   const curated = getCityContent(data.storedCity);
   const topBuilders = data.builders.slice(0, 5);
   const isTop15 = C3_CITY_SLUGS.has(data.slug);
@@ -728,57 +708,29 @@ export default function FuturisticCity({
           )}
 
           {/* Project grid — Selling first (lib/city-page sort), capped;
-              the directory carries the full list. */}
-          <section aria-label={`Pre-construction projects in ${cityName}`} className="city-section">
-            <div className="city-section-head">
-              <h2>{statusLabel ? `${statusLabel} projects in ${cityName}` : `${cityName} projects — selling first`}</h2>
-              {statusFilter ? (
-                <Link href={bareCityHref} className="city-text-link shrink-0">
-                  Show all {data.total} {cityName} projects →
-                </Link>
-              ) : !showAll && filteredListings.length > GRID_LIMIT ? (
-                <Link href={showAllHref} className="city-text-link shrink-0">
-                  View all {filteredListings.length} {cityName} projects →
-                </Link>
-              ) : null}
-            </div>
-            <div className="city-grid">
-              {grid.map((r) => (
-                <ListingCard
-                  key={r.id}
-                  listing={{
-                    id: `c21-${r.id}`,
-                    slug: r.slug,
-                    title: r.title,
-                    price_text: r.price_text ? formatPrice(r.price_text) : undefined,
-                    beds_text: r.beds_text,
-                    sqft_text: r.sqft_text,
-                    image_url: r.image_url || undefined,
-                    video_url: r.video_url || undefined,
-                    city: r.city,
-                    developer: r.developer,
-                    selling_status: r.selling_status,
-                    neighborhood: r.neighborhood || undefined,
-                  }}
-                />
-              ))}
-            </div>
-            <p className="city-grid-more">
-              {statusFilter ? (
-                <Link href={bareCityHref} className="city-btn city-btn-dark">
-                  Show all {data.total} {cityName} projects <span className="city-arr">↗</span>
-                </Link>
-              ) : !showAll && filteredListings.length > GRID_LIMIT ? (
-                <Link href={showAllHref} className="city-btn city-btn-dark">
-                  Browse all {filteredListings.length} {cityName} projects <span className="city-arr">↗</span>
-                </Link>
-              ) : showAll ? (
-                <Link href={bareCityHref} className="city-btn city-btn-dark">
-                  Show fewer {cityName} projects <span className="city-arr">↗</span>
-                </Link>
-              ) : null}
-            </p>
-          </section>
+              ?status= / ?show=all applied client-side in
+              CityProjectGrid so this page stays ISR-cached. Only the
+              card fields cross to the client (no deposit/highlight
+              payload). */}
+          <CityProjectGrid
+            cityName={cityName}
+            slug={data.slug}
+            total={data.total}
+            listings={data.listings.map((r) => ({
+              id: `c21-${r.id}`,
+              slug: r.slug,
+              title: r.title,
+              price_text: r.price_text ? formatPrice(r.price_text) : undefined,
+              beds_text: r.beds_text,
+              sqft_text: r.sqft_text,
+              image_url: r.image_url || undefined,
+              video_url: r.video_url || undefined,
+              city: r.city,
+              developer: r.developer,
+              selling_status: r.selling_status,
+              neighborhood: r.neighborhood || undefined,
+            }))}
+          />
 
           {/* Nearby cities — C3: per-city map (lib/city-content.ts
               CITY_NEIGHBOURS) for the top 15; other cities fall back

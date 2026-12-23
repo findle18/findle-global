@@ -242,6 +242,16 @@ const getDeveloperPageRoute = (developerName?: string): string | null => {
 
 export const revalidate = 300; // Phase 5: public ISR cache, price change visible <=5 min. No cookies/headers/searchParams read here; saved state is client-side.
 
+// Cache fix (Dec 22, 2026): revalidate alone left this route dynamic
+// (private/no-store) — a dynamic segment needs generateStaticParams
+// for on-demand ISR. Empty array = nothing prerendered at build, every
+// project generated on first hit then cached 300s (dynamicParams
+// defaults true, so unknown slugs still reach notFound()). Public
+// data only — saved/signed-in state is client-side, never cached.
+export function generateStaticParams() {
+  return [];
+}
+
 export default async function ProjectDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const project = await fetchProject(slug);
