@@ -88,7 +88,14 @@ async function buildQuery(svc: any, member: any, p: URLSearchParams) {
     if (leadIds.length) ors.push(`lead_id.in.(${leadIds.join(',')})`);
     q = q.or(ors.join(','));
   }
-  return q.order('created_at', { ascending: false }).order('id', { ascending: false });
+  // CRITICAL: return { q }, never the bare builder. A PostgREST query
+  // builder is thenable, so an async function returning it directly
+  // makes `await buildQuery(...)` EXECUTE the query and resolve to
+  // { data, error, count } — the caller's q.range(...) then throws
+  // "s.range is not a function" and the Leads page shows 0 contacts
+  // (live Dec 20 + Dec 22, 2026). Wrapping in an object stops the
+  // promise machinery from assimilating the builder.
+  return { q: q.order('created_at', { ascending: false }).order('id', { ascending: false }) };
 }
 
 /** Computed score for just the returned page (events/activities/
@@ -146,7 +153,7 @@ export async function GET(req: Request) {
       const rows: any[] = [];
       for (let pg = 1; rows.length < 5000; pg++) {
         const { from, to } = pageRange(pg, 500);
-        const q = await buildQuery(svc, member, p);
+        const { q } = await buildQuery(svc, member, p);
         const { data, error } = await q.range(from, to);
         if (error) throw error;
         rows.push(...(data || []));
@@ -160,7 +167,7 @@ export async function GET(req: Request) {
       // Hot = computed score >= 60. Candidates are narrowed in DB to
       // contacts carrying a positive signal, scored server-side, then
       // paged — browser still receives one 20-row page + exact total.
-      const q = await buildQuery(svc, member, p);
+      const { q } = await buildQuery(svc, member, p);
       const { data, error } = await q.or(
         'source.ilike.%vip%,source.ilike.%callback%,campaign.ilike.%vip%,' +
         'stage.eq.Contact requested,timeframe.not.is.null,pre_approved.eq.true,' +
@@ -174,7 +181,7 @@ export async function GET(req: Request) {
         { headers: { 'Cache-Control': 'private, no-store' } });
     }
     const { from, to } = pageRange(page);
-    const q = await buildQuery(svc, member, p);
+    const { q } = await buildQuery(svc, member, p);
     const { data, error, count } = await q.range(from, to);
     if (error) throw error;
     const rows = await withScores(svc, data || []);
