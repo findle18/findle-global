@@ -57,12 +57,13 @@ describe('buildAccountMenuItems', () => {
     ]);
   });
 
-  it('admin (no TEST broker): pipeline-counts label, Findle CRM + Admin both → /crm', () => {
+  it('admin (no TEST broker): CRM first + Admin both → /crm, pipeline-counts label', () => {
     const roles: NavRoles = { ...base, isAdmin: true, mortgageView: 'admin-counts' };
     const items = buildAccountMenuItems(roles);
+    // Sam Dec 23, 2026: CRM visible first in Account dropdown, admin only.
+    expect(items[0]).toEqual({ href: '/crm', label: 'CRM', sub: 'Findle CRM — leads & agents' });
     expect(hrefs(roles)).toEqual([
-      '/',
- '/my', '/finance', '/agents/workspace', '/mortgage', '/crm', '/crm',
+      '/crm', '/', '/my', '/finance', '/agents/workspace', '/mortgage', '/crm',
     ]);
     expect(items.find((i) => i.href === '/mortgage')?.sub).toBe('Pipeline counts');
     expect(items.find((i) => i.href === '/agents/workspace')?.sub).toBe('As Sam the agent');
