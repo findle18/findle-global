@@ -11,7 +11,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import { countdownLabel, providerLabel } from '../../../lib/client-app';
 import type { ProviderProfile } from '../../../lib/client-app';
@@ -280,7 +279,6 @@ function DealCard({ deal, onUploaded }: { deal: ClientDealView; onUploaded: () =
 }
 
 export default function MyDealFileClient() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [dealFile, setDealFile] = useState<ClientDealFile | null>(null);
@@ -290,8 +288,8 @@ export default function MyDealFileClient() {
       data: { session },
     } = await supabase.auth.getSession();
     if (!session?.user) {
-      router.push('/sign-in?next=/my/deal-file');
-      return;
+      window.location.replace('/sign-in?next=/my/deal-file');
+      return true;
     }
     const res = await fetch('/api/my/deal-file', {
       headers: { Authorization: `Bearer ${session.access_token}` },
@@ -301,12 +299,12 @@ export default function MyDealFileClient() {
       return;
     }
     setDealFile((await res.json()) as ClientDealFile);
-  }, [router]);
+  }, []);
 
   useEffect(() => {
     load().catch((err: unknown) => {
       setError(err instanceof Error ? err.message : 'Could not load your deal file.');
-    }).finally(() => setLoading(false));
+    }).then((redirecting) => { if (!redirecting) setLoading(false); });
   }, [load]);
 
   if (loading) {

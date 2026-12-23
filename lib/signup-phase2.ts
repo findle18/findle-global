@@ -9,7 +9,7 @@ export const ALERT_PROMISE =
 export const ALERT_PROMISE_HONEST =
   'Save the projects you like and set up price, deposit and launch alerts. Free — alert emails switch on soon, and we only email you about alerts you ask for.';
 
-export function safeNext(raw: string | null | undefined, fallback = '/my-move'): string {
+export function safeNext(raw: string | null | undefined, fallback = '/my'): string {
   if (!raw) return fallback;
   if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) return raw;
   return fallback;

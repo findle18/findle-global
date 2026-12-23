@@ -9,7 +9,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import ConsentLinks from '../../components/ConsentLinks';
 import {
@@ -24,7 +23,6 @@ import {
 } from '../../../lib/client-app';
 
 export default function MyProvidersClient() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -58,7 +56,7 @@ export default function MyProvidersClient() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        router.push('/sign-in?next=/my/providers');
+        window.location.replace('/sign-in?next=/my/providers');
         return;
       }
       setUserEmail(user.email || '');
@@ -66,7 +64,7 @@ export default function MyProvidersClient() {
       setLoading(false);
     }
     gate();
-  }, [router, load]);
+  }, [load]);
 
   async function submitEnquiry(e: React.FormEvent) {
     e.preventDefault();

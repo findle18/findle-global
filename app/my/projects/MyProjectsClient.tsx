@@ -9,7 +9,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../../lib/supabase';
 import {
   ALERT_TOGGLE_LABELS,
@@ -28,7 +27,6 @@ interface ProjectHit extends AlertListingRow {
 const TOGGLES: AlertToggleKey[] = ['alert_price_change', 'alert_new_release', 'alert_status_change'];
 
 export default function MyProjectsClient() {
-  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -73,14 +71,14 @@ export default function MyProjectsClient() {
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        router.push('/sign-in?next=/my/projects');
+        window.location.replace('/sign-in?next=/my/projects');
         return;
       }
       await loadSaved();
       setLoading(false);
     }
     gate();
-  }, [router, loadSaved]);
+  }, [loadSaved]);
 
   const search = useCallback((q: string) => {
     setQuery(q);
@@ -106,7 +104,7 @@ export default function MyProjectsClient() {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) {
-      router.push('/sign-in?next=/my/projects');
+      window.location.replace('/sign-in?next=/my/projects');
       return;
     }
     const { error: err } = await supabase.from('client_saved_projects').insert({
