@@ -6,9 +6,10 @@ import { sendAlertEmail, TEST_RECIPIENT } from '../lib/project-alerts-server';
 describe('signup phase2 pure logic', () => {
   it('safeNext same-site only', () => {
     expect(safeNext('/projects/x')).toBe('/projects/x');
-    expect(safeNext('//evil.com')).toBe('/my-move');
-    expect(safeNext('https://evil.com')).toBe('/my-move');
-    expect(safeNext(null)).toBe('/my-move');
+    expect(safeNext('//evil.com')).toBe('/my');
+    expect(safeNext('/\\evil.com')).toBe('/my');
+    expect(safeNext('https://evil.com')).toBe('/my');
+    expect(safeNext(null)).toBe('/my');
   });
   it('errors never reveal account existence', () => {
     expect(genericAuthError('User already registered', 'signup')).not.toMatch(/already|exists/i);

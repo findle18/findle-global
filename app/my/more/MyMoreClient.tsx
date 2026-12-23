@@ -21,11 +21,12 @@ const LINKS = [
 export default function MyMoreClient() {
   const router = useRouter();
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (!data?.user) router.push('/sign-in?next=/my/more');
-      else setUserEmail(data.user.email || null);
+      if (!data?.user) window.location.replace('/sign-in?next=/my/more');
+      else { setUserEmail(data.user.email || null); setChecking(false); }
     });
   }, [router]);
 
@@ -34,6 +35,7 @@ export default function MyMoreClient() {
     router.push('/sign-in');
   }
 
+  if (checking) return <main className="mx-auto max-w-xl px-4 py-8 text-white"><p className="text-white/70">Loading…</p></main>;
   return (
     <main className="mx-auto max-w-xl px-4 py-8 text-white">
       <h1 className="text-[26px] font-bold">More</h1>

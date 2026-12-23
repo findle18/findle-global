@@ -26,9 +26,9 @@ import { sendAlertEmail } from '../../../lib/project-alerts-server';
 
 /** Same-site path only (must start with / and not with //). */
 function safeNext(raw: string | null): string {
-  if (!raw) return '/my-move';
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
-  return '/my-move';
+  if (!raw) return '/my';
+  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) return raw;
+  return '/my';
 }
 
 export async function GET(request: Request) {

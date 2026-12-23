@@ -7,7 +7,6 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { supabase } from '../../lib/supabase';
 import type { AgentMessage, AgentProfile, AgentThread } from '../../lib/agents';
 import { Avatar } from '../agents/AgentBits';
@@ -19,20 +18,21 @@ type ThreadRow = AgentThread & {
 };
 
 export default function ClientMessagesPage() {
-  const router = useRouter();
   const [threads, setThreads] = useState<ThreadRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
+      let redirecting = false;
       try {
         const {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user) {
-          router.push('/sign-in?next=/messages');
-          return;
+          redirecting = true;
+          window.location.replace('/sign-in?next=/messages');
+          return; // keep loading state until navigation completes
         }
         const { data: trows, error: tErr } = await supabase
           .from('agent_threads')
@@ -70,11 +70,11 @@ export default function ClientMessagesPage() {
       } catch (err: any) {
         setError(err?.message || 'Could not load messages.');
       } finally {
-        setLoading(false);
+        if (!redirecting) setLoading(false);
       }
     }
     load();
-  }, [router]);
+  }, []);
 
   if (loading) {
     return (

@@ -88,10 +88,7 @@ function SignInContent() {
 
   useEffect(() => {
     setRememberMeState(getRememberMe());
-    // New-device visitors from header/generic links land on Create.
-    if (!searchParams.get('mode')) {
-      try { if (!localStorage.getItem(KNOWN_DEVICE_KEY)) setMode('signup'); } catch {}
-    }
+    // Default tab is Sign in; Create account only with mode=signup.
     // Capture account source once per session (landing/referrer/UTM).
     try {
       if (!sessionStorage.getItem('findle_account_source')) {
