@@ -69,6 +69,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = {
   themeColor: '#FFFFFF',
   colorScheme: 'only light',
+  // PWA (Dec 23, 2026): draw under the notch in standalone mode;
+  // safe-area padding lives in globals.css + PwaInstall.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({

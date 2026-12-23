@@ -420,3 +420,20 @@ html:not([data-consent]) { --findle-cookie-offset: 76px; }
   }
   button, [role="button"] { min-width: 44px; }
 }
+
+/* PWA safe-area (Dec 23, 2026): standalone app draws under notch /
+   home indicator (viewport-fit=cover in app/layout.tsx). Desktop and
+   browser tabs report 0 insets, so this is a no-op there. */
+:root {
+  --findle-safe-top: env(safe-area-inset-top, 0px);
+  --findle-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --findle-safe-left: env(safe-area-inset-left, 0px);
+  --findle-safe-right: env(safe-area-inset-right, 0px);
+}
+@media (display-mode: standalone) {
+  body {
+    padding-bottom: var(--findle-safe-bottom);
+    padding-left: var(--findle-safe-left);
+    padding-right: var(--findle-safe-right);
+  }
+}

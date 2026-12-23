@@ -148,7 +148,7 @@ describe('root manifest + apple-touch-icon assets', () => {
   it('public/manifest.json is valid and points at existing icons', () => {
     const manifest = JSON.parse(read('public/manifest.json'));
     expect(manifest.name).toBe('Findle');
-    expect(manifest.start_url).toBe('/');
+    expect(manifest.start_url).toBe('/?source=pwa');
     for (const icon of manifest.icons) {
       expect(existsSync(join(process.cwd(), 'public', icon.src))).toBe(true);
     }
