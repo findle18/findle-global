@@ -21,6 +21,7 @@ import { waMessagesForContact } from '../../lib/crm-phase4';
 import { draftGuard, handoffAlert, needsReply, suggestedDrafts, unifiedThread, type ThreadChannel } from '../../lib/crm-conversation';
 import { SyncStatusCard } from './WorkspaceWidgets';
 import { askCrm, pursuitScore, staleInfo } from '../../lib/crm-phase1-ai';
+import { rankWhoToCall } from '../../lib/crm-who-to-call';
 
 type Filter = 'today' | 'hot' | 'overdue' | 'new' | 'appointments';
 type Smart = 'reply' | 'hot' | 'untouched' | 'no-next' | 'new7' | 'preapproved' | 'noconsent' | null;
@@ -39,6 +40,7 @@ export default function CommandCentre() {
   const [chan, setChan] = useState<'all' | ThreadChannel>('all');
   const [ask, setAsk] = useState('');
   const [askRun, setAskRun] = useState('');
+  const [whoLimit, setWhoLimit] = useState<5 | 25>(5);
   const now = Date.now();
   const todayStr = torontoDay(now);
 
@@ -120,7 +122,28 @@ export default function CommandCentre() {
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [workable, openTasks, d.byContact, d.waMessages]);
-  const briefing = [...phase1Rows].sort((a, b) => b.pursuit.score - a.pursuit.score).slice(0, 5);
+  // Who to call today (Dec 22, 2026): deterministic Top 5 / Top 25,
+  // recomputed on open. Inputs are already RLS-scoped by useCrmData.
+  const whoToCall = useMemo(() => {
+    const earliestDue = new Map<string, string>();
+    for (const t of openTasks) {
+      const c = taskContact(t);
+      if (!c || !t.due_date) continue;
+      const prev = earliestDue.get(c.id);
+      if (!prev || t.due_date < prev) earliestDue.set(c.id, t.due_date);
+    }
+    return rankWhoToCall(phase1Rows.map((r) => ({
+      contact: r.contact,
+      consents: d.byContact.co.get(r.contact.id) || [],
+      pursuit: r.pursuit.score,
+      replyWaiting: r.replyWaiting,
+      earliestDueDate: earliestDue.get(r.contact.id) || null,
+      liveNow: isLiveNow(d.byContact.ev.get(r.contact.id) || [], now),
+      stale: !!r.stale,
+      lastTouchIso: r.lastTouchIso,
+    })), now, 25);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase1Rows, openTasks, d.byContact]);
   const staleRows = phase1Rows.filter((r) => r.stale)
     .sort((a, b) => (b.stale?.days || 0) - (a.stale?.days || 0));
   const askResult = askRun ? askCrm(askRun, phase1Rows, now) : null;
@@ -172,15 +195,15 @@ export default function CommandCentre() {
     { label: 'Appointments', value: appointments.length, f: 'appointments' },
   ];
 
-  const actions = (c: CrmContact) => {
+  const actions = (c: CrmContact, phoneOnly = false) => {
     const phone = phoneDigits((c.phones || [])[0]);
     const email = (c.emails || [])[0];
     const btn = 'inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold';
     return (
       <span className="flex shrink-0 flex-wrap gap-1.5">
         {phone && <a href={`tel:+${phone}`} aria-label={`Call ${c.name || 'lead'}`} className={`${btn} bg-[#0b0f2a] text-white`}>Call</a>}
-        {phone && <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${c.name || 'lead'}`} className={`${btn} bg-[#e4f8fb] text-[#0b7f9a] border border-[#34cee8]`}>WhatsApp</a>}
-        {email && <a href={`mailto:${email}`} aria-label={`Email ${c.name || 'lead'}`} className={`${btn} bg-white text-[#0b1330] border border-[#e4e7ee]`}>Email</a>}
+        {phone && !phoneOnly && <a href={`https://wa.me/${phone}`} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${c.name || 'lead'}`} className={`${btn} bg-[#e4f8fb] text-[#0b7f9a] border border-[#34cee8]`}>WhatsApp</a>}
+        {email && !phoneOnly && <a href={`mailto:${email}`} aria-label={`Email ${c.name || 'lead'}`} className={`${btn} bg-white text-[#0b1330] border border-[#e4e7ee]`}>Email</a>}
       </span>
     );
   };
@@ -264,24 +287,34 @@ export default function CommandCentre() {
 
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-2 [&>*]:min-w-0">
           <div>
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#5B6B8C]">Morning briefing · top 5 to call</p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#5B6B8C]">Who to call today · {todayStr}</p>
+              <span className="flex gap-1.5" role="group" aria-label="Who to call list size">
+                {([5, 25] as const).map((n) => (
+                  <button key={n} onClick={() => setWhoLimit(n)} aria-pressed={whoLimit === n}
+                    className={`h-9 rounded-full px-3 text-[13px] font-bold ${whoLimit === n ? 'bg-[#0b0f2a] text-white' : 'border border-[#e4e7ee] bg-white text-[#0b1330]'}`}>
+                    Top {n}
+                  </button>
+                ))}
+              </span>
+            </div>
             <ul className="mt-2 space-y-2">
-              {briefing.map((r, i) => (
-                <li key={r.contact.id} className="rounded-2xl border border-[#e4e7ee] bg-white px-4 py-3">
+              {whoToCall.slice(0, whoLimit).map((r) => (
+                <li key={r.contact.id} className={`rounded-2xl border px-4 py-3 ${r.rank <= 5 ? 'border-[#34cee8] bg-[#e4f8fb]' : 'border-[#e4e7ee] bg-white'}`}>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[13px] font-bold text-[#5B6B8C]">{i + 1}</span>
+                    <span className="text-[13px] font-bold text-[#5B6B8C]">{r.rank}</span>
                     <button onClick={() => { setSelectedId(r.contact.id); setDraft(''); setCopied(false); }}
                       className="font-semibold text-[#060d36] hover:text-[#0e7490]">{r.contact.name || 'Unnamed lead'}</button>
-                    <span className="rounded-full bg-[#e4f8fb] px-2.5 py-1 text-[12px] font-bold text-[#0b7f9a]">Pursuit {r.pursuit.score} · {r.pursuit.band}</span>
+                    <span className="rounded-full bg-[#0b0f2a] px-2.5 py-1 text-[12px] font-bold text-white">Call score {r.callScore}</span>
+                    <span className="rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-[#0b7f9a] border border-[#34cee8]">{r.window}</span>
+                    {r.phoneOnly && <span className="rounded-full bg-[#fff3ec] px-2.5 py-1 text-[12px] font-bold text-[#9a3412] border border-[#fdd5bd]">Phone only</span>}
                   </div>
-                  <p className="mt-1 text-[13px] text-[#5B6B8C]">{r.pursuit.why.join(' · ') || 'Workable lead'}</p>
-                  <p className="mt-1 text-[13px] font-semibold text-[#0b1330]">
-                    Next: {nextBestAction(r.contact, d.scoreOf(r.contact), d.byContact.ev.get(r.contact.id) || [], d.byContact.ac.get(r.contact.id) || [], now)}
-                  </p>
-                  <div className="mt-2">{actions(r.contact)}</div>
+                  <p className="mt-1 text-[13px] text-[#5B6B8C]">{r.reasons.join(' · ')}</p>
+                  <p className="mt-1 text-[13px] font-semibold text-[#0b1330]">Next: {r.nextAction}</p>
+                  <div className="mt-2">{actions(r.contact, r.phoneOnly)}</div>
                 </li>
               ))}
-              {briefing.length === 0 && <li className="text-sm text-[#5B6B8C]">No workable leads to brief yet.</li>}
+              {whoToCall.length === 0 && <li className="text-sm text-[#5B6B8C]">No callable leads to rank yet.</li>}
             </ul>
           </div>
           <div>
