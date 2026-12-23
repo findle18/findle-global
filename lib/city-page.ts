@@ -157,6 +157,20 @@ const fetchCityPageDataUncached = cache(
       .in('city', storedValues)
       .limit(1000);
     if (error || !data || data.length === 0) {
+      // Dec 23, 2026: accented stored values may differ in case from
+      // the override map ('SAINT JÉRÔME' vs 'Saint Jérôme') and .in()
+      // is case-sensitive — retry each known stored value with ilike
+      // (exact match, no wildcards) before giving up.
+      for (const value of storedValues) {
+        const retryValue = await supabase
+          .from('c21_portal_listings')
+          .select(LIST_SELECT)
+          .ilike('city', value)
+          .limit(1000);
+        if (!retryValue.error && retryValue.data && retryValue.data.length > 0) {
+          return buildCityPageData(slug, retryValue.data as CityListingRow[]);
+        }
+      }
       // Fall back to the old ilike path for values whose stored case
       // differs from the map (e.g. all-caps rows): never 404 a city
       // that has rows under a different case spelling.

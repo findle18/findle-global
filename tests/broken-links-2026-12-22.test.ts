@@ -23,6 +23,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 describe('city hub stored-value overrides (sitemap 404s)', () => {
   it('resolves the three 404 city slugs to their stored values', () => {
     expect(storedValuesForSlug('saint-jerome')).toContain('Saint-Jérôme');
+    expect(storedValuesForSlug('saint-jerome')).toContain('Saint Jérôme');
     expect(storedValuesForSlug('st-thomas')).toContain('St. Thomas');
     expect(storedValuesForSlug('trois-rivieres')).toContain('Trois-Rivières');
   });
