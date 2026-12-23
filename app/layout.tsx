@@ -85,6 +85,10 @@ export default function RootLayout({
       className="h-full antialiased"
     >
       <head>
+        {/* Client error beacon (Dec 23, 2026): log pageview, JS/resource
+            errors, SW controller state and link taps to /api/client-log
+            so Sam's phone failure is captured, not guessed. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var __cl=function(t,d){try{var b=JSON.stringify({t:t,url:location.href,sw:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),d:d||'',ts:Date.now()});if(navigator.sendBeacon)navigator.sendBeacon('/api/client-log',b);else fetch('/api/client-log',{method:'POST',body:b,keepalive:true}).catch(function(){});}catch(_){}};window.__cl=__cl;__cl('pageview',document.referrer);window.addEventListener('error',function(e){__cl('error',(e.message||'')+' @ '+(e.filename||'')+':'+(e.lineno||'')+' '+(e.target&&e.target.src||e.target&&e.target.href||''))},true);window.addEventListener('unhandledrejection',function(e){__cl('rejection',String(e.reason&&e.reason.message||e.reason||''))});document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest?e.target.closest('a[href]'):null;if(a)__cl('click',a.href);}catch(_){}},true);}catch(e){}" }} />
         {/* SW self-heal (Dec 23, 2026): the v1/v2 service workers broke
             navigations in Sam's iOS in-app browser ("page couldn't
             load"). This inline script runs before any JS chunk: it
