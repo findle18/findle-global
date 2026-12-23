@@ -25,17 +25,17 @@ const DOORS = [
 export type SharedNavDoor = (typeof DOORS)[number]['key'];
 
 const CSS = `
-.sn-crown{position:relative;overflow:hidden;border-radius:30px;
+.sn-crown{position:relative;overflow:visible;border-radius:30px;
  background:radial-gradient(420px 200px at 6% -60px,rgba(34,211,238,.38),transparent 62%),radial-gradient(420px 210px at 96% -50px,rgba(236,72,153,.22),transparent 62%),radial-gradient(380px 200px at 55% 130%,rgba(124,58,237,.16),transparent 65%),linear-gradient(160deg,rgba(255,255,255,.88),rgba(255,255,255,.62));
  backdrop-filter:blur(28px) saturate(1.9);-webkit-backdrop-filter:blur(28px) saturate(1.9);
  border:1px solid rgba(255,255,255,.95);
  box-shadow:0 22px 50px rgba(37,99,235,.16),inset 0 1px 0 #fff,inset 0 -16px 30px rgba(34,211,238,.10)}
-.sn-crown:before{content:"";position:absolute;inset:-64px -24px auto;height:110px;pointer-events:none;
+.sn-crown:before{content:"";position:absolute;inset:0;height:110px;border-radius:30px;pointer-events:none;
  background:linear-gradient(100deg,transparent,rgba(34,211,238,.42),rgba(236,72,153,.28),transparent);
  filter:blur(26px);transform:rotate(-6deg)}
 .sn-top{position:relative;display:flex;align-items:center;gap:10px;padding:13px 16px 0}
 .sn-word{font-weight:750;letter-spacing:-.04em;line-height:.95;color:#07102b;font-size:24px}
-.sn-word small{display:block;font-size:8px;letter-spacing:.32em;color:#667085;text-transform:uppercase;margin-top:3px;font-weight:700}
+.sn-word small{display:block;font-size:8px;letter-spacing:.32em;color:#475467;text-transform:uppercase;margin-top:3px;font-weight:700}
 .sn-acts{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
 .sn-acts a{white-space:nowrap;text-decoration:none;border-radius:999px;font-weight:700}
 .sn-acts .sn-signin{padding:10px 13px;font-size:13.5px;color:#07102b;background:rgba(255,255,255,.72);border:1px solid #fff;box-shadow:0 6px 18px rgba(8,17,46,.08)}
@@ -44,7 +44,7 @@ const CSS = `
 .sn-doors:before{content:"";position:absolute;left:9%;right:9%;top:14px;height:1px;
  background:linear-gradient(90deg,transparent,rgba(37,99,235,.45),rgba(34,211,238,.7),rgba(236,72,153,.45),transparent)}
 .sn-door{position:relative;flex:1 1 0;min-width:0;text-align:center;padding:7px 1px 6px;
- font-size:13.5px;font-weight:680;color:#475467;text-decoration:none;white-space:nowrap}
+ font-size:13.5px;font-weight:700;color:#344054;text-decoration:none;white-space:nowrap}
 .sn-door:before{content:"";position:absolute;top:-13px;left:50%;width:7px;height:7px;margin-left:-4.5px;
  border-radius:50%;background:#fff;border:2px solid #93c5fd;box-shadow:0 0 0 4px rgba(147,197,253,.22)}
 .sn-door[data-active="1"]{color:#07102b;font-weight:850}
@@ -59,12 +59,12 @@ const CSS = `
  .sn-doors{padding:24px 18px 15px;max-width:820px}
  .sn-door{font-size:15px}.sn-acts .sn-signin{font-size:14px;padding:11px 16px}
  .sn-call{font-size:14px;padding:12px 18px}}
-@media(max-width:400px){
- .sn-top{padding:11px 12px 0;gap:7px}.sn-word{font-size:20px}
- .sn-logo{width:38px!important;height:38px!important}
- .sn-acts{gap:6px}.sn-acts .sn-signin{padding:9px 10px;font-size:12.5px}
- .sn-call{padding:10px 11px;font-size:12.5px}
- .sn-door{font-size:12.5px}.sn-doors{padding:20px 4px 11px}}
+@media(max-width:430px){
+ .sn-top{padding:11px 10px 0;gap:6px}.sn-word{font-size:19px}
+ .sn-logo{width:34px!important;height:34px!important}
+ .sn-acts{gap:5px;min-width:0}.sn-acts .sn-signin{padding:9px 8px;font-size:12px}
+ .sn-call{padding:10px 9px;font-size:12px}
+ .sn-door{font-size:12px}.sn-doors{padding:20px 2px 11px}}
 `;
 
 export default function SharedNav({ active }: { active?: SharedNavDoor }) {
