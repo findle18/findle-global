@@ -21,10 +21,19 @@ describe('chunk-load resilience', () => {
     expect(read('app/components/LazySiteTracker.tsx')).toContain('.catch(');
   });
 
+  it('RSC guard never hard-navigates to the same pathname (loop)', () => {
+    const src = read('app/layout.tsx');
+    expect(src).toContain('u.pathname!==cur.pathname');
+  });
+
   it('root error boundary recovers chunk errors once, no loop', () => {
     const src = read('app/error.tsx');
     expect(src).toContain('ChunkLoadError');
     expect(src).toContain('sessionStorage');
     expect(src).toContain('_fresh');
+    // Blank-white loop guard: _fresh already in URL = recovery
+    // attempt, never auto-reload again (sessionStorage alone does
+    // not persist in Sam's iOS in-app browser).
+    expect(src).toContain("searchParams.has('_fresh')");
   });
 });

@@ -8,6 +8,14 @@
 // looked permanent. Recover once with a cache-busting hard navigation
 // (fresh HTML + fresh chunks); if it still fails, show a plain message
 // with a manual reload instead of looping.
+//
+// Dec 23, 2026 (blank-white follow-up): the once-only guard was
+// sessionStorage, which Sam's iOS in-app browser does not reliably
+// persist across a replace() navigation — every reload looked like
+// the first, so recovery looped and the page stayed blank white.
+// The guard now lives in the URL itself: if _fresh is already
+// present, this IS the recovery attempt — never auto-reload again,
+// show the message. sessionStorage stays as a second guard only.
 import { useEffect } from 'react';
 
 const RELOAD_KEY = 'findle-chunk-reload-at';
@@ -21,16 +29,22 @@ export default function ErrorPage({ error }: { error: Error & { digest?: string 
   useEffect(() => {
     console.error(error);
     if (!isChunkError(error)) return;
+    const url = new URL(window.location.href);
+    // Already the recovery attempt — do not loop (blank-white bug).
+    if (url.searchParams.has('_fresh')) return;
     try {
       const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
       if (Date.now() - last < 60_000) return;
       sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
     } catch {
-      return;
+      // Storage unavailable (in-app browser): the _fresh URL guard
+      // above still bounds recovery to exactly one attempt.
     }
-    const url = new URL(window.location.href);
     url.searchParams.set('_fresh', String(Date.now()));
-    window.location.replace(url.href);
+    // Brief delay so the message below paints first — an instant
+    // replace on a slow connection reads as a blank white page.
+    const t = setTimeout(() => window.location.replace(url.href), 800);
+    return () => clearTimeout(t);
   }, [error]);
 
   return (
@@ -41,7 +55,11 @@ export default function ErrorPage({ error }: { error: Error & { digest?: string 
       </p>
       <button
         type="button"
-        onClick={() => window.location.reload()}
+        onClick={() => {
+          const url = new URL(window.location.href);
+          url.searchParams.delete('_fresh');
+          window.location.replace(url.href);
+        }}
         style={{
           padding: '12px 28px',
           borderRadius: 999,
