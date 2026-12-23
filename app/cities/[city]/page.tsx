@@ -16,7 +16,7 @@ import CityHubDepth from './CityHubDepth';
 import { CityPhase4 } from '../../components/Phase4Sections';
 import { PHASE4_CITIES, PHASE4_CITY_TITLES } from '../../../lib/signup-phase4';
 
-export const revalidate = 3600; // hourly ISR, same as the homepage: project data changes daily, not per second.
+export const revalidate = 300; // Phase 5: 5-min ISR; ?status= views stay dynamic but share cached city data (lib/city-page).
 
 interface PageProps {
   params: Promise<{ city: string }>;

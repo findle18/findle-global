@@ -349,6 +349,7 @@ export default function FuturisticProjectDetail(props: FuturisticProjectDetailPr
                       src={active.src}
                       alt={projectImageAlt({ title, city, developer })}
                       loading="eager"
+                      sizes="(max-width: 768px) 100vw, 720px"
                       className="pd-media"
                     />
                   ) : noImageSrc ? (
