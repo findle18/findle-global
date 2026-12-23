@@ -103,11 +103,18 @@ export default function RootLayout({
             unregister() resolves, so a client-side (RSC) tap loads
             chunks through the worker's stale cache-first handler and
             Next falls back to a hard navigation through the worker —
-            "couldn't load". If a worker controls this page, intercept
-            the first same-origin link tap, wait for unregister +
-            cache clear, then hard-navigate worker-free. Pages with
-            no controller are untouched. */}
-        <script dangerouslySetInnerHTML={{ __html: "try{var sw=('serviceWorker' in navigator)?navigator.serviceWorker:null;var heal=Promise.all([sw?sw.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).catch(function(){}):null,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).catch(function(){}):null]);var arm=function(){if(!sw||!sw.controller||window.__findleSwGuard)return;window.__findleSwGuard=1;document.addEventListener('click',function(e){try{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var t=e.target;var a=(t&&t.closest)?t.closest('a[href]'):null;if(!a||a.target==='_blank')return;var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;if(u.pathname===location.pathname&&u.hash)return;e.preventDefault();e.stopPropagation();var done=false;var go=function(){if(!done){done=true;location.assign(u.href)}};heal.then(go);setTimeout(go,1500);}catch(_){}},true);};arm();if(sw)sw.addEventListener('controllerchange',arm);}catch(e){}" }} />
+            "couldn't load". PR17 intercepted only while a worker
+            controlled the page; Sam still hit "couldn't load"
+            elsewhere Dec 23 (controller already null, stale RSC/chunk
+            state remains), so EVERY same-origin link tap now
+            hard-navigates (location.assign) sitewide — no RSC tap
+            anywhere. Modifier/middle clicks, target!=_self,
+            download, and hash-only links are respected. If a worker
+            still controls the page, wait for unregister + cache
+            clear first. router.push() has no anchor to intercept,
+            so a failed non-prefetch RSC fetch (the push navigation
+            request) falls back to hard-navigating its URL. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var sw=('serviceWorker' in navigator)?navigator.serviceWorker:null;var heal=Promise.all([sw?sw.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}).catch(function(){}):null,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).catch(function(){}):null]);if(!window.__findleHardNav){window.__findleHardNav=1;document.addEventListener('click',function(e){try{if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var t=e.target;var a=(t&&t.closest)?t.closest('a[href]'):null;if(!a||a.hasAttribute('download'))return;if(a.target&&a.target!=='_self')return;var raw=a.getAttribute('href');if(!raw||raw.charAt(0)==='#')return;var u=new URL(a.href,location.href);if(u.origin!==location.origin)return;if(u.pathname===location.pathname&&u.search===location.search&&u.hash)return;if(u.href===location.href)return;e.preventDefault();e.stopPropagation();if(sw&&sw.controller){var done=false;var go=function(){if(!done){done=true;location.assign(u.href)}};heal.then(go);setTimeout(go,1500);}else{location.assign(u.href);}}catch(_){}},true);var of=window.fetch;if(of&&!window.__findleRscGuard){window.__findleRscGuard=1;window.fetch=function(input,init){var url='';try{url=typeof input==='string'?input:(input&&input.url)||String(input);}catch(_){}var isRsc=url.indexOf('_rsc=')!==-1;var pre=false;try{var h=(init&&init.headers)||(input&&input.headers);if(h){if(typeof h.get==='function')pre=!!h.get('next-router-prefetch');else if(Array.isArray(h))pre=h.some(function(x){return String(x[0]).toLowerCase()==='next-router-prefetch'});else pre=!!(h['Next-Router-Prefetch']||h['next-router-prefetch']);}}catch(_){}var p=of.apply(this,arguments);if(isRsc&&!pre){var hard=function(){try{var u=new URL(url,location.href);if(u.origin!==location.origin)return;u.searchParams.delete('_rsc');if(u.href!==location.href)location.assign(u.href);}catch(_){}};p=p.then(function(r){if(!r.ok)hard();return r;},function(err){hard();throw err;});}return p;};}}}catch(e){}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* SEO round 2: company JSON-LD in <head> first HTML. */}
