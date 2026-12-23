@@ -251,6 +251,10 @@ describe.skipIf(!hasEnv)('c21_portal_listings integrity (read-only)', () => {
       'Selling - South Tower Completed 2025': 'SELLING', // 1
       'Sold Out - Completed 2024': 'SOLD_OUT', // 1
       'Sold Out - Completed 2025': 'SOLD_OUT', // 1
+      // Added Dec 22, 2026 — launch-tracker Vaughan adds + Livewell
+      // Final Few update that day (CI red from Dec 22 daytime).
+      'Coming soon - builder listed Coming Soon': 'COMING_SOON', // 3
+      'Selling - Final Few': 'SELLING', // 1
     };
     const CANONICAL_CODES = new Set<DisplayStatus>([
       'COMING_SOON',

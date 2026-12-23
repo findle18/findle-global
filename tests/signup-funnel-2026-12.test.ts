@@ -19,12 +19,13 @@ describe('signup href', () => {
 });
 
 describe('create-account CTA surfaces', () => {
-  it('shared header slot renders Create free account beside Sign in', () => {
+  it('shared header slot renders Sign in / Join for guests', () => {
+    // Signup Phase 2 (Sam, Dec 22, 2026): header is "Sign in / Join",
+    // opening Create account for new-device visitors — replaces the
+    // Dec 10 Create-free-account-beside-Sign-in pair.
     const s = read('app/components/AuthHeaderSlot.tsx');
-    expect(s).toContain('CreateFreeAccountLink');
-    expect(s).toContain('Sign in');
-    // Phone guard: top-bar Sign in hides below 480px, menu keeps both.
-    expect(s).toContain('max-[479px]:hidden');
+    expect(s).toContain('Sign in / Join');
+    expect(s).toContain('href="/sign-in?src=header"');
   });
   it('SiteNavbar menu offers both; SharedNav surfaces route via Sign in', () => {
     expect(read('app/components/SiteNavbar.tsx')).toContain("source=\"header-menu\"");
@@ -98,10 +99,13 @@ describe('funnel events', () => {
       expect(s, e).toContain(`'${e}'`);
     }
   });
-  it('sign-in fires start/complete around signUp only', () => {
+  it('sign-in fires sign_up_start/sign_up (Phase 2 GA names)', () => {
+    // Signup Phase 2 (Sam, Dec 22, 2026) renamed funnel events to
+    // sign_up_start / sign_up / login, consent-gated, no PII.
     const s = read('app/sign-in/page.tsx');
-    expect(s).toContain("trackEvent('signup_start'");
-    expect(s).toContain("trackEvent('signup_complete'");
+    expect(s).toContain("trackEvent('sign_up_start'");
+    expect(s).toContain("trackEvent('sign_up'");
+    expect(s).toContain("trackEvent(isSignup ? 'sign_up' : 'login'");
   });
   it('no commission/co-op copy in new funnel files', () => {
     for (const p of [
