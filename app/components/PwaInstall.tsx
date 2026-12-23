@@ -36,10 +36,22 @@ export default function PwaInstall() {
     window.addEventListener('error', onError);
     window.addEventListener('unhandledrejection', onRejection);
 
+    // No service worker is registered (Dec 23, 2026): the v1/v2
+    // workers broke navigations in the iOS in-app browser, and
+    // re-registering the kill-switch kept a controller alive.
+    // Actively unregister anything left and clear its caches; the
+    // inline self-heal script in app/layout.tsx does the same
+    // before chunks load. /sw.js stays as a no-fetch kill switch
+    // for browsers that still update-check it.
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
-        .then((reg) => reg.update())
+      navigator.serviceWorker.getRegistrations()
+        .then((regs) => regs.forEach((r) => r.unregister()))
         .catch(() => {});
+      if ('caches' in window) {
+        caches.keys()
+          .then((keys) => keys.forEach((k) => caches.delete(k)))
+          .catch(() => {});
+      }
     }
     const standalone =
       window.matchMedia('(display-mode: standalone)').matches ||

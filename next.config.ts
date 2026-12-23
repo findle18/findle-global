@@ -333,6 +333,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // SW kill switch must never be served stale: a stuck browser's
+        // update check has to see the no-fetch worker immediately.
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+      {
         source: "/:path(images|assets|videos)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=2592000, stale-while-revalidate=604800" }],
       },

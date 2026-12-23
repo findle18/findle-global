@@ -72,8 +72,12 @@ describe('PWA install UI + shell', () => {
   const layout = read('app/layout.tsx');
   const globals = read('app/globals.css');
 
-  it('registers SW, Android prompt + iOS instructions, dismissible', () => {
-    expect(install).toContain("navigator.serviceWorker.register('/sw.js'");
+  it('registers no SW, unregisters leftovers, Android prompt + iOS instructions, dismissible', () => {
+    expect(install).not.toContain('serviceWorker.register');
+    expect(install).toContain('getRegistrations');
+    expect(install).toContain('r.unregister()');
+    expect(layout).toContain('findle-sw-healed');
+    expect(layout).toContain('getRegistrations');
     expect(install).toContain('beforeinstallprompt');
     expect(install).toContain('Add to Home Screen');
     expect(install).toContain('DISMISS_DAYS');
