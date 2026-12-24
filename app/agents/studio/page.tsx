@@ -59,6 +59,11 @@ export default function AgentStudioPage() {
   const [pfAreas, setPfAreas] = useState('');
   const [pfSpecialties, setPfSpecialties] = useState('');
   const [pfState, setPfState] = useState<'idle'|'saving'|'saved'|'error'>('idle');
+  const [imports, setImports] = useState<{id:string;source:string;caption:string|null;media_url:string|null;permalink:string|null;status:string}[]>([]);
+  const [impSource, setImpSource] = useState<'instagram'|'facebook'>('instagram');
+  const [impUrl, setImpUrl] = useState('');
+  const [impCaption, setImpCaption] = useState('');
+  const [impState, setImpState] = useState<'idle'|'saving'|'error'>('idle');
   const [myPosts, setMyPosts] = useState<AgentPost[]>([]);
   const [mentionMap, setMentionMap] = useState<Map<string, string[]>>(new Map());
   const [loading, setLoading] = useState(true);
@@ -165,6 +170,8 @@ export default function AgentStudioPage() {
           .limit(20);
         const rows = (data || []) as AgentPost[];
         setMyPosts(rows);
+        const { data: impRows } = await supabase.from('agent_social_imports').select('*').eq('agent_id', mine.id).eq('status', 'pending').order('created_at', { ascending: false }).limit(20);
+        setImports((impRows || []) as typeof imports);
         if (rows.length > 0) {
           const { data: mrows } = await supabase
             .from('agent_mentions')
@@ -1090,6 +1097,69 @@ export default function AgentStudioPage() {
           >
             {pfState === 'saving' ? 'Saving…' : 'Save profile'}
           </button>
+        </section>
+
+        <section className="bg-[#0E144E] border border-[#263C6D] rounded-2xl p-5 space-y-3">
+          <h2 className="text-xl font-bold">Social updates → your profile</h2>
+          <p className="text-[13px] text-[#9A9CA8]">Instagram/Facebook imports land here as <b>pending</b>. Nothing auto-publishes — a post reaches your Findle profile only when you approve it. Automatic sync switches on after Meta app review; until then, paste a post link to queue it.</p>
+          <div className="flex flex-wrap gap-2">
+            <select value={impSource} onChange={(e) => setImpSource(e.target.value as 'instagram'|'facebook')} className="bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]">
+              <option value="instagram">Instagram</option>
+              <option value="facebook">Facebook</option>
+            </select>
+            <input value={impUrl} onChange={(e) => setImpUrl(e.target.value)} placeholder="Post link (instagram.com/p/… or facebook.com/…)" className="flex-1 min-w-[200px] bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]" />
+          </div>
+          <input value={impCaption} onChange={(e) => setImpCaption(e.target.value)} placeholder="Caption (optional)" className="w-full bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]" />
+          {impState === 'error' && <p className="text-[13px] text-red-400">Could not queue — check the link (already queued posts are skipped).</p>}
+          <button
+            onClick={async () => {
+              if (!agent || !/^https?:\/\//i.test(impUrl.trim())) { setImpState('error'); return; }
+              setImpState('saving');
+              const { data, error: e } = await supabase.from('agent_social_imports').insert({
+                agent_id: agent.id, source: impSource, external_id: impUrl.trim(),
+                caption: impCaption.trim() || null, permalink: impUrl.trim(), status: 'pending',
+              }).select('*').single();
+              if (e || !data) { setImpState('error'); return; }
+              setImports([data as typeof imports[number], ...imports]);
+              setImpUrl(''); setImpCaption(''); setImpState('idle');
+            }}
+            disabled={impState === 'saving'}
+            className="px-5 py-2.5 rounded-full bg-white text-[#060D36] font-bold text-[14px] cursor-pointer disabled:opacity-60"
+          >
+            Queue for approval
+          </button>
+          {imports.length === 0 ? (
+            <p className="text-[13px] text-[#9A9CA8]">No pending social updates.</p>
+          ) : imports.map((im) => (
+            <div key={im.id} className="border border-[#263C6D] rounded-xl p-3 space-y-2">
+              <p className="text-[13px]"><b className="capitalize">{im.source}</b> · pending approval</p>
+              {im.caption && <p className="text-[14px]">{im.caption}</p>}
+              {im.permalink && <a href={im.permalink} target="_blank" rel="noreferrer" className="text-[13px] text-[#42E5F7] break-all">{im.permalink}</a>}
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    if (!agent) return;
+                    const { error: e } = await supabase.from('agent_posts').insert({
+                      agent_id: agent.id,
+                      body: im.caption || `Shared from ${im.source}: ${im.permalink || ''}`,
+                      media_url: im.media_url, media_kind: im.media_url ? 'image' : 'link',
+                    });
+                    if (e) return;
+                    await supabase.from('agent_social_imports').update({ status: 'published' }).eq('id', im.id);
+                    setImports(imports.filter((x) => x.id !== im.id));
+                  }}
+                  className="px-4 py-2 rounded-full bg-[#42E5F7] text-[#060D36] text-[13px] font-bold cursor-pointer"
+                >Approve → publish to profile</button>
+                <button
+                  onClick={async () => {
+                    await supabase.from('agent_social_imports').update({ status: 'rejected' }).eq('id', im.id);
+                    setImports(imports.filter((x) => x.id !== im.id));
+                  }}
+                  className="px-4 py-2 rounded-full bg-white text-[#060D36] text-[13px] font-bold cursor-pointer"
+                >Reject</button>
+              </div>
+            </div>
+          ))}
         </section>
 
         <section className="space-y-4">
