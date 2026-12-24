@@ -2,7 +2,7 @@
 // GET ?status=1 — gate status only. POST {test:true} — sends TEST
 // copies ONLY to Sam (hardcoded) so copy can be approved; never to
 // users. POST {} — one run: dry-run unless every gate is on
-// (PROJECT_ALERTS_ENABLED + MLS alert gates). First run seeds
+// (PROJECT_ALERTS_ENABLED only, separate from MKT_*). First run seeds
 // snapshots and sends nothing. Suppression + consent re-checked at
 // send time; unsubscribe link on every email.
 import { NextResponse } from 'next/server';
@@ -20,7 +20,7 @@ const SITE = 'https://www.findle.global';
 
 function authorized(req: Request): boolean {
   const header = req.headers.get('authorization') || '';
-  for (const secret of [process.env.CRON_SECRET, process.env.MKT_CRON_SECRET]) {
+  for (const secret of [process.env.CRON_SECRET, process.env.PROJECT_ALERTS_CRON_SECRET]) {
     if (!secret) continue;
     const a = Buffer.from(header), b = Buffer.from(`Bearer ${secret}`);
     if (a.length === b.length && timingSafeEqual(a, b)) return true;
