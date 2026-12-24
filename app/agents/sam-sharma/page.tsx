@@ -74,7 +74,7 @@ export default async function SamSharmaProfile() {
           <b>Service areas:</b> Brampton, Mississauga, Caledon, Vaughan, GTA<br />
           <b>Brokerage:</b> Century 21 Property Zone Realty Inc.<br />
           <b>Speaks / response time:</b> ask Sales to confirm — measured, never claimed.<br />
-          <b>Stories &amp; videos:</b> <Link href="/agents/samsharma">latest posts and videos →</Link> · <Link href="/agents/leaderboard">City leaderboard →</Link></p>
+          <b>Stories &amp; videos:</b> approve Instagram imports in Studio to publish here · <Link href="/agents/leaderboard">City leaderboard →</Link></p>
         </section>
         <nav style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 18 }}>
           <a href="#for-sale" style={{ background: '#060D36', color: '#fff', borderRadius: 999, padding: '10px 18px', fontWeight: 700, textDecoration: 'none', fontSize: 13 }}>For Sale</a>
