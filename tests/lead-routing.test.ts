@@ -43,6 +43,7 @@ function hqAgent(overrides: Partial<RoutingAgent> = {}): RoutingAgent {
     price_max_cents: null,
     monthly_capacity: null,
     is_active: true,
+    verified_pro: true,
     ...overrides,
   };
 }
@@ -58,6 +59,7 @@ function agentA(overrides: Partial<RoutingAgent> = {}): RoutingAgent {
     price_max_cents: null,
     monthly_capacity: null,
     is_active: true,
+    verified_pro: true,
     ...overrides,
   };
 }
@@ -73,6 +75,7 @@ function agentB(overrides: Partial<RoutingAgent> = {}): RoutingAgent {
     price_max_cents: null,
     monthly_capacity: null,
     is_active: true,
+    verified_pro: true,
     ...overrides,
   };
 }

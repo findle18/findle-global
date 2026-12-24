@@ -54,6 +54,7 @@ export type AgentWithPrefs = {
   monthly_capacity: number | null;
   is_active: boolean;
   has_prefs_row: boolean;
+  verified_pro: boolean;
 };
 
 export type RoutingSummary = {
@@ -115,7 +116,7 @@ type ServiceClient = NonNullable<ReturnType<typeof serviceRoleClient>>;
 async function fetchInputs(service: ServiceClient, now: Date) {
   const { data: profiles, error: profilesError } = await service
     .from('agent_profiles')
-    .select('id, handle, display_name, status')
+    .select('id, handle, display_name, status, avatar_url, brokerage, bio, areas_served, identity_verified, brokerage_verified, subscription_status, subscription_expires_at')
     .order('created_at', { ascending: true })
     .limit(FETCH_LIMIT);
   if (profilesError) throw new Error(`Could not load agent profiles: ${profilesError.message}`);
@@ -142,6 +143,12 @@ async function fetchInputs(service: ServiceClient, now: Date) {
       price_max_cents: (prefs?.price_max_cents as number | null | undefined) ?? null,
       monthly_capacity: (prefs?.monthly_capacity as number | null | undefined) ?? null,
       is_active: (prefs?.is_active as boolean | undefined) ?? true,
+      verified_pro:
+        p.subscription_status === 'active' &&
+        (!p.subscription_expires_at || new Date(p.subscription_expires_at as string) > now) &&
+        p.identity_verified === true &&
+        p.brokerage_verified === true &&
+        Boolean(p.avatar_url && p.brokerage && p.bio && ((p.areas_served as string[] | null)?.length ?? 0) > 0),
       has_prefs_row: Boolean(prefs),
     };
   });

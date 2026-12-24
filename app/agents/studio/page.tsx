@@ -54,6 +54,11 @@ function formatBytes(n: number): string {
 export default function AgentStudioPage() {
   const router = useRouter();
   const [agent, setAgent] = useState<AgentProfile | null>(null);
+  const [pfVideo, setPfVideo] = useState('');
+  const [pfLanguages, setPfLanguages] = useState('');
+  const [pfAreas, setPfAreas] = useState('');
+  const [pfSpecialties, setPfSpecialties] = useState('');
+  const [pfState, setPfState] = useState<'idle'|'saving'|'saved'|'error'>('idle');
   const [myPosts, setMyPosts] = useState<AgentPost[]>([]);
   const [mentionMap, setMentionMap] = useState<Map<string, string[]>>(new Map());
   const [loading, setLoading] = useState(true);
@@ -148,6 +153,10 @@ export default function AgentStudioPage() {
           return;
         }
         setAgent(mine);
+        setPfVideo(mine.intro_video_url || '');
+        setPfLanguages((mine.languages || []).join(', '));
+        setPfAreas((mine.areas_served || []).join(', '));
+        setPfSpecialties((mine.specialties || []).join(', '));
         const { data } = await supabase
           .from('agent_posts')
           .select('*, music:agent_music_tracks!music_track_id(title, storage_url)')
@@ -1051,6 +1060,37 @@ export default function AgentStudioPage() {
             Posts are public on Findle. Keep prices and dates to what the builder has published.
           </p>
         </form>
+
+        <section className="bg-[#0E144E] border border-[#263C6D] rounded-2xl p-5 space-y-3">
+          <h2 className="text-xl font-bold">Your public profile</h2>
+          <p className="text-[13px] text-[#9A9CA8]">Intro video, languages, areas served and specialties show on your profile. Verified Pro and Featured are subscription-gated (waitlist on your profile) — they cannot be self-granted.</p>
+          <input value={pfVideo} onChange={(e) => setPfVideo(e.target.value)} placeholder="Intro video URL (mp4 or YouTube/Vimeo link)" className="w-full bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]" />
+          <input value={pfLanguages} onChange={(e) => setPfLanguages(e.target.value)} placeholder="Languages, comma separated (only ones you speak)" className="w-full bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]" />
+          <input value={pfAreas} onChange={(e) => setPfAreas(e.target.value)} placeholder="Areas served, comma separated" className="w-full bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]" />
+          <input value={pfSpecialties} onChange={(e) => setPfSpecialties(e.target.value)} placeholder="Specialties, comma separated" className="w-full bg-[#060D36] border border-[#263C6D] rounded-xl px-3 py-2.5 text-[14px]" />
+          {pfState === 'saved' && <p className="text-[13px] text-[#42E5F7] font-semibold">Profile saved.</p>}
+          {pfState === 'error' && <p className="text-[13px] text-red-400">Could not save — video must be an http(s) link.</p>}
+          <button
+            onClick={async () => {
+              if (!agent) return;
+              const video = pfVideo.trim();
+              if (video && !/^https?:\/\//i.test(video)) { setPfState('error'); return; }
+              setPfState('saving');
+              const parse = (raw: string) => [...new Set(raw.split(',').map((v) => v.trim().slice(0, 60)).filter(Boolean))].slice(0, 12);
+              const { error: e } = await supabase.from('agent_profiles').update({
+                intro_video_url: video || null,
+                languages: parse(pfLanguages),
+                areas_served: parse(pfAreas),
+                specialties: parse(pfSpecialties),
+              }).eq('id', agent.id);
+              setPfState(e ? 'error' : 'saved');
+            }}
+            disabled={pfState === 'saving'}
+            className="px-5 py-2.5 rounded-full bg-[#42E5F7] text-[#060D36] font-bold text-[14px] cursor-pointer disabled:opacity-60"
+          >
+            {pfState === 'saving' ? 'Saving…' : 'Save profile'}
+          </button>
+        </section>
 
         <section className="space-y-4">
           <h2 className="text-xl font-bold">Your posts ({myPosts.length})</h2>

@@ -49,6 +49,8 @@ export type RoutingAgent = {
   /** NULL = unlimited. */
   monthly_capacity: number | null;
   is_active: boolean;
+  /** Verified Pro subscriber (item 13). HQ is exempt as fallback. */
+  verified_pro?: boolean;
 };
 
 /** A routing-log row as the engine needs it (subset of public.lead_routing_log). */
@@ -301,7 +303,9 @@ export function pickAgent(
   const territory = project?.city ?? null;
   const priceCents = priceForLead(lead, project);
 
-  const activeAgents = agents.filter((a) => a.is_active && a.status === 'active');
+  const activeAgents = agents.filter(
+    (a) => a.is_active && a.status === 'active' && (a.verified_pro === true || a.agent_profile_id === hqProfileId),
+  );
   if (activeAgents.length === 0) return { agent: null, reason: 'No active agents.' };
 
   // Unresolvable project: HQ only, never a guessed territory.

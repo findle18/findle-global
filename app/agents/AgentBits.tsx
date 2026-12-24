@@ -11,12 +11,15 @@ import {
   SOCIAL_LABELS,
   isDirectVideoFile,
   isSafeImageFilter,
+  isFeaturedSponsor,
+  isVerifiedPro,
   normalizeSocials,
   splitBodyByMentions,
   type AgentProfile,
   type AgentPost,
   type AgentWithCounts,
 } from '../../lib/agents';
+import { samProfileShareText } from '../../lib/share-card';
 
 export function Avatar({
   agent,
@@ -44,6 +47,24 @@ export function Avatar({
       style={{ width: size, height: size, fontSize: Math.round(size / 2.4) }}
     >
       {(agent.display_name || '?').trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+export function VerifiedProBadge({ agent }: { agent: AgentProfile }) {
+  if (!isVerifiedPro(agent)) return null;
+  return (
+    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#060D36] text-[#42E5F7] text-[11px] font-bold align-middle">
+      ✓ Verified Pro
+    </span>
+  );
+}
+
+export function FeaturedSponsorLabel({ agent }: { agent: AgentProfile }) {
+  if (!isFeaturedSponsor(agent)) return null;
+  return (
+    <span className="inline-flex px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] text-[11px] font-bold align-middle">
+      Featured · Sponsored{agent.featured_city ? ` · ${agent.featured_city}` : ''}
     </span>
   );
 }
@@ -155,8 +176,10 @@ export function ShareProfileButton({
     try {
       if (typeof navigator !== 'undefined' && 'share' in navigator) {
         await navigator.share({
-          title: 'Sam Sharma on Findle',
-          text: 'Follow me on Findle — Sam Sharma, Pre-Con • Resale • Commercial. Follow for the latest updates and queries — and help me rank on the leaderboard.',
+          title: `${agent.display_name} on Findle`,
+          text: agent.handle === 'samsharma'
+            ? samProfileShareText()
+            : `Follow ${agent.display_name} on Findle for pre-construction, resale and rental updates.`,
           url,
         });
         return;
@@ -463,7 +486,7 @@ export function AgentCard({
         <Avatar agent={agent} size={56} />
         <span className="min-w-0">
           <span className="block font-bold text-[16px] text-[#101828] truncate">
-            {agent.display_name}
+            {agent.display_name} <VerifiedProBadge agent={agent} /> <FeaturedSponsorLabel agent={agent} />
           </span>
           <span className="block text-[12px] text-[#667085] truncate">
             @{agent.handle}
