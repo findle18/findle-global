@@ -7,7 +7,6 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { supabase, isAdmin } from '../../../lib/supabase';
 
 type PendingProfile = {
@@ -26,7 +25,6 @@ type PendingProfile = {
 const btnCls = 'rounded-xl bg-[#42E5F7] px-4 py-2 text-[14px] font-bold text-[#060D36]';
 
 export default function AdminAgentsPage() {
-  const router = useRouter();
   const [pending, setPending] = useState<PendingProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,7 +51,7 @@ export default function AdminAgentsPage() {
           data: { user },
         } = await supabase.auth.getUser();
         if (!user || !isAdmin(user)) {
-          router.push('/admin/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
+          window.location.assign('/admin/login?next=' + encodeURIComponent(window.location.pathname + window.location.search));
           return;
         }
         await load();
@@ -64,7 +62,7 @@ export default function AdminAgentsPage() {
       }
     }
     init().catch(() => undefined);
-  }, [load, router]);
+  }, [load]);
 
   async function act(profile: PendingProfile, action: 'approve' | 'reject') {
     setNotice(null);
