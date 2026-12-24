@@ -21,7 +21,7 @@ import SignupConsentBoxes, { recordSignupConsent } from '../components/SignupCon
 import { CONSENT_TEXT_VERSION, MARKETING_CONSENT_TEXT } from '../../lib/consent-capture';
 import Footer from '../components/Footer';
 import { trackEvent } from '../../lib/analytics';
-import { ALERT_PROMISE_HONEST, genericAuthError, pageTypeForPath, parseAccountSource, safeNext } from '../../lib/signup-phase2';
+import { ALERT_PROMISE, genericAuthError, pageTypeForPath, parseAccountSource, safeNext } from '../../lib/signup-phase2';
 
 const AUTH_TIMEOUT_MS = 15000;
 function withTimeout<T>(promise: PromiseLike<T>, ms = AUTH_TIMEOUT_MS): Promise<T> {
@@ -283,7 +283,7 @@ function SignInContent() {
                 {mode === 'signup' ? 'Create your free Findle account' : 'Welcome back'}
               </h2>
               <p className="type-body text-[15px] text-[#475467] mb-6">
-                {mode === 'signup' ? ALERT_PROMISE_HONEST
+                {mode === 'signup' ? ALERT_PROMISE
                   : 'Sign in to see your saved homes, alerts and journey — on any device.'}
               </p>
               <div className="flex gap-2 mb-6" role="tablist" aria-label="Sign in or create account">

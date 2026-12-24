@@ -37,7 +37,10 @@ describe('project alerts', () => {
   it('gates off by default', () => {
     const g = projectAlertGateStatus({});
     expect(g.sendingEnabled).toBe(false);
-    expect(g.blockers.length).toBeGreaterThan(3);
+    expect(g.blockers.length).toBe(3);
+    // Separate gates: MKT_* off must not block consented project alerts.
+    const on = projectAlertGateStatus({ PROJECT_ALERTS_ENABLED: 'true', MKT_CASL_MAILING_ADDRESS: '1 Main St', RESEND_API_KEY: 'x' });
+    expect(on.sendingEnabled).toBe(true);
   });
   it('first sighting seeds silently; price/deposit/launch detected', () => {
     const cur = { slug: 'x', title: 'X', city: 'Brampton', priceText: '$649,990', depositText: '5%', status: 'Now Selling' };

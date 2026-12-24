@@ -1,16 +1,15 @@
 // lib/project-alerts.ts — Signup Phase 2 project alert emails (pure).
 // Price/deposit/launch alerts for saved projects + welcome + weekly
-// city launch list + HST reminder. Sending is gated exactly like MLS
-// alerts PLUS PROJECT_ALERTS_ENABLED; any gate off = dry-run, nothing
+// city launch list + HST reminder. Sending is gated ONLY by
+// PROJECT_ALERTS_ENABLED (separate from MLS alerts + CRM marketing
+// automation MKT_* gates, Dec 23 2026 Sam approval, consented only);
+// any gate off = dry-run, nothing
 // sent. Every email carries sender details + unsubscribe (CASL).
 
 export interface ProjectAlertGateStatus { sendingEnabled: boolean; blockers: string[] }
 export function projectAlertGateStatus(env: Record<string, string | undefined>): ProjectAlertGateStatus {
   const blockers: string[] = [];
   if (env.PROJECT_ALERTS_ENABLED !== 'true') blockers.push('PROJECT_ALERTS_ENABLED is off (default) — Sam has not switched project alerts ON');
-  if (env.ALERTS_SENDING_ENABLED !== 'true') blockers.push('ALERTS_SENDING_ENABLED is off (default)');
-  if (env.MKT_AUTOMATION_ENABLED !== 'true') blockers.push('MKT_AUTOMATION_ENABLED is off (default)');
-  if (env.MKT_EMAIL_ENABLED !== 'true') blockers.push('MKT_EMAIL_ENABLED is off (default)');
   if (!env.MKT_CASL_MAILING_ADDRESS?.trim()) blockers.push('MKT_CASL_MAILING_ADDRESS not set (CASL footer incomplete)');
   if (!env.RESEND_API_KEY) blockers.push('RESEND_API_KEY not configured');
   return { sendingEnabled: blockers.length === 0, blockers };
