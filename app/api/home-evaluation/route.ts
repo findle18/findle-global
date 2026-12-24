@@ -45,7 +45,7 @@ async function estimateFor(facts: HomeReportFacts): Promise<HomeReportResult> {
   const cutoff = await freshnessCutoff(sb, ['sale']);
   let q = sb
     .from('mls_listings')
-    .select('listing_key,listing_id,address,city,list_price,beds,baths,building_area_total,property_sub_type,list_office_name,latitude,longitude,synced_at')
+    .select('listing_key,listing_id,address,city,list_price,beds,baths,building_area_total,property_sub_type,list_office_name,latitude,longitude,postal_code,city_region,synced_at')
     .eq('status', 'Active')
     .eq('listing_kind', 'sale')
     .ilike('city', facts.city.replace(/[%_]/g, ''))

@@ -31,6 +31,7 @@ export async function GET(req: Request) {
   }
   const u = new URL(req.url);
   const n=(k:string)=>{const v=Number(u.searchParams.get(k));return Number.isFinite(v)&&v>0?v:undefined};
-  const res = await fetchListings('vow', { city: u.searchParams.get('city') ?? undefined, q: u.searchParams.get('q') ?? undefined, min:n('min'), max:n('max'), beds:n('beds'), baths:n('baths'), parking:n('parking'), sqft:n('sqft'), basement:u.searchParams.get('basement')??undefined, lot:n('lot'), type:u.searchParams.get('type') ?? undefined, sort:u.searchParams.get('sort') ?? undefined, sold: true, top: 24 });
+  const lat=n('lat'),lng=n('lng'); const bbox=lat&&lng?{minLat:lat-0.045,maxLat:lat+0.045,minLng:lng-0.06,maxLng:lng+0.06}:undefined;
+  const res = await fetchListings('vow', { bbox, city: u.searchParams.get('city') ?? undefined, region: u.searchParams.get('region') ?? undefined, q: u.searchParams.get('q') ?? undefined, min:n('min'), max:n('max'), beds:n('beds'), baths:n('baths'), parking:n('parking'), sqft:n('sqft'), basement:u.searchParams.get('basement')??undefined, lot:n('lot'), type:u.searchParams.get('type') ?? undefined, sort:u.searchParams.get('sort') ?? undefined, sold: true, top: 60 });
   return NextResponse.json(res, { headers: { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
 }

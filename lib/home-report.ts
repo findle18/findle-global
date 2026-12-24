@@ -36,6 +36,8 @@ export interface HomeReportCompRow {
   list_office_name?: string | null;
   latitude?: number | string | null;
   longitude?: number | string | null;
+  postal_code?: string | null;
+  city_region?: string | null;
 }
 
 export interface HomeReportEstimate {
@@ -142,7 +144,7 @@ export function selectHomeReportComps(
       address: r.address ?? undefined,
       brokerage: r.list_office_name ?? undefined,
       mls: r.listing_id ?? String(r.listing_key),
-      sold: false,
+      sold: false, city: r.city ?? undefined, neighbourhood: r.city_region ?? undefined, postalCode: r.postal_code ?? undefined,
     });
   }
   const nearBeds = pool.filter(
@@ -172,7 +174,7 @@ export function homeReportEstimate(
   // also computes a verdict/gap against a subject price; those are
   // stripped here and never exposed. Only the range is returned.
   const est = estimateFromComps(
-    { price: 0, beds: facts.beds, baths: facts.baths, sqft: facts.sqft, city: facts.city },
+    { price: 0, beds: facts.beds, baths: facts.baths, sqft: facts.sqft, city: facts.city, postalCode: (facts.address.match(/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/)?.[0]) },
     comps,
   );
   if (!est.ok || est.low == null || est.high == null) {

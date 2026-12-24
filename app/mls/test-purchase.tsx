@@ -64,7 +64,7 @@ export function TestPurchasePanel(p: TestPurchaseProps) {
     const { data } = await supabase.auth.getSession();
     if (!data.session) { setSoldMsg('Sign in with a free account first — sold data is registered-clients-only (VOW).'); setBusy(false); return; }
     if (!vowTerms) { setSoldMsg('Accept the VOW terms checkbox first.'); setBusy(false); return; }
-    const qs = new URLSearchParams({ city: p.subject.city ?? '', type: p.subject.subType ?? '' });
+    const qs = new URLSearchParams({ city: p.subject.city ?? '', type: p.subject.subType ?? '', region: p.subject.neighbourhood ?? '', ...(p.subject.lat&&p.subject.lng?{lat:String(p.subject.lat),lng:String(p.subject.lng)}:{}) });
     if (p.subject.beds) qs.set('beds', String(Math.max(1, p.subject.beds - 1)));
     const r = await fetch(`/api/mls/sold?${qs}`, {
       headers: { Authorization: `Bearer ${data.session.access_token}`, 'x-vow-terms': 'accepted' },
@@ -79,7 +79,7 @@ export function TestPurchasePanel(p: TestPurchaseProps) {
         beds: x.BedroomsTotal as number, baths: x.BathroomsTotalInteger as number,
         sqft: x.LivingArea as number, lat: x.Latitude as number, lng: x.Longitude as number,
         address: x.UnparsedAddress as string, brokerage: x.ListOfficeName as string,
-        mls: (x.ListingId as string) ?? String(x.ListingKey), closeDate: x.CloseDate as string,
+        mls: (x.ListingId as string) ?? String(x.ListingKey), closeDate: x.CloseDate as string, city:x.City as string, subType:x.PropertySubType as string, neighbourhood:x.CityRegion as string, postalCode:x.PostalCode as string, parking:x.ParkingTotal as number, yearBuilt:x.YearBuilt as number,
       }));
     setSoldComps(comps);
     setSoldMsg(comps.length ? `${comps.length} sold comparables added — estimate updated. Sold data is for your personal viewing only.` : 'No sold comparables returned for this area/type.');
@@ -121,7 +121,7 @@ export function TestPurchasePanel(p: TestPurchaseProps) {
               <div><div style={{ fontSize: 13, color: '#52657D', fontWeight: 800 }}>RANGE</div>
                 <div style={{ fontSize: 20, fontWeight: 800 }}>{fmt(est.low)} – {fmt(est.high)}</div></div>
               <div><div style={{ fontSize: 13, color: '#52657D', fontWeight: 800 }}>CONFIDENCE</div>
-                <div style={{ fontSize: 20, fontWeight: 800 }}>{est.confidence}</div></div>
+                <div style={{ fontSize: 20, fontWeight: 800 }}>{est.confidence}{est.confidenceScore!=null?` · ${est.confidenceScore}/100`:''}</div></div>
             </div>
             <p style={{ fontWeight: 800, color: est.verdict === 'above' ? '#B3261E' : est.verdict === 'below' ? '#0B7A55' : '#0B1533' }}>
               Asking {fmt(price)} is {est.verdict === 'in-line' ? 'inside' : est.verdict} the estimate range
@@ -131,7 +131,7 @@ export function TestPurchasePanel(p: TestPurchaseProps) {
         ) : (
           <p style={{ fontWeight: 800 }}>No estimate shown for this home yet.</p>
         )}
-        <p style={note}>{est.confidenceReason} <b>Estimate, not an appraisal.</b> Adjustments: size at 60% of each comparable&apos;s $/sq ft (capped ±15%), ±1.5% per bedroom, ±1% per bathroom; closer and more similar homes weigh more{soldComps.length ? '; sold homes weigh more than asking prices' : ''}.</p>
+        <p style={note}>{est.confidenceReason} <b>Estimate, not an appraisal.</b> Neighbourhood only — same area/type, beds/baths within 1. Adjustments: size, beds, baths, lot, parking, age; sold + closer + recent weigh more{soldComps.length ? '; sold homes weigh more than asking prices' : ''}.</p>
         {est.comps.length > 0 && (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14, minWidth: 520 }}>
