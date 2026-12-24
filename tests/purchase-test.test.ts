@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateFromComps, financeTest, purchaseVerdict, type CompHome } from '../lib/purchase-test';
+import { estimateFromComps, isNeighbourhoodComp, financeTest, purchaseVerdict, type CompHome } from '../lib/purchase-test';
 
 const comp = (i: number, price: number): CompHome => ({
   key: `c${i}`, price, beds: 3, baths: 2, sqft: 1500,
@@ -18,6 +18,17 @@ describe('estimateFromComps', () => {
     expect(e.ok).toBe(true);
     expect(e.low!).toBeLessThan(e.likely!); expect(e.high!).toBeGreaterThan(e.likely!);
     expect(e.likely!).toBeGreaterThan(760000); expect(e.likely!).toBeLessThan(860000);
+  });
+  it('neighbourhood only: far/other-area comps excluded', () => {
+    const far={...comp(99,500000),lat:43.9,lng:-79.9,neighbourhood:'Other'};
+    expect(isNeighbourhoodComp({...subject,neighbourhood:'Lionhead'},far)).toBe(false);
+    const comps=[...Array.from({length:10},(_,i)=>({...comp(i,1100000+i*5000),neighbourhood:'Lionhead'})),far];
+    const e=estimateFromComps({...subject,price:1199900,neighbourhood:'Lionhead'},comps);
+    expect(e.ok).toBe(true); expect(e.likely!).toBeGreaterThan(1000000); expect(e.scope).toContain('Neighbourhood only');
+  });
+  it('withholds when only citywide comps', () => {
+    const comps=Array.from({length:12},(_,i)=>({...comp(i,700000),lat:43.9+i*0.01,lng:-79.9}));
+    expect(estimateFromComps(subject,comps).ok).toBe(false);
   });
   it('flags asking above range', () => {
     const comps = Array.from({ length: 10 }, (_, i) => comp(i, 600000 + i * 5000));

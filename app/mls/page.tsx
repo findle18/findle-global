@@ -23,9 +23,9 @@ export default async function MlsPage({ searchParams }: { searchParams: Promise<
   const spx={...sp,lot:lotFt?String(lotFt):undefined};
   const res=await fetchListings('idx',{bbox,city:sp.city,q:sp.q,sort:sp.sort,parking:num(sp.parking),sqft:num(sp.sqft),basement:sp.basement,lot:lotFt,min:num(sp.min),max:num(sp.max),beds:num(sp.beds),baths:num(sp.baths),type:sp.type,dom:num(sp.dom),drop:sp.drop==='1',kw:activeKeywords(k=>sp[k]),openHouse:sp.oh==='weekend'?'weekend':undefined,top:shown});
   const badges=await openHouseBadges(res.listings.map(l=>l.ListingKey));
-  const compPool=res.listings.filter(x=>(x.ListPrice??0)>50000).map(x=>({key:x.ListingKey,price:x.ListPrice??0,beds:x.BedroomsTotal,baths:x.BathroomsTotalInteger,sqft:x.LivingArea}));
+  const compPool=res.listings.filter(x=>(x.ListPrice??0)>50000).map(x=>({key:x.ListingKey,price:x.ListPrice??0,beds:x.BedroomsTotal,baths:x.BathroomsTotalInteger,sqft:x.LivingArea,lat:x.GeoSource==='address'||!x.GeoSource?x.Latitude:undefined,lng:x.GeoSource==='address'||!x.GeoSource?x.Longitude:undefined,city:x.City,subType:x.PropertySubType,neighbourhood:x.CityRegion,postalCode:x.PostalCode}));
   const deals:Record<string,string>={};
-  for(const l of res.listings){const d=goodDealLabel(estimateFromComps({price:l.ListPrice??0,beds:l.BedroomsTotal,baths:l.BathroomsTotalInteger,sqft:l.LivingArea},compPool));if(d)deals[l.ListingKey]=d;}
+  for(const l of res.listings){const d=goodDealLabel(estimateFromComps({key:l.ListingKey,price:l.ListPrice??0,beds:l.BedroomsTotal,baths:l.BathroomsTotalInteger,sqft:l.LivingArea,lat:l.GeoSource==='address'||!l.GeoSource?l.Latitude:undefined,lng:l.GeoSource==='address'||!l.GeoSource?l.Longitude:undefined,city:l.City,subType:l.PropertySubType,neighbourhood:l.CityRegion,postalCode:l.PostalCode},compPool));if(d)deals[l.ListingKey]=d;}
   return <main className={styles.page}><script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({'@context':'https://schema.org','@type':'WebPage',name:'MLS® Resale Homes | Findle',url:'https://www.findle.global/mls',description:'Active MLS® resale listings on Findle under an approved IDX agreement.'})}} /><Header/>
   <section className={styles.hero}><div className={styles.heroIn}>
     <div className={styles.eyebrow}>Findle MLS® · Resale only</div>

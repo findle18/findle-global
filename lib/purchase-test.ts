@@ -23,6 +23,11 @@ export interface SubjectHome {
   lng?: number;
   city?: string;
   subType?: string;
+  neighbourhood?: string;
+  postalCode?: string;
+  lotSqft?: number;
+  parking?: number;
+  yearBuilt?: number;
 }
 export interface CompHome extends SubjectHome {
   key: string;
@@ -47,6 +52,8 @@ export interface Estimate {
   high?: number;
   confidence: 'High' | 'Medium' | 'Low';
   confidenceReason: string;
+  scope?: string;
+  confidenceScore?: number;
   verdict?: 'below' | 'in-line' | 'above';
   gapPct?: number;
   comps: AdjustedComp[];
@@ -68,6 +75,12 @@ function weightedQuantile(rows: { v: number; w: number }[], q: number): number {
   for (const r of sorted) { acc += r.w; if (acc / total >= q) return r.v; }
   return sorted[sorted.length - 1].v;
 }
+export function sqftFromRange(range?:string, exact?:number): number|undefined {
+  if(exact) return exact; if(!range) return undefined;
+  const nums=(range.replace(/,/g,'').match(/\d+/g)??[]).map(Number).filter(n=>n>=200&&n<=20000);
+  if(nums.length>=2) return Math.round((nums[0]+nums[1])/2);
+  return nums[0];
+}
 const round1k = (n: number) => Math.round(n / 1000) * 1000;
 
 /** Adjust each comp toward the subject, plainly and capped. */
@@ -88,21 +101,63 @@ export function adjustComp(subject: SubjectHome, comp: CompHome): AdjustedComp {
     adj += (subject.baths - comp.baths) * 0.01 * comp.price;
     adjustments.push(`${subject.baths > comp.baths ? '+' : '−'} ${Math.abs(subject.baths - comp.baths)} bath`);
   }
+  if (subject.lotSqft && comp.lotSqft) {
+    const raw=(subject.lotSqft-comp.lotSqft)*12; const capped=Math.max(-0.08*comp.price,Math.min(0.08*comp.price,raw));
+    if(Math.abs(capped)>1000){adj+=capped;adjustments.push(`${capped>0?'+':'−'} lot`);}
+  }
+  if (subject.parking!=null && comp.parking!=null && subject.parking!==comp.parking) {
+    adj+=(subject.parking-comp.parking)*0.004*comp.price; adjustments.push(`${subject.parking>comp.parking?'+':'−'} parking`);
+  }
+  if (subject.yearBuilt && comp.yearBuilt && Math.abs(subject.yearBuilt-comp.yearBuilt)>=10) {
+    const capped=Math.max(-0.05*comp.price,Math.min(0.05*comp.price,(subject.yearBuilt-comp.yearBuilt)*0.001*comp.price));
+    adj+=capped; adjustments.push(`${capped>0?'+':'−'} age`);
+  }
   const dist = distanceKm(subject.lat, subject.lng, comp.lat, comp.lng);
-  let weight = comp.sold ? 1.4 : 1; // sold evidence outweighs asking
-  if (dist != null) weight *= 1 / (1 + dist / 2);
+  let weight = comp.sold ? 1.6 : 1; // sold evidence outweighs asking
+  if (comp.sold && comp.closeDate) {
+    const months=(Date.now()-new Date(comp.closeDate).getTime())/2592e6;
+    if(Number.isFinite(months)) weight*= months<=3?1.25:months<=6?1:months<=12?0.7:0.4;
+  }
+  if (dist != null) weight *= 1 / (1 + dist);
   if (subject.beds != null && comp.beds != null) weight *= 1 / (1 + Math.abs(subject.beds - comp.beds) * 0.7);
   if (subject.sqft && comp.sqft) weight *= 1 / (1 + Math.abs(subject.sqft - comp.sqft) / Math.max(subject.sqft, 1));
   return { ...comp, adjustedPrice: Math.round(adj), weight, distanceKm: dist, adjustments };
 }
 
 export const MIN_COMPS = 8;
+const norm=(v?:string)=>(v??'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const fsa=(v?:string)=>(v??'').replace(/\s/g,'').slice(0,3).toUpperCase();
+/** Neighbourhood-only gate (Sam Dec 24, 2026): same named neighbourhood,
+ *  or within 2 km when exact coordinates exist. Never citywide fallback.
+ *  Same type, beds/baths within 1, size within 35% when known. */
+export function isNeighbourhoodComp(subject: SubjectHome, comp: CompHome): boolean {
+  if (subject.city && comp.city && norm(subject.city)!==norm(comp.city)) return false;
+  if (subject.subType && comp.subType && norm(subject.subType)!==norm(comp.subType)) return false;
+  if (subject.beds!=null && comp.beds!=null && Math.abs(subject.beds-comp.beds)>1) return false;
+  if (subject.baths!=null && comp.baths!=null && Math.abs(subject.baths-comp.baths)>1) return false;
+  if (subject.sqft && comp.sqft && Math.abs(subject.sqft-comp.sqft)/subject.sqft>0.35) return false;
+  const sameHood = !!subject.neighbourhood && !!comp.neighbourhood && norm(subject.neighbourhood)===norm(comp.neighbourhood);
+  const dist = distanceKm(subject.lat,subject.lng,comp.lat,comp.lng);
+  if (sameHood) return dist==null || dist<=5;
+  if (dist!=null) return dist<=2;
+  // No coordinates: same full postal code area (first 3 + next char) is
+  // the tightest honest proxy; FSA alone is too wide.
+  return !!subject.postalCode && !!comp.postalCode && fsa(subject.postalCode)===fsa(comp.postalCode)
+    && norm(subject.postalCode).slice(3,4)===norm(comp.postalCode).slice(3,4) && !!norm(subject.postalCode).slice(3,4);
+}
 export function estimateFromComps(subject: SubjectHome, comps: CompHome[]): Estimate {
-  const usable = comps.filter((c) => c.price > 50000 && c.key !== (subject as CompHome).key);
-  const adjusted = usable.map((c) => adjustComp(subject, c)).sort((a, b) => b.weight - a.weight).slice(0, 24);
+  const usable = comps.filter((c) => c.price > 50000 && c.key !== (subject as CompHome).key && isNeighbourhoodComp(subject,c));
+  let adjusted = usable.map((c) => adjustComp(subject, c)).sort((a, b) => b.weight - a.weight).slice(0, 24);
+  // Outlier trim: drop adjusted prices >35% from the median (different
+  // micro-market / luxury / teardown) when enough comps remain.
+  if (adjusted.length>=MIN_COMPS) {
+    const med=weightedQuantile(adjusted.map(c=>({v:c.adjustedPrice,w:c.weight})),0.5);
+    const kept=adjusted.filter(c=>Math.abs(c.adjustedPrice-med)/med<=0.35);
+    if (kept.length>=MIN_COMPS) adjusted=kept;
+  }
   if (adjusted.length < MIN_COMPS) {
     return { ok: false, compsUsed: adjusted.length, confidence: 'Low', comps: adjusted,
-      confidenceReason: `Only ${adjusted.length} comparable ${adjusted.length === 1 ? 'home' : 'homes'} on file — Findle needs at least ${MIN_COMPS} before showing a range, so no estimate is shown rather than inventing one.` };
+      confidenceReason: `Only ${adjusted.length} neighbourhood comparable ${adjusted.length === 1 ? 'home' : 'homes'} — Findle compares within the neighbourhood only and needs at least ${MIN_COMPS}, so no estimate is shown rather than using homes from other areas.` };
   }
   const rows = adjusted.map((c) => ({ v: c.adjustedPrice, w: c.weight }));
   const likely = weightedQuantile(rows, 0.5);
@@ -113,17 +168,28 @@ export function estimateFromComps(subject: SubjectHome, comps: CompHome[]): Esti
   low = Math.min(low, likely * 0.97); high = Math.max(high, likely * 1.03);
   const spread = (high - low) / likely;
   const soldShare = adjusted.filter((c) => c.sold).length / adjusted.length;
-  const confidence: Estimate['confidence'] =
-    adjusted.length >= 16 && spread <= 0.14 ? 'High' : spread <= 0.24 ? 'Medium' : 'Low';
+  const dists=adjusted.map(c=>c.distanceKm).filter((d):d is number=>d!=null);
+  const maxDist=dists.length?Math.max(...dists):undefined;
+  let score=0;
+  score+=Math.min(30,adjusted.length*1.5);
+  score+=soldShare*30;
+  score+=spread<=0.12?25:spread<=0.2?18:spread<=0.3?10:4;
+  score+=maxDist!=null&&maxDist<=2?10:maxDist!=null&&maxDist<=5?6:3;
+  score+=subject.sqft?5:0;
+  const confidenceScore=Math.round(Math.min(100,score));
+  const confidence: Estimate['confidence'] = confidenceScore>=70?'High':confidenceScore>=45?'Medium':'Low';
+  const scope=`Neighbourhood only${subject.neighbourhood?`: ${subject.neighbourhood}`:''}${maxDist!=null?`, all within ${maxDist.toFixed(1)} km`:''} — no homes from other areas.`;
   const confidenceReason =
-    `${adjusted.length} comparable homes (${Math.round(soldShare * 100)}% sold, rest asking), ` +
-    `adjusted for size, beds and baths; middle half of adjusted prices spans ${Math.round(spread * 100)}% of the estimate. ` +
+    `${scope} ${adjusted.length} comparable homes (${Math.round(soldShare * 100)}% sold, rest asking), ` +
+    `same type, beds/baths within 1, adjusted for size, beds, baths, lot, parking and age; ` +
+    `middle half spans ${Math.round(spread * 100)}% of the estimate. Confidence ${confidenceScore}/100. ` +
     (subject.sqft ? '' : 'Subject sq ft not in feed, so size adjustment is limited. ') +
+    (soldShare===0?'Asking prices only — sign in for sold (VOW) comps to sharpen this. ':'') +
     'Condition and renovations are not visible to any automated model.';
   const gapPct = ((subject.price - likely) / likely) * 100;
   const verdict = subject.price < low ? 'below' : subject.price > high ? 'above' : 'in-line';
   return { ok: true, compsUsed: adjusted.length, low: round1k(low), likely: round1k(likely), high: round1k(high),
-    confidence, confidenceReason, verdict, gapPct: Math.round(gapPct * 10) / 10, comps: adjusted.slice(0, 8) };
+    confidence, confidenceReason, scope, confidenceScore, verdict, gapPct: Math.round(gapPct * 10) / 10, comps: adjusted.slice(0, 8) };
 }
 
 // ---- Finance -------------------------------------------------------------
