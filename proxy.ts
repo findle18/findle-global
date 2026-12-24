@@ -129,8 +129,11 @@ export function proxy(req: NextRequest) {
       url.pathname = '/sign-in';
       url.search = `?next=${encodeURIComponent(pathname)}`;
     } else {
+      // Preserve the admin destination (e.g. /admin/agents approval queue)
+      // through login — without ?next= Sam landed in the CRM default and
+      // never reached the page he tapped (Dec 24, 2026).
       url.pathname = '/admin/login';
-      url.search = '';
+      url.search = `?next=${encodeURIComponent(pathname + req.nextUrl.search)}`;
     }
     return NextResponse.redirect(url);
   }

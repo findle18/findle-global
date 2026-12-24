@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { supabase, isAdmin } from '../../../lib/supabase';
 import { getCaptchaConfig, captchaOptions } from '../../../lib/captcha';
 import { mfaChallengeRequired, verifyTotpCode } from '../../../lib/mfa';
@@ -20,12 +20,12 @@ import CaptchaWidget from '../../components/CaptchaWidget';
 // redirects through ?next=.
 function safeNext(raw: string | null): string {
   if (!raw) return '/crm';
-  if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+  // Internal admin path only — reject //, /\ and full URLs (open redirect).
+  if (raw.startsWith('/admin') && !raw.startsWith('//') && !raw.startsWith('/\\')) return raw;
   return '/crm';
 }
 
 function AdminLoginContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   // D1 + D5 (navigation plan, 2026-11-28): after login, return to the
   // page the admin came from; default is the Findle CRM (/crm),
@@ -69,7 +69,7 @@ function AdminLoginContent() {
         return;
       }
 
-      router.push(next);
+      window.location.assign(next);
     } catch (err: any) {
       setError(err.message || 'AUTH FAILED');
       setCaptchaToken(null);
@@ -85,7 +85,7 @@ function AdminLoginContent() {
     setError(null);
     try {
       await verifyTotpCode(mfaCode);
-      router.push(next);
+      window.location.assign(next);
     } catch (err: any) {
       setError(err.message || 'That code did not work — try the current code from your authenticator app.');
       setMfaCode('');
