@@ -215,12 +215,20 @@ export default function AgentProfilePage({
               onCountChange={setFollowerCount}
             />
             <ShareProfileButton agent={agent} />
-            {!isOwn && <MessageAgentButton agentId={agent.id} handle={agent.handle} />}
+            {!isOwn && <MessageAgentButton agentId={agent.id} handle={agent.handle} label={`Chat with ${agent.display_name.split(' ')[0]}`} agentUserId={agent.user_id} className="px-5 py-2.5 rounded-full bg-[#42E5F7] border border-[#42E5F7] text-[13px] font-extrabold text-[#04263B] hover:brightness-110 cursor-pointer disabled:opacity-60" />}
             {!isOwn && (
               <button onClick={() => setBookOpen(!bookOpen)} className="px-5 py-2.5 rounded-full bg-[#42E5F7] text-[#060D36] text-[13px] font-bold cursor-pointer">Book a call</button>
             )}
             {!isOwn && waDigits.length >= 10 && (
               <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noreferrer" className="px-5 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-[#101828] text-[13px] font-bold">WhatsApp</a>
+            )}
+            {isOwn && (
+              <Link
+                href="/agents/messages"
+                className="px-5 py-2.5 rounded-full bg-[#42E5F7] text-[#04263B] text-[13px] font-extrabold hover:brightness-110"
+              >
+                Client chats →
+              </Link>
             )}
             {isOwn && (
               <Link
@@ -397,7 +405,7 @@ export default function AgentProfilePage({
           <div className="max-w-[700px] mx-auto flex gap-2">
             <button onClick={() => setBookOpen(true)} className="flex-1 py-3 rounded-full bg-[#42E5F7] text-[#060D36] text-[14px] font-bold cursor-pointer">Book a call</button>
             {waDigits.length >= 10 && <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noreferrer" className="flex-1 py-3 rounded-full bg-[#128C4B] text-white text-[14px] font-bold text-center">WhatsApp</a>}
-            <span className="flex-1 [&>*]:w-full [&>*]:justify-center"><MessageAgentButton agentId={agent.id} handle={agent.handle} /></span>
+            <span className="flex-1 [&>*]:w-full [&>*]:justify-center"><MessageAgentButton agentId={agent.id} handle={agent.handle} label="Chat" agentUserId={agent.user_id} className="w-full py-3 rounded-full bg-[#42E5F7] border border-[#42E5F7] text-[14px] font-extrabold text-[#04263B] hover:brightness-110 cursor-pointer disabled:opacity-60" /></span>
           </div>
         </div>
       )}

@@ -5,6 +5,7 @@ import styles from '../../mls/mls.module.css';
 import { Header, Disclaimer, ListingGrid } from '../../mls/ui';
 import { WhatsAppAlertOptIn } from '../../components/Phase2Bayut';
 import ShareButton from '../../components/ShareButton';
+import { MessageAgentButton } from '../AgentBits';
 import { samProfileShareText, SAM_SHARE } from '../../../lib/share-card';
 import { supabase } from '../../../lib/supabase';
 
@@ -37,13 +38,17 @@ export default async function SamSharmaProfile() {
   let reels: Reel[] = [];
   let introVideo: string | null = null;
   let languages: string[] = [];
+  let samAgentId: string | null = null;
+  let samUserId: string | null = null;
   try {
     const { data: prof } = await supabase
       .from('agent_profiles')
-      .select('id, intro_video_url, languages')
+      .select('id, user_id, intro_video_url, languages')
       .eq('handle', 'samsharma')
       .maybeSingle();
     if (prof) {
+      samAgentId = (prof as any).id || null;
+      samUserId = (prof as any).user_id || null;
       introVideo = (prof as any).intro_video_url || null;
       languages = ((prof as any).languages || []) as string[];
       const { data: postRows } = await supabase
@@ -78,6 +83,7 @@ export default async function SamSharmaProfile() {
 {languages.length > 0 ? <>Speaks {languages.join(' · ')}. </> : null}Response time is measured from real conversations — no unverified stats are published here.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
+              {samAgentId ? <MessageAgentButton agentId={samAgentId} handle="samsharma" label="Chat with Sam" returnTo="/agents/sam-sharma" agentUserId={samUserId} className="px-5 py-3 rounded-full bg-[#42E5F7] border border-[#42E5F7] text-[14px] font-extrabold text-[#04263B] hover:brightness-110 cursor-pointer disabled:opacity-60" /> : null}
               <a href="tel:+19058054955" style={{ background: '#0B1533', border: '1px solid rgba(66,229,247,.55)', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>Call Sales</a>
               <a href="https://wa.me/19058054955" style={{ background: '#128C4B', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>WhatsApp Sales</a>
               <Link href="/my-listings" style={{ background: '#fff', border: '1px solid #fff', color: '#0B1533', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>My Listings</Link>
@@ -164,6 +170,18 @@ export default async function SamSharmaProfile() {
         </p>
         <Disclaimer />
       </div>
+      {samAgentId ? (
+        <>
+          <div style={{ height: 84 }} />
+          <div style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 40, background: 'rgba(255,255,255,.96)', backdropFilter: 'blur(8px)', borderTop: '1px solid #DCE8EE', padding: '12px 16px calc(12px + env(safe-area-inset-bottom))' }}>
+            <div style={{ maxWidth: 700, margin: '0 auto', display: 'flex', gap: 8 }}>
+              <span style={{ flex: 1, display: 'flex' }}><MessageAgentButton agentId={samAgentId} handle="samsharma" label="Chat with Sam" returnTo="/agents/sam-sharma" agentUserId={samUserId} className="flex-1 py-3 rounded-full bg-[#42E5F7] border border-[#42E5F7] text-[14px] font-extrabold text-[#04263B] hover:brightness-110 cursor-pointer disabled:opacity-60" /></span>
+              <a href="https://wa.me/19058054955" style={{ flex: 1, padding: '12px 0', borderRadius: 999, background: '#128C4B', color: '#fff', fontWeight: 800, fontSize: 14, textAlign: 'center', textDecoration: 'none' }}>WhatsApp</a>
+              <a href="tel:+19058054955" style={{ flex: 1, padding: '12px 0', borderRadius: 999, background: '#0B1533', color: '#fff', fontWeight: 800, fontSize: 14, textAlign: 'center', textDecoration: 'none' }}>Call Sales</a>
+            </div>
+          </div>
+        </>
+      ) : null}
     </main>
   );
 }

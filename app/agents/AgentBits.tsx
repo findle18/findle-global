@@ -214,9 +214,21 @@ export function ShareProfileButton({
 export function MessageAgentButton({
   agentId,
   handle,
+  label = 'Message',
+  className,
+  returnTo,
+  agentUserId,
 }: {
   agentId: string;
   handle: string;
+  /** Button text, e.g. "Chat with Sam" on a profile hero. */
+  label?: string;
+  /** Extra classes so a hero/sticky bar can size the button. */
+  className?: string;
+  /** Where sign-in returns to (defaults to the agent profile). */
+  returnTo?: string;
+  /** The agent's own auth user id — tapping your own button opens your client inbox. */
+  agentUserId?: string | null;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -231,7 +243,13 @@ export function MessageAgentButton({
         data: { user },
       } = await supabase.auth.getUser();
       if (!user) {
-        router.push(`/sign-in?next=${encodeURIComponent(`/agents/${handle}`)}`);
+        router.push(`/sign-in?next=${encodeURIComponent(returnTo || `/agents/${handle}`)}`);
+        return;
+      }
+      // The agent tapping their own Chat button goes to their client
+      // inbox (/agents/messages), never a thread with themselves.
+      if (agentUserId && user.id === agentUserId) {
+        router.push('/agents/messages');
         return;
       }
       const { data: existing } = await supabase
@@ -273,9 +291,9 @@ export function MessageAgentButton({
         type="button"
         onClick={openChat}
         disabled={busy}
-        className="px-5 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-[13px] font-bold text-[#101828] hover:border-[#42E5F7] cursor-pointer disabled:opacity-60"
+        className={className || "px-5 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-[13px] font-bold text-[#101828] hover:border-[#42E5F7] cursor-pointer disabled:opacity-60"}
       >
-        {busy ? 'Opening chat…' : 'Message'}
+        {busy ? 'Opening chat…' : label}
       </button>
       {error && <span className="text-[12px] text-red-600">{error}</span>}
     </span>
