@@ -15,6 +15,7 @@ import {
 } from './finance';
 
 export interface SubjectHome {
+  key?: string;
   price: number;
   beds?: number;
   baths?: number;
