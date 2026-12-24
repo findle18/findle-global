@@ -97,6 +97,33 @@ const CANONICAL: Record<string, string> = {
   // Misspellings — strong in-table evidence (see header note + census).
   'tressure hills': 'Treasure Hill Homes', // Mirra family also filed under Treasure Hill, same town
   'roseheavn homes': 'Rosehaven Homes', // transposed letters; Rebecca project family matches
+  // Certain-tier duplicate merge 2026-12-23 (Sam picked item 4): remaining
+  // variants so re-imported raw strings display canonically.
+  'streetside development corporation': 'StreetSide Developments',
+  'streetside developments': 'StreetSide Developments',
+  'minto': 'Minto Communities',
+  'minto communities': 'Minto Communities',
+  'homes by avi': 'Homes by Avi',
+  'polygon homes': 'Polygon Homes',
+  'polygon homes ltd': 'Polygon Homes',
+  'menkes developments': 'Menkes Developments',
+  'menkes developments ltd': 'Menkes Developments',
+  'liberty development corp': 'Liberty Developments',
+  'liberty development corporation': 'Liberty Developments',
+  'liberty developments': 'Liberty Developments',
+  'lamb development corp': 'Lamb Development Corp',
+  'adi development': 'ADI Development Group',
+  'adi development group': 'ADI Development Group',
+  'amexon development': 'Amexon Development Corporation',
+  'amexon development corporation': 'Amexon Development Corporation',
+  'colpitts developments': 'Colpitts Developments',
+  'colpitts developments ltd': 'Colpitts Developments',
+  'dava developments': 'Dava Developments',
+  'dava developments ltd': 'Dava Developments',
+  'flato developments': 'Flato Developments Inc.',
+  'flato developments inc': 'Flato Developments Inc.',
+  'royalton homes': 'Royalton Homes',
+  'royalton homes inc': 'Royalton Homes',
   // Whole-string JV credit with a misspelled partner (attribution unchanged).
   'zancor homes frenbrook': 'Zancor Homes / Fernbrook',
 };
