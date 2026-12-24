@@ -37,6 +37,7 @@ export default function AgentProfilePage({
   const [bookState, setBookState] = useState<'idle'|'sending'|'sent'|'error'>('idle');
   const [waitEmail, setWaitEmail] = useState('');
   const [waitState, setWaitState] = useState<'idle'|'sending'|'sent'|'error'>('idle');
+  const [propTab, setPropTab] = useState<'sale'|'rent'|'precon'>('sale');
 
   useEffect(() => {
     async function load() {
@@ -144,8 +145,8 @@ export default function AgentProfilePage({
   const waDigits = (agent.phone || '').replace(/\D/g, '');
   const chips = (label: string, values?: string[]) =>
     values && values.length > 0 ? (
-      <p className="text-[13px] text-[#475467] mt-2">
-        <b className="text-[#101828]">{label}:</b>{' '}
+      <p className="text-[13px] text-[#C7D2FE] mt-2">
+        <b className="text-white">{label}:</b>{' '}
         {values.map((v) => (
           <span key={v} className="inline-block px-2 py-0.5 mr-1 mb-1 rounded-full bg-[#ECFEFF] border border-[#A5F3FC] text-[12px] font-semibold">{v}</span>
         ))}
@@ -172,20 +173,20 @@ export default function AgentProfilePage({
 
   return (
     <div className="min-h-screen bg-white text-[#101828]">
-      <header className="bg-white border-b border-[#E5E7EB] px-4 py-8">
+      <header className="px-4 py-8 text-white" style={{background:'linear-gradient(135deg,#060D36 0%,#0B2A5B 55%,#0E7490 130%)'}}>
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-start gap-5">
           <Avatar agent={agent} size={96} />
           <div className="flex-1 min-w-[220px]">
-            <h1 className="text-3xl font-bold">{agent.display_name} <VerifiedProBadge agent={agent} /> <FeaturedSponsorLabel agent={agent} /></h1>
-            <p className="text-[14px] text-[#0E7490] font-semibold mt-0.5">
+            <h1 className="text-3xl font-bold text-white">{agent.display_name} <VerifiedProBadge agent={agent} /> <FeaturedSponsorLabel agent={agent} /></h1>
+            <p className="text-[14px] text-[#42E5F7] font-semibold mt-0.5">
               @{agent.handle}
               {agent.tagline ? ` · ${agent.tagline}` : ''}
             </p>
             {agent.brokerage && (
-              <p className="text-[13px] text-[#667085] mt-1">{agent.brokerage}</p>
+              <p className="text-[13px] text-[#C7D2FE] mt-1">{agent.brokerage}</p>
             )}
             {agent.bio && (
-              <p className="text-[14px] text-[#475467] mt-3 leading-relaxed max-w-xl">{agent.bio}</p>
+              <p className="text-[14px] text-[#E0F2FE] mt-3 leading-relaxed max-w-xl">{agent.bio}</p>
             )}
             {chips('Languages', agent.languages)}
             {chips('Areas served', agent.areas_served)}
@@ -231,16 +232,18 @@ export default function AgentProfilePage({
             )}
           </div>
         </div>
-        <div className="max-w-[1200px] mx-auto flex gap-6 mt-6 text-[13px] text-[#667085]">
-          <span>
-            <b className="text-[#101828]">{followerCount}</b> followers
-          </span>
-          <span>
-            <b className="text-[#101828]">{posts.length}</b> posts
-          </span>
-          <span>
-            <b className="text-[#101828]">{totalLikes}</b> likes
-          </span>
+        <div className="max-w-[1200px] mx-auto grid grid-cols-4 gap-2 mt-6 max-w-xl">
+          {[
+            {v: String(followerCount), l: 'Followers'},
+            {v: String(posts.length), l: 'Posts'},
+            {v: summary ? `★ ${summary.average}` : '—', l: summary ? `${summary.count} reviews` : 'Reviews'},
+            {v: String(totalLikes), l: 'Likes'},
+          ].map((s) => (
+            <div key={s.l} className="rounded-2xl bg-white/10 border border-white/20 px-3 py-2.5 text-center">
+              <b className="block text-white text-[16px]">{s.v}</b>
+              <span className="text-[11px] text-[#C7D2FE] font-semibold">{s.l}</span>
+            </div>
+          ))}
         </div>
       </header>
 
@@ -268,6 +271,58 @@ export default function AgentProfilePage({
             )}
           </section>
         )}
+        {posts.some((p) => p.media_url) && (
+          <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
+            <h2 className="text-lg font-bold">Stories &amp; videos</h2>
+            <div className="flex gap-3 mt-3 overflow-x-auto pb-1">
+              {posts.filter((p) => p.media_url).slice(0, 12).map((p) => (
+                <a key={p.id} href={p.media_url || '#'} target="_blank" rel="noreferrer" className="shrink-0 w-[76px] text-center">
+                  <span className="block w-[76px] h-[76px] rounded-full p-[3px]" style={{background:'linear-gradient(135deg,#42E5F7,#F5C542)'}}>
+                    <span className="flex w-full h-full rounded-full bg-[#060D36] text-white items-center justify-center text-xl">▶</span>
+                  </span>
+                  <span className="block text-[11px] text-[#475467] font-semibold mt-1 line-clamp-2">{(p.body || 'Video').slice(0, 40)}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
+        <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
+          <h2 className="text-lg font-bold">Active properties</h2>
+          <div className="flex gap-2 mt-3 flex-wrap">
+            {([['sale','For Sale'],['rent','For Rent'],['precon','Pre-Con picks']] as const).map(([k,l]) => (
+              <button key={k} onClick={() => setPropTab(k)} className={`px-4 py-2 rounded-full text-[13px] font-bold cursor-pointer border ${propTab===k ? 'bg-[#060D36] text-white border-[#060D36]' : 'bg-white text-[#101828] border-[#E5E7EB]'}`}>{l}</button>
+            ))}
+          </div>
+          <p className="text-[14px] text-[#475467] mt-3 leading-relaxed">
+            {propTab === 'sale' && <>Resale homes listed with {agent.display_name} and the brokerage — each card shows its listing brokerage and MLS® number.</>}
+            {propTab === 'rent' && <>Rental homes — kept separate from sale listings, always.</>}
+            {propTab === 'precon' && <>Pre-construction picks across the GTA and Canada — prices only where the builder has published them.</>}
+          </p>
+          <div className="flex gap-2 mt-3 flex-wrap">
+            <Link href={propTab==='sale' ? '/mls' : propTab==='rent' ? '/rentals' : '/directory'} className="px-5 py-2.5 rounded-full bg-[#42E5F7] text-[#060D36] text-[13px] font-bold">
+              {propTab==='sale' ? 'Browse resale →' : propTab==='rent' ? 'Browse rentals →' : 'Browse pre-construction →'}
+            </Link>
+            <Link href="/my-listings" className="px-5 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-[#101828] text-[13px] font-bold">My Listings</Link>
+          </div>
+        </section>
+        <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
+          <h2 className="text-lg font-bold">Agent facts</h2>
+          <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2 mt-3 text-[14px]">
+            <div><dt className="text-[#667085] font-semibold">Speaks</dt><dd>{agent.languages?.length ? agent.languages.join(', ') : '— ask to confirm'}</dd></div>
+            <div><dt className="text-[#667085] font-semibold">Service areas</dt><dd>{agent.areas_served?.length ? agent.areas_served.join(', ') : '—'}</dd></div>
+            <div><dt className="text-[#667085] font-semibold">Expertise</dt><dd>{agent.specialties?.length ? agent.specialties.join(', ') : '—'}</dd></div>
+            <div><dt className="text-[#667085] font-semibold">Brokerage</dt><dd>{agent.brokerage || '—'}</dd></div>
+          </dl>
+        </section>
+        <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
+          <h2 className="text-lg font-bold">Badges &amp; leaderboard</h2>
+          <ul className="text-[14px] text-[#475467] leading-relaxed mt-2 space-y-1.5 list-disc pl-5">
+            <li><b className="text-[#101828]">Verified Pro</b> — active subscription + identity &amp; brokerage verified + complete profile. {isVerifiedPro(agent) ? 'Earned ✓' : 'Not yet earned.'}</li>
+            <li><b className="text-[#101828]">Responsive</b> — measured from real replies (70%+ answered, fast first response), never claimed.</li>
+            <li><b className="text-[#101828]">Quality Lister</b> — complete, verified listings with real photos and prices.</li>
+          </ul>
+          <Link href="/agents/leaderboard" className="inline-block mt-3 px-5 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-[#101828] text-[13px] font-bold">City leaderboard →</Link>
+        </section>
         <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
           <h2 className="text-lg font-bold">Reviews {summary ? `· ★ ${summary.average} (${summary.count})` : ''}</h2>
           {summary === null ? (
@@ -321,6 +376,16 @@ export default function AgentProfilePage({
           <Link href="/agents" className="hover:underline">← Back to all agents</Link>
         </p>
       </main>
+      {!isOwn && (
+        <div className="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-[#E5E7EB] px-4 py-3">
+          <div className="max-w-[700px] mx-auto flex gap-2">
+            <button onClick={() => setBookOpen(true)} className="flex-1 py-3 rounded-full bg-[#42E5F7] text-[#060D36] text-[14px] font-bold cursor-pointer">Book a call</button>
+            {waDigits.length >= 10 && <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noreferrer" className="flex-1 py-3 rounded-full bg-[#128C4B] text-white text-[14px] font-bold text-center">WhatsApp</a>}
+            <span className="flex-1 [&>*]:w-full [&>*]:justify-center"><MessageAgentButton agentId={agent.id} handle={agent.handle} /></span>
+          </div>
+        </div>
+      )}
+      <div className="h-20" />
     </div>
   );
 }
