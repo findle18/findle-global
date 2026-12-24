@@ -1142,7 +1142,7 @@ export default function AgentStudioPage() {
                     const { error: e } = await supabase.from('agent_posts').insert({
                       agent_id: agent.id,
                       body: im.caption || `Shared from ${im.source}: ${im.permalink || ''}`,
-                      media_url: im.media_url, media_kind: im.media_url ? 'image' : 'link',
+                      media_url: im.media_url || im.permalink, media_kind: im.media_url ? 'image' : (im.permalink?.includes('/reel/') ? 'video' : 'link'),
                     });
                     if (e) return;
                     await supabase.from('agent_social_imports').update({ status: 'published' }).eq('id', im.id);
