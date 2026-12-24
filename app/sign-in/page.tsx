@@ -299,6 +299,12 @@ function SignInContent() {
               {process.env.NEXT_PUBLIC_GOOGLE_AUTH_ENABLED === 'true' ? (
                 <button type="button" onClick={async () => {
                     beginSignup();
+                    // Dec 23, 2026: remember the destination in case
+                    // Supabase falls back to the Site URL (/?code=...);
+                    // RecoveryRedirect reads this instead of assuming
+                    // a password recovery. Allowlist wildcards should
+                    // prevent that landing, this is the belt-and-braces.
+                    try { localStorage.setItem('findle_auth_next', next); } catch {}
                     const { error: err } = await supabase.auth.signInWithOAuth({ provider: 'google',
                       options: { redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}` } });
                     if (err) setError(genericAuthError(err.message, mode));

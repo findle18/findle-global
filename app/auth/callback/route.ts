@@ -74,6 +74,15 @@ export async function GET(request: Request) {
 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
+    // Dec 23, 2026: the browser client auto-exchanges ?code= on the
+    // homepage (detectSessionInUrl) before RecoveryRedirect forwards
+    // here, so this second exchange fails with an already-used code
+    // even though a valid session now exists. If the caller already
+    // has a session, honour `next` instead of confirm-failed.
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) return NextResponse.redirect(new URL(next, origin));
+    } catch { /* fall through to confirm-failed */ }
     const signIn = new URL('/sign-in', origin);
     signIn.searchParams.set('mode', 'signin');
     signIn.searchParams.set('next', next);
