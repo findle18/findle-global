@@ -9,9 +9,10 @@ process.env.NEXT_PUBLIC_SUPABASE_URL ??= 'https://test.supabase.co';
 process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??= 'test-anon-key';
 
 const mockExchange = vi.fn();
+const mockGetUser = vi.fn(async () => ({ data: { user: null } }));
 vi.mock('@supabase/ssr', () => ({
   createServerClient: () => ({
-    auth: { exchangeCodeForSession: mockExchange },
+    auth: { exchangeCodeForSession: mockExchange, getUser: mockGetUser },
   }),
 }));
 vi.mock('next/headers', () => ({
@@ -27,6 +28,8 @@ function locationOf(res: Response): string {
 describe('GET /auth/callback', () => {
   beforeEach(() => {
     mockExchange.mockReset();
+    mockGetUser.mockReset();
+    mockGetUser.mockResolvedValue({ data: { user: null } });
   });
 
   it('exchanges a valid code and redirects to `next`', async () => {
@@ -56,17 +59,24 @@ describe('GET /auth/callback', () => {
     expect(locationOf(res)).toContain('auth=confirm-failed');
   });
 
-  it('rejects an open-redirect `next` and falls back to /my-move', async () => {
+  it('on exchange error with an existing session, honours `next` (Dec 23 double-exchange)', async () => {
+    mockExchange.mockResolvedValue({ error: { message: 'code already used' } });
+    mockGetUser.mockResolvedValue({ data: { user: { id: 'u1' } } });
+    const res = await GET(new Request('http://localhost:3000/auth/callback?code=used&next=/my'));
+    expect(locationOf(res)).toBe('http://localhost:3000/my');
+  });
+
+  it('rejects an open-redirect `next` and falls back to /my', async () => {
     mockExchange.mockResolvedValue({ error: null });
     const res = await GET(
       new Request('http://localhost:3000/auth/callback?code=x&next=https://evil.example.com/'),
     );
-    expect(locationOf(res)).toBe('http://localhost:3000/my-move');
+    expect(locationOf(res)).toBe('http://localhost:3000/my');
   });
 
-  it('defaults `next` to /my-move when absent', async () => {
+  it('defaults `next` to /my when absent', async () => {
     mockExchange.mockResolvedValue({ error: null });
     const res = await GET(new Request('http://localhost:3000/auth/callback?code=x'));
-    expect(locationOf(res)).toBe('http://localhost:3000/my-move');
+    expect(locationOf(res)).toBe('http://localhost:3000/my');
   });
 });

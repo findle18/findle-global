@@ -1,32 +1,39 @@
-// Password-reset recovery landing (Dec 1, 2026).
+// Auth landing rescue (Dec 1, 2026; fixed Dec 23, 2026).
 //
-// ROOT CAUSE: the reset email's link is supposed to land on
-// /auth/callback?next=/reset-password (see app/forgot-password), but Sam
-// reported it lands on the Findle homepage instead — with no reset form.
-// The Supabase Auth redirect allowlist holds only the bare callback URLs
-// (https://findle.global/auth/callback, https://www.findle.global/...),
-// and GoTrue falls back to the Site URL (the homepage) when the
-// requested redirect_to is not an exact allowlist match — the
-// ?next=/reset-password query string breaks the match. A recovery email
-// sent from the Supabase dashboard also uses the Site URL. Either way the
-// user lands here, and nothing on / previously handled a recovery token,
-// so the reset died on the homepage (the session WAS established —
-// last_sign_in_at updated — the user just never saw a reset form).
+// Supabase falls back to the Site URL (homepage) when a requested
+// redirect_to is not an allowlist match. Dec 23, 2026 root cause:
+// Google sign-in used redirectTo=/auth/callback?next=/my, the allowlist
+// held only the bare callback and ?next=/reset-password, so Google
+// returns landed on /?code=... — and this component assumed EVERY code
+// was a password recovery, forwarding Google users to
+// /auth/callback?next=/reset-password. The exchange then failed
+// (confirm-failed loop, three times in Sam's client log 7:46-7:47 PM).
 //
-// This component runs on the homepage only (the Site URL) and rescues
-// that landing:
-//   - ?code=... (PKCE) -> forward to /auth/callback, which exchanges the
-//     code and sends the user to /reset-password.
-//   - #access_token=...&type=recovery (hash/implicit) -> carry the hash
-//     to /reset-password, whose client picks the session up from it and
-//     shows the new-password form (or its "invalid link" state).
-//   - ?error=... / #error=... (expired or already-used link) -> send the
-//     user to /forgot-password to request a fresh link.
+// Fixes, in order of importance:
+//   1. Supabase allowlist now includes auth/callback** wildcards and
+//      Site URL is https://www.findle.global, so OAuth/email returns
+//      reach /auth/callback directly and never land here.
+//   2. This rescue no longer assumes recovery: ?type=recovery goes to
+//      /reset-password; any other ?code= goes to the destination the
+//      sign-in page stored before starting OAuth (findle_auth_next),
+//      defaulting to /my.
+//   3. Errors: recovery errors go to /forgot-password; other auth
+//      errors go back to /sign-in, not the reset flow.
+// Hash recovery (#access_token=...&type=recovery) is unchanged.
 // Normal visits (no code/hash/error) render nothing and do nothing.
 'use client';
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+
+function storedNext(): string {
+  try {
+    const raw = localStorage.getItem('findle_auth_next');
+    localStorage.removeItem('findle_auth_next');
+    if (raw && raw.startsWith('/') && !raw.startsWith('//') && !raw.includes('\\')) return raw;
+  } catch { /* storage unavailable in some in-app browsers */ }
+  return '/my';
+}
 
 export default function RecoveryRedirect() {
   const router = useRouter();
@@ -34,17 +41,19 @@ export default function RecoveryRedirect() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const hash = new URLSearchParams(window.location.hash.slice(1));
+    const isRecovery = params.get('type') === 'recovery' || hash.get('type') === 'recovery';
 
     if (params.get('error') || hash.get('error')) {
-      router.replace('/forgot-password');
+      router.replace(isRecovery ? '/forgot-password' : '/sign-in?auth=confirm-failed');
       return;
     }
 
     const code = params.get('code');
     if (code) {
+      const next = isRecovery ? '/reset-password' : storedNext();
       // Full navigation so the /auth/callback route handler runs fresh.
       window.location.replace(
-        `/auth/callback?next=/reset-password&code=${encodeURIComponent(code)}`,
+        `/auth/callback?next=${encodeURIComponent(next)}&code=${encodeURIComponent(code)}`,
       );
       return;
     }
