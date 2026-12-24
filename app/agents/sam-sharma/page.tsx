@@ -78,9 +78,9 @@ export default async function SamSharmaProfile() {
 {languages.length > 0 ? <>Speaks {languages.join(' · ')}. </> : null}Response time is measured from real conversations — no unverified stats are published here.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 14 }}>
-              <a href="tel:+19058054955" style={{ background: '#0B1533', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>Call Sales</a>
+              <a href="tel:+19058054955" style={{ background: '#0B1533', border: '1px solid rgba(66,229,247,.55)', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>Call Sales</a>
               <a href="https://wa.me/19058054955" style={{ background: '#128C4B', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>WhatsApp Sales</a>
-              <Link href="/my-listings" style={{ border: '1px solid #DCE8EE', color: '#0B1533', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>My Listings</Link>
+              <Link href="/my-listings" style={{ background: '#fff', border: '1px solid #fff', color: '#0B1533', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>My Listings</Link>
               <ShareButton label="↗ Share profile" title="Sam Sharma on Findle" text={samProfileShareText()} url={SAM_SHARE.profileUrl} />
             </div>
           </div>
