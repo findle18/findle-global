@@ -31,7 +31,69 @@ export type AgentProfile = {
    *  every stored row carries it (NOT NULL DEFAULT 'active'). */
   status?: string;
   created_at: string;
+  // Profile upgrade (2026-12-24): items 1,2,4,7,11,12,13.
+  intro_video_url?: string | null;
+  languages?: string[];
+  areas_served?: string[];
+  specialties?: string[];
+  identity_verified?: boolean;
+  brokerage_verified?: boolean;
+  subscription_status?: string;
+  subscription_expires_at?: string | null;
+  featured_city?: string | null;
+  featured_until?: string | null;
 };
+
+export type AgentReview = {
+  id: string;
+  agent_id: string;
+  reviewer_name: string;
+  rating: number;
+  body: string;
+  status: string;
+  created_at: string;
+};
+
+/** Profile complete enough for Verified Pro: photo, brokerage, bio, areas. */
+export function isProfileComplete(a: AgentProfile): boolean {
+  return Boolean(a.avatar_url && a.brokerage && a.bio && (a.areas_served?.length ?? 0) > 0);
+}
+
+/**
+ * Verified Pro (item 12): badge ONLY with an active, unexpired
+ * subscription AND identity + brokerage verified AND a complete
+ * profile. Cancel/expire removes it. Pricing is gated (waitlist) —
+ * no agent can self-grant this (DB guard trigger).
+ */
+export function isVerifiedPro(a: AgentProfile, now: Date = new Date()): boolean {
+  if (a.subscription_status !== 'active') return false;
+  if (a.subscription_expires_at && new Date(a.subscription_expires_at) <= now) return false;
+  return Boolean(a.identity_verified && a.brokerage_verified && isProfileComplete(a));
+}
+
+/** Featured city sponsor (item 11): labelled, only while paid term runs. */
+export function isFeaturedSponsor(a: AgentProfile, now: Date = new Date()): boolean {
+  return Boolean(a.featured_city && a.featured_until && new Date(a.featured_until) > now);
+}
+
+/** Honest review summary from approved reviews only; null when none. */
+export function reviewSummary(reviews: AgentReview[]): { count: number; average: number } | null {
+  const approved = reviews.filter((r) => r.status === 'approved');
+  if (approved.length === 0) return null;
+  const average = approved.reduce((sum, r) => sum + r.rating, 0) / approved.length;
+  return { count: approved.length, average: Math.round(average * 10) / 10 };
+}
+
+/** Clean a comma list from the studio editor: trim, dedupe, cap. */
+export function parseTagList(raw: string, max = 12): string[] {
+  const seen = new Set<string>();
+  for (const part of raw.split(',')) {
+    const v = part.trim().slice(0, 60);
+    if (v) seen.add(v);
+    if (seen.size >= max) break;
+  }
+  return [...seen];
+}
 
 export type AgentPost = {
   id: string;

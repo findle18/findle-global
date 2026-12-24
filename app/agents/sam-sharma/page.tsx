@@ -4,6 +4,8 @@ import { fetchListings } from '../../../lib/proptx';
 import styles from '../../mls/mls.module.css';
 import { Header, Disclaimer, ListingGrid } from '../../mls/ui';
 import { WhatsAppAlertOptIn } from '../../components/Phase2Bayut';
+import ShareButton from '../../components/ShareButton';
+import { samProfileShareText, SAM_SHARE } from '../../../lib/share-card';
 
 // Phase 2 agent profile (preview). Agent/legal naming exception to
 // the public "Sales" rule. No invented stats: response time and
@@ -15,6 +17,12 @@ export const metadata: Metadata = {
   description:
     'Sam Sharma, REALTOR® with Century 21 Property Zone Realty Inc. — active MLS® listings, pre-construction and resale help across the GTA on Findle.',
   alternates: { canonical: 'https://www.findle.global/agents/sam-sharma' },
+  openGraph: {
+    title: 'Sam Sharma — REALTOR®, Century 21 Property Zone Realty Inc.',
+    description: samProfileShareText(),
+    url: SAM_SHARE.profileUrl,
+    images: [{ url: 'https://www.findle.global/sam-sharma.jpg' }],
+  },
 };
 
 export default async function SamSharmaProfile() {
@@ -42,6 +50,7 @@ export default async function SamSharmaProfile() {
               <a href="tel:+19058054955" style={{ background: '#0B1533', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>Call Sales</a>
               <a href="https://wa.me/19058054955" style={{ background: '#128C4B', color: '#fff', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>WhatsApp Sales</a>
               <Link href="/my-listings" style={{ border: '1px solid #DCE8EE', color: '#0B1533', borderRadius: 999, padding: '12px 20px', fontWeight: 700, textDecoration: 'none' }}>My Listings</Link>
+              <ShareButton label="↗ Share profile" title="Sam Sharma on Findle" text={samProfileShareText()} url={SAM_SHARE.profileUrl} />
             </div>
           </div>
         </section>

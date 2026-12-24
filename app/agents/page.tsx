@@ -7,6 +7,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../lib/supabase';
 import {
+  isFeaturedSponsor,
   leaderboardScore,
   rankAgents,
   type AgentProfile,
@@ -250,7 +251,7 @@ export default function AgentsPage() {
                 </div>
               ) : (
                 <div className="grid sm:grid-cols-2 gap-4">
-                  {visibleAgents.map((a) => (
+                  {[...visibleAgents].sort((x, y) => Number(isFeaturedSponsor(y)) - Number(isFeaturedSponsor(x))).map((a) => (
                     <AgentCard key={a.id} agent={a} following={myFollows.has(a.id)} />
                   ))}
                 </div>

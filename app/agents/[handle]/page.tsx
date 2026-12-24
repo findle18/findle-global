@@ -8,8 +8,8 @@ import React, { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '../../../lib/supabase';
 import { isAdmin } from '../../../lib/supabase';
-import type { AgentProfile, AgentPost } from '../../../lib/agents';
-import { Avatar, FollowButton, MessageAgentButton, PostCard, ShareProfileButton, SocialLinks } from '../AgentBits';
+import { isDirectVideoFile, isVerifiedPro, reviewSummary, type AgentProfile, type AgentPost, type AgentReview } from '../../../lib/agents';
+import { Avatar, FeaturedSponsorLabel, FollowButton, MessageAgentButton, PostCard, ShareProfileButton, SocialLinks, VerifiedProBadge } from '../AgentBits';
 
 export default function AgentProfilePage({
   params,
@@ -28,6 +28,15 @@ export default function AgentProfilePage({
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<AgentReview[]>([]);
+  const [bookOpen, setBookOpen] = useState(false);
+  const [bookName, setBookName] = useState('');
+  const [bookContact, setBookContact] = useState('');
+  const [bookTime, setBookTime] = useState('');
+  const [bookConsent, setBookConsent] = useState(false);
+  const [bookState, setBookState] = useState<'idle'|'sending'|'sent'|'error'>('idle');
+  const [waitEmail, setWaitEmail] = useState('');
+  const [waitState, setWaitState] = useState<'idle'|'sending'|'sent'|'error'>('idle');
 
   useEffect(() => {
     async function load() {
@@ -44,7 +53,7 @@ export default function AgentProfilePage({
         }
         const a = profile as AgentProfile;
         setAgent(a);
-        const [postsR, followsR, likesR, userR] = await Promise.all([
+        const [postsR, followsR, likesR, userR, reviewsR] = await Promise.all([
           supabase
             .from('agent_posts')
             .select('*, music:agent_music_tracks!music_track_id(title, storage_url)')
@@ -59,7 +68,9 @@ export default function AgentProfilePage({
             ),
           ),
           supabase.auth.getUser(),
+          supabase.from('agent_reviews').select('*').eq('agent_id', a.id).eq('status', 'approved').order('created_at', { ascending: false }).limit(20),
         ]);
+        setReviews((reviewsR.data || []) as AgentReview[]);
         if (postsR.error) throw postsR.error;
         const postRows = (postsR.data || []) as AgentPost[];
         setPosts(postRows);
@@ -129,6 +140,35 @@ export default function AgentProfilePage({
   }
 
   const totalLikes = [...likeCountByPost.values()].reduce((a, b) => a + b, 0);
+  const summary = reviewSummary(reviews);
+  const waDigits = (agent.phone || '').replace(/\D/g, '');
+  const chips = (label: string, values?: string[]) =>
+    values && values.length > 0 ? (
+      <p className="text-[13px] text-[#475467] mt-2">
+        <b className="text-[#101828]">{label}:</b>{' '}
+        {values.map((v) => (
+          <span key={v} className="inline-block px-2 py-0.5 mr-1 mb-1 rounded-full bg-[#ECFEFF] border border-[#A5F3FC] text-[12px] font-semibold">{v}</span>
+        ))}
+      </p>
+    ) : null;
+  async function submitBook() {
+    if (!agent || !bookName.trim() || !bookContact.trim() || !bookConsent) return;
+    setBookState('sending');
+    const { error: e } = await supabase.from('agent_call_requests').insert({
+      agent_id: agent.id, name: bookName.trim(), contact: bookContact.trim(),
+      preferred_time: bookTime.trim() || null, consent: true,
+    });
+    setBookState(e ? 'error' : 'sent');
+  }
+  async function joinWaitlist(kind: 'pro' | 'featured') {
+    if (!agent || !waitEmail.includes('@')) return;
+    setWaitState('sending');
+    const { error: e } = await supabase.from('agent_pro_waitlist').insert({
+      email: waitEmail.trim(), handle: agent.handle, kind,
+      city: kind === 'featured' ? (agent.areas_served?.[0] ?? null) : null,
+    });
+    setWaitState(e ? 'error' : 'sent');
+  }
 
   return (
     <div className="min-h-screen bg-white text-[#101828]">
@@ -136,7 +176,7 @@ export default function AgentProfilePage({
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-start gap-5">
           <Avatar agent={agent} size={96} />
           <div className="flex-1 min-w-[220px]">
-            <h1 className="text-3xl font-bold">{agent.display_name}</h1>
+            <h1 className="text-3xl font-bold">{agent.display_name} <VerifiedProBadge agent={agent} /> <FeaturedSponsorLabel agent={agent} /></h1>
             <p className="text-[14px] text-[#0E7490] font-semibold mt-0.5">
               @{agent.handle}
               {agent.tagline ? ` · ${agent.tagline}` : ''}
@@ -146,6 +186,21 @@ export default function AgentProfilePage({
             )}
             {agent.bio && (
               <p className="text-[14px] text-[#475467] mt-3 leading-relaxed max-w-xl">{agent.bio}</p>
+            )}
+            {chips('Languages', agent.languages)}
+            {chips('Areas served', agent.areas_served)}
+            {chips('Specialties', agent.specialties)}
+            {agent.intro_video_url && (
+              <div className="mt-4 max-w-md">
+                {isDirectVideoFile(agent.intro_video_url) ? (
+                  <video src={agent.intro_video_url} controls playsInline className="w-full rounded-2xl border border-[#E5E7EB]" />
+                ) : (
+                  <a href={agent.intro_video_url} target="_blank" rel="noreferrer" className="inline-block px-5 py-2.5 rounded-full bg-[#060D36] text-white text-[13px] font-bold">▶ Watch intro video</a>
+                )}
+              </div>
+            )}
+            {isOwn && !agent.intro_video_url && (
+              <p className="text-[13px] text-[#667085] mt-3">Add a 30-second intro video, languages, areas and specialties in the <Link href="/agents/studio" className="font-bold text-[#0E7490] hover:underline">Studio</Link>.</p>
             )}
             <div className="mt-4">
               <SocialLinks agent={agent} />
@@ -160,6 +215,12 @@ export default function AgentProfilePage({
             />
             <ShareProfileButton agent={agent} />
             {!isOwn && <MessageAgentButton agentId={agent.id} handle={agent.handle} />}
+            {!isOwn && (
+              <button onClick={() => setBookOpen(!bookOpen)} className="px-5 py-2.5 rounded-full bg-[#42E5F7] text-[#060D36] text-[13px] font-bold cursor-pointer">Book a call</button>
+            )}
+            {!isOwn && waDigits.length >= 10 && (
+              <a href={`https://wa.me/${waDigits}`} target="_blank" rel="noreferrer" className="px-5 py-2.5 rounded-full bg-white border border-[#E5E7EB] text-[#101828] text-[13px] font-bold">WhatsApp</a>
+            )}
             {isOwn && (
               <Link
                 href="/agents/studio"
@@ -185,6 +246,59 @@ export default function AgentProfilePage({
 
       <main className="max-w-[1200px] mx-auto px-4 py-6 space-y-4">
         {error && <p className="text-[13px] text-red-600">{error}</p>}
+        {bookOpen && !isOwn && (
+          <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5 space-y-3">
+            <h2 className="text-lg font-bold">Book a call with {agent.display_name}</h2>
+            {bookState === 'sent' ? (
+              <p className="text-[14px] text-[#067647] font-semibold">Request sent. {agent.display_name} will reach out at your preferred time.</p>
+            ) : (
+              <>
+                <input value={bookName} onChange={(e) => setBookName(e.target.value)} placeholder="Your name" className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-[14px]" />
+                <input value={bookContact} onChange={(e) => setBookContact(e.target.value)} placeholder="Phone or email" className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-[14px]" />
+                <input value={bookTime} onChange={(e) => setBookTime(e.target.value)} placeholder="Preferred time (e.g. tomorrow 2 PM)" className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-[14px]" />
+                <label className="flex gap-2 text-[13px] text-[#475467]">
+                  <input type="checkbox" checked={bookConsent} onChange={(e) => setBookConsent(e.target.checked)} />
+                  I agree to be contacted about this call request.
+                </label>
+                {bookState === 'error' && <p className="text-[13px] text-red-600">Could not send — please try again.</p>}
+                <button onClick={submitBook} disabled={bookState === 'sending' || !bookConsent || !bookName.trim() || !bookContact.trim()} className="px-5 py-2.5 rounded-full bg-[#42E5F7] text-[#060D36] text-[13px] font-bold cursor-pointer disabled:opacity-50">
+                  {bookState === 'sending' ? 'Sending…' : 'Request call'}
+                </button>
+              </>
+            )}
+          </section>
+        )}
+        <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
+          <h2 className="text-lg font-bold">Reviews {summary ? `· ★ ${summary.average} (${summary.count})` : ''}</h2>
+          {summary === null ? (
+            <p className="text-[14px] text-[#667085] mt-2">— No verified client reviews yet. Response time is measured from real conversations, never claimed.</p>
+          ) : (
+            <div className="space-y-3 mt-3">
+              {reviews.map((r) => (
+                <div key={r.id} className="border-t border-[#F2F4F7] pt-3">
+                  <p className="text-[13px] font-bold">{'★'.repeat(r.rating)} <span className="text-[#667085] font-semibold">· {r.reviewer_name}</span></p>
+                  <p className="text-[14px] text-[#475467] mt-1">{r.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+        {isOwn && !isVerifiedPro(agent) && (
+          <section className="bg-[#060D36] text-white rounded-2xl shadow-sm p-5 space-y-3">
+            <h2 className="text-lg font-bold">Verified Pro + Featured city sponsor</h2>
+            <p className="text-[13px] text-[#C7D2FE]">Coming soon — join the waitlist. Verified Pro unlocks the badge and lead routing to subscribed agents. No charge today; pricing is not set yet.</p>
+            {waitState === 'sent' ? (
+              <p className="text-[14px] font-semibold text-[#42E5F7]">You are on the waitlist.</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <input value={waitEmail} onChange={(e) => setWaitEmail(e.target.value)} placeholder="Email" className="flex-1 min-w-[180px] rounded-xl px-3 py-2.5 text-[14px] text-[#101828]" />
+                <button onClick={() => joinWaitlist('pro')} disabled={waitState === 'sending'} className="px-4 py-2.5 rounded-full bg-[#42E5F7] text-[#060D36] text-[13px] font-bold cursor-pointer disabled:opacity-50">Join Verified Pro waitlist</button>
+                <button onClick={() => joinWaitlist('featured')} disabled={waitState === 'sending'} className="px-4 py-2.5 rounded-full bg-white text-[#060D36] text-[13px] font-bold cursor-pointer disabled:opacity-50">Join Featured waitlist</button>
+              </div>
+            )}
+            {waitState === 'error' && <p className="text-[13px] text-red-300">Could not join — check the email and try again.</p>}
+          </section>
+        )}
         <h2 className="text-xl font-bold">Posts</h2>
         {posts.length === 0 ? (
           <div className="bg-[#FFFFFF] border border-[#E5E7EB] rounded-2xl shadow-sm p-8 text-center text-[14px] text-[#667085]">
