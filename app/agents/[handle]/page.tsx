@@ -173,7 +173,7 @@ export default function AgentProfilePage({
 
   return (
     <div className="min-h-screen bg-white text-[#101828]">
-      <header className="px-4 py-8 text-white" style={{background:'linear-gradient(135deg,#060D36 0%,#0B2A5B 55%,#0E7490 130%)'}}>
+      <header className="px-4 py-8 text-white" style={{background:'radial-gradient(520px 260px at 10% -20%, rgba(66,229,247,.45), transparent 60%), radial-gradient(460px 240px at 92% -10%, rgba(124,58,237,.40), transparent 60%), radial-gradient(360px 200px at 70% 120%, rgba(246,196,83,.26), transparent 60%), linear-gradient(135deg,#040B2E 0%,#062A44 55%,#04263B 100%)'}}>
         <div className="max-w-[1200px] mx-auto flex flex-wrap items-start gap-5">
           <Avatar agent={agent} size={96} />
           <div className="flex-1 min-w-[220px]">
@@ -271,19 +271,35 @@ export default function AgentProfilePage({
             )}
           </section>
         )}
-        {posts.some((p) => p.media_url) && (
-          <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
-            <h2 className="text-lg font-bold">Stories &amp; videos</h2>
-            <div className="flex gap-3 mt-3 overflow-x-auto pb-1">
-              {posts.filter((p) => p.media_url).slice(0, 12).map((p) => (
-                <a key={p.id} href={p.media_url || '#'} target="_blank" rel="noreferrer" className="shrink-0 w-[76px] text-center">
-                  <span className="block w-[76px] h-[76px] rounded-full p-[3px]" style={{background:'linear-gradient(135deg,#42E5F7,#F5C542)'}}>
-                    <span className="flex w-full h-full rounded-full bg-[#060D36] text-white items-center justify-center text-xl">▶</span>
+        {(posts.some((p) => p.media_url) || isOwn) && (
+          <section aria-label="Stories and reels" className="rounded-[26px] shadow-sm p-5 text-white" style={{background:'radial-gradient(360px 180px at 8% -20%, rgba(66,229,247,.35), transparent 60%), radial-gradient(320px 170px at 95% 0%, rgba(124,58,237,.32), transparent 60%), linear-gradient(150deg,#040B2E,#062A44 60%,#04263B)', border:'1px solid rgba(66,229,247,.30)'}}>
+            <h2 className="text-lg font-bold text-white">Stories &amp; Reels</h2>
+            <p className="text-[13px] text-[#A5F3FC] mt-0.5">Latest from {agent.display_name} — approved in Studio first, nothing auto-posted.</p>
+            <div className="flex gap-4 mt-4 overflow-x-auto pb-1">
+              {[{label:'Intro', href: agent.intro_video_url || '#reels'}, {label:'New listings', href:'#reels'}, {label:'Pre-Con picks', href:'/directory'}, {label:'Market update', href:'#reels'}].map((st) => (
+                <a key={st.label} href={st.href} {...(st.href.startsWith('http') ? {target:'_blank', rel:'noreferrer'} : {})} className="shrink-0 w-[76px] text-center">
+                  <span className="block w-[72px] h-[72px] mx-auto rounded-full p-[3px]" style={{background:'linear-gradient(135deg,#42E5F7,#F6C453)'}}>
+                    <span className="flex w-full h-full rounded-full bg-[#040B2E]/90 text-[#42E5F7] items-center justify-center text-xl">▶</span>
                   </span>
-                  <span className="block text-[11px] text-[#475467] font-semibold mt-1 line-clamp-2">{(p.body || 'Video').slice(0, 40)}</span>
+                  <span className="block text-[11px] text-[#E0F2FE] font-bold mt-1.5">{st.label}</span>
                 </a>
               ))}
             </div>
+            {posts.some((p) => p.media_url) ? (
+              <div id="reels" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 mt-4">
+                {posts.filter((p) => p.media_url).slice(0, 12).map((p) => (
+                  <a key={p.id} href={p.media_url || '#'} target="_blank" rel="noreferrer" className="relative block aspect-[9/14] rounded-[20px] overflow-hidden border border-white/20" style={{background:'linear-gradient(170deg, rgba(66,229,247,.28), rgba(4,11,46,.92) 62%)'}}>
+                    <span className="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-[#42E5F7] text-[#04263B] flex items-center justify-center text-[13px] font-black">▶</span>
+                    <span className="absolute top-3 right-2.5 text-[10px] font-extrabold bg-[#040B2E]/65 text-white px-2 py-1 rounded-full">{p.media_kind === 'video' ? 'REEL' : 'POST'}</span>
+                    <span className="absolute left-3 right-3 bottom-3 text-white text-[13px] font-extrabold leading-snug line-clamp-3">{(p.body || 'Watch').split('\n').map((l) => l.trim()).filter(Boolean)[0]?.slice(0, 80) || 'Watch'}</span>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <p className="text-[14px] text-[#C7D2FE] mt-4 leading-relaxed">
+                No reels published yet. {isOwn ? <>Approve Instagram imports in the <Link href="/agents/studio" className="font-bold text-[#42E5F7] hover:underline">Studio</Link> and they will fill this grid — nothing goes live until you approve.</> : 'Follow to see new videos here.'}
+              </p>
+            )}
           </section>
         )}
         <section className="bg-white border border-[#E5E7EB] rounded-2xl shadow-sm p-5">
