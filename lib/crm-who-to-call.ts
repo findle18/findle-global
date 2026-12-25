@@ -88,6 +88,13 @@ export function rankWhoToCall(
         { points: Math.round(input.pursuit * 0.6), reason: `Pursuit ${input.pursuit}` },
       ];
       if (input.replyWaiting) parts.push({ points: 15, reason: 'Replied — waiting on Findle' });
+      // Owner Console seller intent (Dec 25): tags set only from real
+      // signals (timeline/opt-in). Hot sellers surface first.
+      const tags = c.tags || [];
+      if (tags.includes('seller:hot')) parts.push({ points: 25, reason: 'Hot seller — Owner Console intent' });
+      else if (tags.includes('seller:0-3mo')) parts.push({ points: 18, reason: 'Selling in 0-3 months (Owner Console)' });
+      else if (tags.includes('seller:3-6mo')) parts.push({ points: 10, reason: 'Selling in 3-6 months (Owner Console)' });
+      else if (tags.includes('owner:monthly-report')) parts.push({ points: 5, reason: 'Monthly home report owner' });
       if (overdue) parts.push({ points: 15, reason: `Follow-up overdue (due ${due})` });
       else if (dueToday) parts.push({ points: 12, reason: 'Follow-up due today' });
       if (fresh2) parts.push({ points: 12, reason: 'Fresh inquiry (last 2 days)' });

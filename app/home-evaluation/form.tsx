@@ -39,7 +39,7 @@ const money = (n: number) => `$${n.toLocaleString('en-CA')}`;
 export default function HomeReportForm() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [f, setF] = useState({
-    address: '', unit: '', city: '', type: 'Detached', beds: '4', baths: '3',
+    address: '', unit: '', city: '', postalCode: '', type: 'Detached', beds: '4', baths: '3',
     sqft: '', condition: 'Good', timeline: 'Just curious',
   });
   const [factsConfirmed, setFactsConfirmed] = useState(false);
@@ -50,6 +50,9 @@ export default function HomeReportForm() {
   const [serviceConsent, setServiceConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
   const [sent, setSent] = useState<'yes' | 'already' | ''>('');
+  const [monthlyConsent, setMonthlyConsent] = useState(false);
+  const [monthlyEmail, setMonthlyEmail] = useState('');
+  const [monthlySent, setMonthlySent] = useState('');
   const [readiness, setReadiness] = useState('');
   const submitting = useRef(false);
 
@@ -150,6 +153,39 @@ export default function HomeReportForm() {
     }
   }
 
+  async function submitMonthly(e: React.FormEvent) {
+    e.preventDefault();
+    if (!monthlyConsent) {
+      setError('Please tick the monthly report box — it is a marketing email and needs your explicit consent.');
+      return;
+    }
+    setBusy(true); setError('');
+    try {
+      let headers: Record<string, string> = { 'Content-Type': 'application/json' };
+      try {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session?.access_token) headers = { ...headers, Authorization: `Bearer ${session.access_token}` };
+      } catch { /* guest opt-in still works */ }
+      const r = await fetch('/api/owner-reports', {
+        method: 'POST', headers,
+        body: JSON.stringify({
+          ...f, beds: Number(f.beds), baths: Number(f.baths),
+          sqft: f.sqft ? Number(f.sqft) : undefined,
+          email: (monthlyEmail || contact.email).trim(),
+          name: contact.name.trim() || undefined,
+          phone: contact.phone.trim() || undefined,
+          timeline: f.timeline, marketingConsent: monthlyConsent,
+          source: 'home-evaluation',
+        }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error ?? 'Could not turn on the monthly report.');
+      setMonthlySent(d.message ?? 'Monthly home report is on for this home.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not turn on the monthly report. Call Sales at 905-805-4955.');
+    } finally { setBusy(false); }
+  }
+
   return (
     <div style={{ display: 'grid', gap: 18 }}>
       <ol aria-label="Home Report steps" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, listStyle: 'none', margin: 0, padding: 0, fontSize: 13, fontWeight: 800, color: '#40536B' }}>
@@ -183,6 +219,10 @@ export default function HomeReportForm() {
             <label style={lbl}>City
               <input style={inp} name="city" autoComplete="address-level2" required placeholder="e.g. Brampton"
                 value={f.city} onChange={set('city')} />
+            </label>
+            <label style={lbl}>Postal code (optional — helps match your neighbourhood)
+              <input style={inp} name="postalCode" autoComplete="postal-code" placeholder="e.g. L6Y 6H4"
+                value={f.postalCode} onChange={set('postalCode')} />
             </label>
           </div>
           <button type="submit" style={btn}>Continue — confirm home facts →</button>
@@ -223,7 +263,7 @@ export default function HomeReportForm() {
             </label>
             <label style={lbl}>Timeline
               <select style={inp} value={f.timeline} onChange={set('timeline')}>
-                {['Just curious', 'Ready now', '1-3 months', '3-6 months'].map((x) => <option key={x}>{x}</option>)}
+                {['Just curious', 'Ready now', '1-3 months', '3-6 months', '6-12 months'].map((x) => <option key={x}>{x}</option>)}
               </select>
             </label>
           </div>
@@ -337,6 +377,43 @@ export default function HomeReportForm() {
           {/* Sale-readiness (Sam, Dec 19): after the result, before
               the optional review — still no contact asked. */}
           <SaleReadiness comps={result.estimate?.compsUsed ?? result.compsFound} onChange={setReadiness} />
+
+          {/* Owner Console (Dec 25): monthly report opt-in, separate
+              unchecked marketing consent. Nothing emailed on opt-in. */}
+          <section style={{ display: 'grid', gap: 14, background: '#fff', border: '2px solid #076B7A', borderRadius: 24, padding: 24 }}>
+            <h2 style={{ margin: 0, fontSize: 22, color: '#0B1533' }}>Email me this monthly</h2>
+            <p style={{ margin: 0, color: '#40536B', lineHeight: 1.65 }}>
+              A monthly update for this home from comparable active listings in your
+              neighbourhood only — asking prices, never sold prices, and no number
+              in any month with fewer than 8 comparable homes. Manage it anytime in
+              your <Link href="/my/home">Owner Console</Link>.
+            </p>
+            {monthlySent ? (
+              <div role="status" style={{ background: '#E6F4F6', borderRadius: 16, padding: 18, lineHeight: 1.65, color: '#0B1533' }}>
+                <strong>{monthlySent}</strong>
+              </div>
+            ) : (
+              <form onSubmit={submitMonthly} style={{ display: 'grid', gap: 12 }}>
+                <label style={lbl}>Email for the monthly report
+                  <input style={inp} required type="email" autoComplete="email"
+                    value={monthlyEmail || contact.email}
+                    onChange={(e) => setMonthlyEmail(e.target.value)} />
+                </label>
+                <label style={{ display: 'flex', gap: 10, lineHeight: 1.55, color: '#24344D' }}>
+                  <input type="checkbox" checked={monthlyConsent}
+                    onChange={(e) => setMonthlyConsent(e.target.checked)}
+                    style={{ width: 20, height: 20, flexShrink: 0 }} />
+                  <span>Email me a monthly home value report for this home. I understand
+                  it is a marketing email, I can unsubscribe anytime, and I may withdraw
+                  consent at any time.</span>
+                </label>
+                {error && <p role="alert" style={{ margin: 0, color: '#B3261E', fontWeight: 700 }}>{error}</p>}
+                <button type="submit" disabled={busy} style={btn}>
+                  {busy ? 'Turning on…' : 'Turn on my monthly report →'}
+                </button>
+              </form>
+            )}
+          </section>
 
           <section style={{ display: 'grid', gap: 14, background: '#0B1533', borderRadius: 24, padding: 24, color: '#fff' }}>
             <h2 style={{ margin: 0, fontSize: 22 }}>Optional: ask for a REALTOR® review</h2>

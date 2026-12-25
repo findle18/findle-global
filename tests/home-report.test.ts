@@ -15,6 +15,7 @@ const facts: HomeReportFacts = {
   beds: 4,
   baths: 3,
   sqft: 2000,
+  postalCode: 'L6Y 6H4',
 };
 
 const row = (i: number, over: Partial<HomeReportCompRow> = {}): HomeReportCompRow => ({
@@ -28,6 +29,8 @@ const row = (i: number, over: Partial<HomeReportCompRow> = {}): HomeReportCompRo
   building_area_total: 2000,
   property_sub_type: 'Detached',
   list_office_name: 'Example Brokerage',
+  postal_code: 'L6Y 6H4',
+  city_region: 'Bram West',
   ...over,
 });
 
