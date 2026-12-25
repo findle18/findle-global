@@ -21,6 +21,7 @@ export interface HomeReportFacts {
   sqft?: number;
   condition?: string;
   timeline?: string;
+  postalCode?: string;
 }
 
 export interface HomeReportCompRow {
@@ -99,6 +100,8 @@ export function parseHomeReportFacts(raw: unknown): HomeReportFacts | null {
     sqft,
     condition: clean(b.condition, 40) || undefined,
     timeline: clean(b.timeline, 40) || undefined,
+    postalCode: (clean(b.postalCode, 12).match(/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/)?.[0]
+      ?? address.match(/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/)?.[0])?.toUpperCase(),
   };
 }
 
@@ -174,7 +177,7 @@ export function homeReportEstimate(
   // also computes a verdict/gap against a subject price; those are
   // stripped here and never exposed. Only the range is returned.
   const est = estimateFromComps(
-    { price: 0, beds: facts.beds, baths: facts.baths, sqft: facts.sqft, city: facts.city, postalCode: (facts.address.match(/[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d/)?.[0]) },
+    { price: 0, beds: facts.beds, baths: facts.baths, sqft: facts.sqft, city: facts.city, postalCode: facts.postalCode },
     comps,
   );
   if (!est.ok || est.low == null || est.high == null) {
@@ -198,7 +201,7 @@ export function homeReportEstimate(
     compsFound: est.compsUsed,
     reason:
       `Range from the asking prices of ${est.compsUsed} comparable active listings ` +
-      `in ${facts.city}, adjusted for beds, baths${facts.sqft ? ' and size where sq ft is on file' : ''} ` +
+      `in your neighbourhood in ${facts.city}, adjusted for beds, baths${facts.sqft ? ' and size where sq ft is on file' : ''} ` +
       `with the Findle Estimate CMA logic. Asking prices are what sellers are ` +
       `asking — not closed sale prices and not a market-value appraisal.`,
     comps: est.comps.map((c) => ({
