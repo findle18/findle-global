@@ -106,6 +106,7 @@ const pageRoutes: Route[] = [
   { path: "/agents", lastModified: "2026-12-21" },
   { path: "/agents/signup", lastModified: "2026-12-21" },
   { path: "/agents/leaderboard", lastModified: "2026-12-21" },
+  { path: "/agents/mentoring", lastModified: "2026-12-25" },
   { path: "/agents/sam-sharma", lastModified: "2026-12-21" },
   { path: "/five-oaks", lastModified: "2026-12-21" },
   { path: "/research/ontario-deposit-tracker", lastModified: "2026-11-06" },
