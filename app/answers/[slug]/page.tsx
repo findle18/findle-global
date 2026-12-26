@@ -21,6 +21,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = `${def.question} ${cards.length} matching active-selling projects on Findle as of ${snapshot()}. Prices are published starting prices; availability is not confirmed.`.slice(0, 155);
   const url = `https://www.findle.global/answers/${def.slug}`;
   return { title, description, alternates: { canonical: url },
+    // Thin-answer gate: fewer than 3 verified matches = noindex and
+    // out of the sitemap (same threshold both places).
+    ...(cards.length < 3 ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title, description, url, type: 'website' },
     twitter: { card: 'summary_large_image', title, description } };
 }
@@ -53,7 +56,7 @@ export default async function AnswerPage({ params }: Props) {
           <ul className="ls-links">
             <li><Link href={`/cities/${def.citySlug}`}>Browse all {def.city} pre-construction projects</Link></li>
             <li><Link href="/ask">Ask FindleGPT about {def.city}</Link></li>
-            <li><Link href="/directory">Compare 858+ Ontario projects</Link></li>
+            <li><Link href="/directory">Compare Ontario projects</Link></li>
           </ul>) : (
           <div className="ls-grid">{cards.map((c) => (
             <article className="ls-card" key={c.id}>

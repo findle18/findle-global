@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { canonicalCitySlug } from "../lib/city-slugs";
 import { C3_CITY_SLUGS } from "../lib/city-content";
 import { fetchLocalSeoIndex } from "../lib/local-seo";
-import { ANSWER_PAGES } from "../lib/answer-pages";
+import { ANSWER_PAGES, fetchAnswerCards } from "../lib/answer-pages";
 import { LANDINGS } from "../lib/seo-phase2";
 import {
   CURATED_BUILDER_SLUGS,
@@ -18,6 +18,7 @@ import {
   canonicalSitemapUrl,
 } from "../lib/sitemap-canonical";
 import { evaluateProjectIndexing } from "../lib/project-indexability";
+import { evaluateAgentProfileIndexing } from "../lib/indexing-eligibility";
 import {
   resolveSitemapPart,
   type SitemapPart,
@@ -109,6 +110,7 @@ const pageRoutes: Route[] = [
   { path: "/agents/mentoring", lastModified: "2026-12-25" },
   { path: "/agents/sam-sharma", lastModified: "2026-12-21" },
   { path: "/five-oaks", lastModified: "2026-12-21" },
+  { path: "/research", lastModified: "2026-12-25" },
   { path: "/research/ontario-deposit-tracker", lastModified: "2026-11-06" },
   { path: "/research/ontario-price-ranges", lastModified: "2026-11-06" },
   { path: "/case-studies", lastModified: "2026-11-06" },
@@ -172,14 +174,9 @@ const landingRoutes: Route[] = [
   // All four answer pages, ungated (Dec 21, 2026). The two that were
   // already listed keep their Dec 14 date; the two newly listed carry
   // the Dec 21 index-everything date.
-  ...ANSWER_PAGES.map((def) => ({
-    path: `/answers/${def.slug}`,
-    lastModified:
-      def.slug === "brampton-townhome-deposit-schedules" ||
-      def.slug === "oakville-3-bedroom-under-1-1m"
-        ? "2026-12-14"
-        : "2026-12-21",
-  })),
+  // Answer pages join dynamically in landingEntries(): only those
+  // with >=3 verified matches are listed (thin answers are noindex
+  // in their metadata — same threshold, never listed + noindex).
 ];
 
 const blogRoutes: Route[] = [
@@ -512,7 +509,7 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
   try {
     const { data, error } = await supabaseClient()
       .from("agent_profiles")
-      .select("handle, created_at")
+      .select("handle, created_at, display_name, brokerage, bio, tagline, avatar_url, status")
       .eq("status", "active")
       .order("handle", { ascending: true })
       .limit(1000);
@@ -525,6 +522,11 @@ async function pageEntries(): Promise<MetadataRoute.Sitemap> {
         String(row.handle || "").trim().toLowerCase(),
       );
       if (!handle || RESERVED_AGENT_HANDLES.has(handle)) continue;
+      // Centralized eligibility (Dec 25, 2026): the same decision
+      // behind profile-page robots meta. Empty/incomplete profiles
+      // are noindex AND unlisted — never one without the other
+      // (Dec 24, 2026 GSC noindex warning root cause).
+      if (!evaluateAgentProfileIndexing({ ...row, handle }).inSitemap) continue;
       const segment = slugPathSegment(handle);
       if (!segment) continue;
       entries.push({
@@ -562,8 +564,24 @@ function fromSnapshotEntries(
 
 async function freshPart(id: SitemapPart): Promise<MetadataRoute.Sitemap> {
   switch (id) {
-    case "landings":
-      return dedupe(staticEntries(landingRoutes));
+    case "landings": {
+      const entries = staticEntries(landingRoutes);
+      for (const def of ANSWER_PAGES) {
+        try {
+          const cards = await fetchAnswerCards(def.slug);
+          if (cards.length >= 3) {
+            entries.push({
+              url: `${siteUrl}/answers/${def.slug}`,
+              lastModified: new Date(
+                def.slug === "brampton-townhome-deposit-schedules" ||
+                def.slug === "oakville-3-bedroom-under-1-1m"
+                  ? "2026-12-14" : "2026-12-25"),
+            });
+          }
+        } catch { /* unlisted until verified */ }
+      }
+      return dedupe(entries);
+    }
     case "guides":
       return dedupe(staticEntries(guideRoutes));
     case "tools":
