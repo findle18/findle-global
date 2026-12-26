@@ -43,9 +43,10 @@ describe('principal batch1', () => {
     const sm = read('app/sitemap.ts');
     expect(sm).toContain('"/specials"');
     expect(sm).not.toContain('"/foreclosures"');
-    // Index-everything (Dec 21, 2026): answer pages listed ungated.
-    expect(sm).toContain('ANSWER_PAGES.map');
-    expect(sm).not.toContain('cards.length >= 3');
+    // SEO master (Dec 25, 2026): answer pages listed only with >=3
+    // verified matches; thin answers are noindex AND unlisted (parity).
+    expect(sm).toContain('for (const def of ANSWER_PAGES)');
+    expect(sm).toContain('cards.length >= 3');
     const llms = read('public/llms.txt');
     expect(llms).toContain('2,017 projects');
     expect(llms).toContain('1,037 city');

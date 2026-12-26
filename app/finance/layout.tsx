@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import SharedNav from "../components/SharedNav";
 import { PersistentCompareTray } from "../components/CompareTray";
 import GuestSavePrompt from "../components/GuestSavePrompt";
-import FindleGPTWidget from "../components/FindleGPTWidget";
+import LazyFindleGPTWidget from "../components/LazyFindleGPTWidget";
 import { FINANCE_PROVIDER, RELATIONSHIP_DISCLOSURE } from "../../lib/finance-provider";
 import "../fw-public.css";
 
@@ -46,7 +46,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </footer>
       <PersistentCompareTray />
       <GuestSavePrompt />
-      <FindleGPTWidget />
+      <LazyFindleGPTWidget />
     </div>
   );
 }

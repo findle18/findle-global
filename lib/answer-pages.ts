@@ -17,6 +17,12 @@ import { parsePriceBasis } from './finance';
 export interface AnswerPageDef {
   slug: string; city: string; citySlug: string; question: string;
   heading: string; criteria: string; caveat: string;
+  // Generic verified matcher (Phase 4 expansion, Dec 25, 2026):
+  // type signal, exact published starting-price cap, bedroom floor,
+  // published-deposit requirement. Pages with <3 verified matches
+  // are noindex and sitemap-excluded until inventory supports them.
+  type?: 'town' | 'condo' | 'detached';
+  maxPrice?: number; minBeds?: number; depositRequired?: boolean;
 }
 export const ANSWER_PAGES: AnswerPageDef[] = [
   { slug: 'brampton-townhome-deposit-schedules', city: 'Brampton', citySlug: 'brampton',
@@ -39,6 +45,28 @@ export const ANSWER_PAGES: AnswerPageDef[] = [
     heading: 'Oakville Three-Bedroom New Homes Under $1.1 Million, Compared',
     criteria: 'active-selling Oakville projects whose published bedroom range includes 3 bedrooms and whose exact published starting price is under $1,100,000',
     caveat: 'This is a project-level comparison: the starting price may be for a smaller layout, so it does not confirm a 3-bedroom model is under $1.1 million. Confirm the 3-bedroom model price, deposit and occupancy on the project page / with the builder.' },
+  // Phase 4 expansion (Dec 25, 2026): data-driven questions only.
+  // Each renders from verified records; <3 matches = noindex/unlisted.
+  ...([
+    ['brampton-townhomes-under-900k','Brampton','brampton','town',900000,undefined,false,'Which Brampton townhomes are under $900,000?'],
+    ['caledon-detached-under-1-5m','Caledon','caledon','detached',1500000,undefined,false,'Which Caledon detached new homes are under $1.5 million?'],
+    ['mississauga-townhomes-under-1m','Mississauga','mississauga','town',1000000,undefined,false,'Which Mississauga townhomes are under $1 million?'],
+    ['toronto-condos-under-700k-deposits','Toronto','toronto','condo',700000,undefined,true,'Which Toronto pre-construction condos under $700,000 publish deposit schedules?'],
+    ['vaughan-townhomes-under-1-1m','Vaughan','vaughan','town',1100000,undefined,false,'Which Vaughan townhomes are under $1.1 million?'],
+    ['milton-freehold-townhomes-under-900k','Milton','milton','town',900000,undefined,false,'Which Milton freehold-style townhomes are under $900,000?'],
+    ['oakville-detached-under-1-8m','Oakville','oakville','detached',1800000,undefined,false,'Which Oakville detached new homes are under $1.8 million?'],
+    ['hamilton-condos-under-600k','Hamilton','hamilton','condo',600000,undefined,false,'Which Hamilton pre-construction condos are under $600,000?'],
+    ['markham-townhomes-under-1-2m','Markham','markham','town',1200000,undefined,false,'Which Markham townhomes are under $1.2 million?'],
+    ['richmond-hill-condos-under-800k','Richmond Hill','richmond-hill','condo',800000,undefined,false,'Which Richmond Hill condos are under $800,000?'],
+    ['burlington-townhomes-under-1m','Burlington','burlington','town',1000000,undefined,false,'Which Burlington townhomes are under $1 million?'],
+    ['kitchener-condos-under-600k-deposits','Kitchener','kitchener','condo',600000,undefined,true,'Which Kitchener condos under $600,000 publish deposit schedules?'],
+  ] as const).map(([slug,city,citySlug,type,maxPrice,minBeds,depositRequired,question]) => ({
+    slug, city, citySlug, type, maxPrice, minBeds, depositRequired, question,
+    heading: question.replace(/\?$/, ''),
+    criteria: `active-selling ${city} projects whose Findle record names this home type with an exact published starting price under $${maxPrice.toLocaleString('en-CA')}${depositRequired ? ' and published deposit details' : ''}`,
+    caveat: 'Prices are published project starting prices, not the price of a specific model, and a published price is not confirmed availability. Confirm model price, deposit and occupancy with the builder.',
+  })),
+
 ];
 export const answerPageBySlug = (s: string) => ANSWER_PAGES.find((p) => p.slug === s) || null;
 
@@ -74,7 +102,13 @@ export function matchesAnswerPage(def: AnswerPageDef, row: LocalSeoListingRow): 
       const beds = parseBedsRange(row.beds_text);
       return !!beds && beds[0] <= 3 && beds[1] >= 3 && start !== null && start < 1_100_000;
     }
-    default: return false;
+    default: {
+      if (def.type && localSeoTypeSignal(row) !== def.type) return false;
+      if (def.maxPrice && (start === null || start >= def.maxPrice)) return false;
+      if (def.depositRequired && deposits.length === 0) return false;
+      if (def.minBeds) { const b = parseBedsRange(row.beds_text); if (!b || b[1] < def.minBeds) return false; }
+      return true;
+    }
   }
 }
 function toCard(row: LocalSeoListingRow): AnswerCard {

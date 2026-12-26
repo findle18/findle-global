@@ -28,22 +28,37 @@ export default function RatehubRatesWidget() {
 
   useEffect(() => {
     const host = hostRef.current;
-    if (!host) return;
-    const script = document.createElement("script");
-    Object.entries(SNIPPET_ATTRS).forEach(([key, value]) => {
-      script.setAttribute(key, value);
-    });
-    host.appendChild(script);
-    return () => {
-      script.remove();
+    if (!host || host.dataset.rhLoaded) return;
+    // Phase 8 (Dec 25, 2026): below-the-fold widget loads only when
+    // approached (600px rootMargin), so /finance visitors who never
+    // scroll here never pay the third-party cost. Snippet attrs and
+    // append-to-host mechanism unchanged.
+    const load = () => {
+      if (host.dataset.rhLoaded) return;
+      host.dataset.rhLoaded = "1";
+      host.replaceChildren();
+      const script = document.createElement("script");
+      Object.entries(SNIPPET_ATTRS).forEach(([key, value]) => {
+        script.setAttribute(key, value);
+      });
+      script.onerror = () => {
+        host.innerHTML = '<p style="padding:16px;color:#475467">Live rates could not load. <a href="https://www.ratehub.ca" rel="noopener">See rates on Ratehub.ca</a></p>';
+      };
+      host.appendChild(script);
     };
+    if (typeof IntersectionObserver === "undefined") { load(); return; }
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: "600px 0px" });
+    io.observe(host);
+    return () => io.disconnect();
   }, []);
 
   return (
     <div
       ref={hostRef}
       aria-label="Live mortgage rates from Ratehub.ca"
-      className="min-h-[120px]"
+      className="min-h-[420px] md:min-h-[360px]"
     />
   );
 }

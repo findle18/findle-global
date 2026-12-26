@@ -351,6 +351,9 @@
 }
 
 .city-lede {
+  /* CLS floor (Phase 8, Dec 25, 2026): absorbs a one-line font-swap
+     re-wrap so stats below do not shift. */
+  min-height: 3.2em;
   font-size: 17px;
   line-height: 1.6;
   color: var(--city-ink-2);
